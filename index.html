@@ -164,7 +164,6 @@
   .card:hover .quick{opacity:1;transform:translateY(0) translateZ(60px)}
   .card .thumb .ph{color:#b9b09c;font-family:var(--serif);font-size:14px}
   .quick{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(38,36,33,.92);color:#fff;text-align:center;padding:10px;border-radius:24px;font-size:12px;letter-spacing:1px;text-transform:uppercase;opacity:0;transform:translateY(12px);transition:.35s var(--ease);backdrop-filter:blur(4px)}
-  .card:hover .quick{opacity:1;transform:translateY(0)}
   .tags{position:absolute;top:12px;left:12px;display:flex;flex-direction:column;gap:6px;z-index:2}
   .sale-tag,.pop-tag{font-size:10px;letter-spacing:1px;padding:4px 9px;border-radius:20px;text-transform:uppercase;color:#fff;width:fit-content}
   .sale-tag{background:var(--sale)}
@@ -189,7 +188,7 @@
 
   .about{background:var(--bg-soft);position:relative;overflow:hidden}
   .about .grid{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center}
-  .about-img{aspect-ratio:1;border-radius:18px;background:linear-gradient(135deg,#ddd0b6,#b9a276);box-shadow:var(--shadow-lg);display:grid;place-items:center;overflow:hidden}
+  .about-img{aspect-ratio:1;border-radius:18px;background:linear-gradient(135deg,#ddd0b6,#b9a276);box-shadow:var(--shadow-lg);display:grid;place-items:center;overflow:hidden;position:relative}
   .about-img img{height:40%;opacity:.92;animation:floaty 9s var(--ease) infinite}
   .about h2{font-size:36px;margin-bottom:18px;font-weight:500;letter-spacing:-.3px}
   .about p{color:var(--muted);margin-bottom:16px}
@@ -458,6 +457,7 @@
     nav.links.open{display:flex}
     nav.links a{padding:14px 0;border-bottom:1px solid var(--line)}
     .modal-box .m-img:hover img{transform:none}
+    .section-head h2{font-size:32px}
   }
   @media(prefers-reduced-motion:reduce){
     *,*::after,*::before{animation:none!important;transition:none!important}
@@ -2116,6 +2116,7 @@ window.onLangChange = function(){
 
 // Language switch fade — wraps the existing toggleLang function
 (function() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var orig = window.toggleLang;
   if (typeof orig !== 'function') return;
   window.toggleLang = function() {
