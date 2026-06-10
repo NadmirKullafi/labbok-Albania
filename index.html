@@ -514,6 +514,56 @@
   }
   .hero-wave svg { display: block; width: 100%; }
   @media(max-width:760px) { #heroText h1 { font-size: clamp(36px, 8vw, 44px); } }
+
+  /* ── PREMIUM OVERHAUL: Ritual section ── */
+  .ritual { background: var(--cream-warm); padding: 96px 0; }
+  .ritual .section-head { margin-bottom: 56px; }
+  .ritual .section-head h2 em { font-style: italic; color: var(--gold-dark); }
+  .ritual-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    align-items: start;
+  }
+  .ritual-card {
+    background: rgba(255,255,255,.55);
+    border: 1px solid rgba(184,154,104,.2);
+    border-radius: 20px;
+    padding: 40px 32px 36px;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    transition: transform .4s var(--ease), box-shadow .4s var(--ease);
+  }
+  .ritual-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+  .ritual-num {
+    position: absolute;
+    bottom: -10px;
+    right: 12px;
+    font-family: var(--serif);
+    font-size: 120px;
+    line-height: 1;
+    color: rgba(156,128,82,.07);
+    pointer-events: none;
+    user-select: none;
+    font-weight: 600;
+  }
+  .ritual-icon { width: 56px; height: 56px; margin: 0 auto 18px; color: var(--gold-dark); }
+  .ritual-icon svg { width: 100%; height: 100%; }
+  .ritual-card h3 { font-family: var(--serif); font-size: 22px; font-weight: 500; margin-bottom: 12px; }
+  .ritual-card h3 em { font-style: italic; color: var(--gold-dark); }
+  .ritual-card p { font-size: 14px; color: var(--muted); line-height: 1.7; position: relative; z-index: 1; }
+  .ritual-connector {
+    align-self: center;
+    width: 40px;
+    height: 1px;
+    border-top: 1px dashed var(--gold-light);
+    margin: 0 8px;
+    margin-top: -60px;
+  }
+  @media(max-width:900px) {
+    .ritual-grid { grid-template-columns: 1fr; gap: 24px; }
+    .ritual-connector { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -624,6 +674,55 @@
         <li><span class="pi">✋</span> Handmade in small batches</li>
       </ul>
       <a href="#categories" class="btn">Shop the collection</a>
+    </div>
+  </div>
+</section>
+
+<section id="ritual" class="ritual texture">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kick">The Process</p>
+      <h2>From earth to skin,<br><em>with intention.</em></h2>
+    </div>
+    <div class="ritual-grid">
+      <div class="ritual-card reveal" style="--d:0ms">
+        <span class="ritual-num">01</span>
+        <div class="ritual-icon">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4">
+            <path d="M10 42c0-16 7-27 26-29C34 26 22 36 10 42z"/>
+            <path d="M10 42c7-11 16-17 24-21"/>
+          </svg>
+        </div>
+        <h3><em>Harvest</em></h3>
+        <p>Wildcrafted and organic botanicals, sourced from trusted growers across the Mediterranean.</p>
+      </div>
+      <div class="ritual-connector"></div>
+      <div class="ritual-card reveal" style="--d:150ms">
+        <span class="ritual-num">02</span>
+        <div class="ritual-icon">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4">
+            <ellipse cx="24" cy="36" rx="14" ry="6"/>
+            <path d="M10 36V28L24 14L38 28V36"/>
+            <path d="M18 24l6-5 6 5"/>
+            <path d="M24 36V14"/>
+          </svg>
+        </div>
+        <h3><em>Craft</em></h3>
+        <p>Cold-processed in small batches in our Athens atelier, preserving every active compound.</p>
+      </div>
+      <div class="ritual-connector"></div>
+      <div class="ritual-card reveal" style="--d:300ms">
+        <span class="ritual-num">03</span>
+        <div class="ritual-icon">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4">
+            <path d="M12 30c0-6.6 5.4-12 12-12s12 5.4 12 12"/>
+            <path d="M8 34c0 5.5 7.2 10 16 10s16-4.5 16-10"/>
+            <path d="M24 18v-6M17 21l-4-4M31 21l4-4"/>
+          </svg>
+        </div>
+        <h3><em>Ritual</em></h3>
+        <p>Applied with intention. Each formula is designed to become a moment of daily self-care.</p>
+      </div>
     </div>
   </div>
 </section>
