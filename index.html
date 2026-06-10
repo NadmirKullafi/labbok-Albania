@@ -707,6 +707,7 @@
   .foot-trust { font-size: 12px; color: var(--muted); margin-bottom: 0; }
   footer a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--gold); transform: translateX(3px); }
   .foot-leaf { display: inline-block; margin: 0 12px; vertical-align: middle; opacity: .5; }
+  .btn.ripple-active::after { animation: shine .85s var(--ease) !important; }
 </style>
 </head>
 <body>
@@ -2087,28 +2088,29 @@ window.onLangChange = function(){
   });
 })();
 
-// Button ripple on click — re-triggers the shine animation
+// Button ripple on click — re-triggers the shine animation via class toggle
 (function() {
-  document.querySelectorAll('.btn').forEach(function(btn) {
-    btn.addEventListener('click', function() {
-      btn.style.animation = 'none';
-      void btn.offsetHeight;
-      btn.style.animation = '';
-    });
+  document.addEventListener('click', function(e) {
+    var btn = e.target.closest('.btn');
+    if (!btn) return;
+    btn.classList.remove('ripple-active');
+    void btn.offsetHeight;
+    btn.classList.add('ripple-active');
+    setTimeout(function() { btn.classList.remove('ripple-active'); }, 900);
   });
 })();
 
-// Cursor highlight on ingredient cards and category tiles
+// Cursor highlight on ingredient cards and category tiles (delegated — survives re-renders)
 (function() {
   var style = document.createElement('style');
   style.textContent = '.ingr-card::after,.cat-tile::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--gx,50%) var(--gy,40%),rgba(255,255,255,.18),transparent 55%);opacity:0;transition:opacity .3s;pointer-events:none;z-index:4}.ingr-card:hover::after,.cat-tile:hover::after{opacity:1}';
   document.head.appendChild(style);
-  document.querySelectorAll('.ingr-card, .cat-tile').forEach(function(card) {
-    card.addEventListener('mousemove', function(e) {
-      var r = card.getBoundingClientRect();
-      card.style.setProperty('--gx', ((e.clientX - r.left) / r.width * 100) + '%');
-      card.style.setProperty('--gy', ((e.clientY - r.top) / r.height * 100) + '%');
-    });
+  document.addEventListener('mousemove', function(e) {
+    var card = e.target.closest('.ingr-card, .cat-tile');
+    if (!card) return;
+    var r = card.getBoundingClientRect();
+    card.style.setProperty('--gx', ((e.clientX - r.left) / r.width * 100) + '%');
+    card.style.setProperty('--gy', ((e.clientY - r.top) / r.height * 100) + '%');
   });
 })();
 
