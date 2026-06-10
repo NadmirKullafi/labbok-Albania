@@ -564,6 +564,34 @@
     .ritual-grid { grid-template-columns: 1fr; gap: 24px; }
     .ritual-connector { display: none; }
   }
+
+  /* ── PREMIUM OVERHAUL: Product cards ── */
+  .card { background: linear-gradient(160deg, #fff, #faf5ec); border-radius: 22px; }
+  .card .thumb { border-radius: 22px 22px 0 0; }
+  .card h3 { font-family: var(--serif); font-size: 16px; }
+  .card:hover { box-shadow: 0 28px 56px rgba(38,36,33,.14); border-color: rgba(184,154,104,.5); }
+  .add-mini { width: auto; min-width: 72px; height: 36px; border-radius: 18px; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; padding: 0 16px; }
+  .card-hint {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 52px;
+    background: rgba(38,36,33,.78);
+    color: rgba(255,255,255,.9);
+    text-align: center;
+    padding: 7px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    letter-spacing: .5px;
+    font-style: italic;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: .35s var(--ease);
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+    z-index: 3;
+  }
+  .card:hover .card-hint { opacity: 1; transform: translateY(0); }
 </style>
 </head>
 <body>
@@ -1516,6 +1544,7 @@ function cardHTML(p,i){
       </div>
       <button class="heart ${WISH.has(p.id)?'on':''}" title="Save to wishlist" onclick="event.stopPropagation();toggleWish(${p.id},this)">${WISH.has(p.id)?'♥':'♡'}</button>
       <div class="quick">Quick view</div>
+      ${p.hint ? `<div class="card-hint">${p.hint}</div>` : ''}
     </div>
     <div class="body">
       <div class="cat">${p.cat}</div>
@@ -1527,7 +1556,7 @@ function cardHTML(p,i){
           <span class="price">${fmt(p.price)}</span>
           ${p.compareAt?`<span class="compare">${fmt(p.compareAt)}</span>`:''}
         </div>
-        <button class="add-mini" onclick="event.stopPropagation();addToCart(${p.id})">+</button>
+        <button class="add-mini" onclick="event.stopPropagation();addToCart(${p.id})">Add</button>
       </div>
     </div>
   </div>`;
