@@ -480,6 +480,40 @@
   }
   .section-head h2 { font-size: 52px; }
   .section-head p { font-size: 17px; }
+
+  /* ── PREMIUM OVERHAUL: Hero ── */
+  #heroText h1 { font-size: clamp(42px, 6vw, 72px); }
+  .hero-rule { border: none; border-top: 1px solid var(--gold); width: 60px; margin: 12px 0; }
+  .hero-scrim { background: linear-gradient(115deg, rgba(250,248,244,.95), rgba(250,248,244,.45) 42%, rgba(250,248,244,.05) 70%, transparent); }
+  .medallion::after {
+    content: "";
+    position: absolute;
+    width: 105%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid rgba(184,154,104,.22);
+    animation: spinSlow 60s linear infinite;
+    pointer-events: none;
+  }
+  .medallion-ring2 {
+    position: absolute;
+    width: 97%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid rgba(184,154,104,.16);
+    animation: spinSlow 45s linear infinite reverse;
+    pointer-events: none;
+  }
+  .hero-wave {
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    right: 0;
+    z-index: 3;
+    line-height: 0;
+  }
+  .hero-wave svg { display: block; width: 100%; }
+  @media(max-width:760px) { #heroText h1 { font-size: clamp(36px, 8vw, 44px); } }
 </style>
 </head>
 <body>
