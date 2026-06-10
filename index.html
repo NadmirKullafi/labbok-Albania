@@ -20,6 +20,8 @@
     --serif:'Fraunces',Georgia,'Times New Roman',serif;
     --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
     --ease:cubic-bezier(.22,.61,.36,1);
+    --gold-deep: #8b6914;
+    --cream-warm: #f5ede0;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
@@ -464,18 +466,15 @@
     .hero h1 .word,.hero p,.hero .cta,.eyebrow{opacity:1;animation:none}
   }
 
-  /* ── PREMIUM OVERHAUL: Global tokens ── */
-  :root {
-    --gold-deep: #8b6914;
-    --cream-warm: #f5ede0;
-  }
-  .texture { position: relative; }
+  .texture { position: relative; isolation: isolate; }
   .texture::before {
     content: "";
     position: absolute;
     inset: 0;
     opacity: 0.035;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+    background-repeat: repeat;
     pointer-events: none;
     z-index: 0;
   }
