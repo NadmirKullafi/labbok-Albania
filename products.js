@@ -20,7 +20,8 @@ const PRODUCTS = [
       "Soothing"
     ],
     "name_sq": "Krem me Kaledulë",
-    "desc_sq": "Krem qetësues me kaledulë që qetëson dhe zbut lëkurën e ndjeshme e të irrituar."
+    "desc_sq": "Krem qetësues me kaledulë që qetëson dhe zbut lëkurën e ndjeshme e të irrituar.",
+    "hint": "Rich, velvety · melts on contact"
   },
   {
     "id": 2,
@@ -40,7 +41,8 @@ const PRODUCTS = [
       "Hydration"
     ],
     "name_sq": "Krem Dite — Kundër Plakjes i Avancuar",
-    "desc_sq": "Krem dite i pasur kundër plakjes që forcon, hidraton dhe lëmon lëkurën e pjekur."
+    "desc_sq": "Krem dite i pasur kundër plakjes që forcon, hidraton dhe lëmon lëkurën e pjekur.",
+    "hint": "Silky, lightweight · morning ritual"
   },
   {
     "id": 3,
@@ -59,7 +61,8 @@ const PRODUCTS = [
       "Anti-aging"
     ],
     "name_sq": "Krem Syri — Rrethet e Errëta & Ënjtja",
-    "desc_sq": "Krem syri i targetuar që zvogëlon rrethet e errëta dhe çënjt sytë e lodhur."
+    "desc_sq": "Krem syri i targetuar që zvogëlon rrethet e errëta dhe çënjt sytë e lodhur.",
+    "hint": "Featherlight · cooling on contact"
   },
   {
     "id": 4,
@@ -78,7 +81,8 @@ const PRODUCTS = [
       "Anti-aging"
     ],
     "name_sq": "Serum me Pika Ushqyese",
-    "desc_sq": "Serum fytyre ushqyes i koncentruar që rikthen shkëlqimin dhe elasticitetin."
+    "desc_sq": "Serum fytyre ushqyes i koncentruar që rikthen shkëlqimin dhe elasticitetin.",
+    "hint": "Watery, dewy · instant plump"
   },
   {
     "id": 5,
@@ -97,7 +101,8 @@ const PRODUCTS = [
       "Anti-aging"
     ],
     "name_sq": "Krem Nate Kundër Plakjes",
-    "desc_sq": "Krem nate rigjenerues që riparon dhe ushqen thellë gjatë gjumit."
+    "desc_sq": "Krem nate rigjenerues që riparon dhe ushqen thellë gjatë gjumit.",
+    "hint": "Rich, velvety · melts on contact"
   },
   {
     "id": 6,
@@ -114,7 +119,8 @@ const PRODUCTS = [
     "popular": false,
     "concerns": [],
     "name_sq": "Qumësht Pastrues 3 në 1",
-    "desc_sq": "Qumësht i butë 3-në-1 që pastron, tonifikon dhe heq grimin në një hap."
+    "desc_sq": "Qumësht i butë 3-në-1 që pastron, tonifikon dhe heq grimin në një hap.",
+    "hint": "Silky smooth · fast-absorbing"
   },
   {
     "id": 7,
@@ -133,7 +139,8 @@ const PRODUCTS = [
       "Oily Skin"
     ],
     "name_sq": "Xhel-Vaj Eksfolues",
-    "desc_sq": "Eksfolues xhel-vaj që lëmon lëkurën e vdekur pa hequr lagështinë."
+    "desc_sq": "Eksfolues xhel-vaj që lëmon lëkurën e vdekur pa hequr lagështinë.",
+    "hint": "Gently granular · skin-awakening"
   },
   {
     "id": 8,
@@ -152,7 +159,8 @@ const PRODUCTS = [
       "Oily Skin"
     ],
     "name_sq": "Maskë Fytyre me Argjilë të Gjelbër",
-    "desc_sq": "Maskë pastruese me argjilë të gjelbër që detoksifikon dhe balancon lëkurën e yndyrshme."
+    "desc_sq": "Maskë pastruese me argjilë të gjelbër që detoksifikon dhe balancon lëkurën e yndyrshme.",
+    "hint": "Gently granular · skin-awakening"
   },
   {
     "id": 9,
@@ -171,7 +179,8 @@ const PRODUCTS = [
       "Oily Skin"
     ],
     "name_sq": "Maskë Fytyre me Argjilë të Vjollcë",
-    "desc_sq": "Maskë ndriçuese me argjilë të vjollcë që ringjall lëkurën e zbehtë e të lodhur."
+    "desc_sq": "Maskë ndriçuese me argjilë të vjollcë që ringjall lëkurën e zbehtë e të lodhur.",
+    "hint": "Gently granular · skin-awakening"
   },
   {
     "id": 10,
@@ -188,7 +197,8 @@ const PRODUCTS = [
     "popular": false,
     "concerns": [],
     "name_sq": "Krem Zbardhues",
-    "desc_sq": "Krem ndriçues që targeton njollat e errëta për një ton më të njëtrajtshëm."
+    "desc_sq": "Krem ndriçues që targeton njollat e errëta për një ton më të njëtrajtshëm.",
+    "hint": "Creamy, brightening · evening ritual"
   },
   {
     "id": 11,
@@ -207,7 +217,8 @@ const PRODUCTS = [
       "Soothing"
     ],
     "name_sq": "Krem me Arnikë",
-    "desc_sq": "Krem ringjallës me arnikë që qetëson muskujt e lodhur dhe lëkurën e mavijosur."
+    "desc_sq": "Krem ringjallës me arnikë që qetëson muskujt e lodhur dhe lëkurën e mavijosur.",
+    "hint": "Rich, velvety · melts on contact"
   },
   {
     "id": 12,
@@ -226,7 +237,8 @@ const PRODUCTS = [
       "Oily Skin"
     ],
     "name_sq": "Shkumë Pastruese — Kundër Ndotjes",
-    "desc_sq": "Shkumë pastruese kundër ndotjes që largon papastërtitë dhe pluhurin e qytetit."
+    "desc_sq": "Shkumë pastruese kundër ndotjes që largon papastërtitë dhe pluhurin e qytetit.",
+    "hint": "Watery, dewy · instant plump"
   },
   {
     "id": 13,
@@ -245,7 +257,8 @@ const PRODUCTS = [
       "Hydration"
     ],
     "name_sq": "Serum me Acid Hialuronik",
-    "desc_sq": "Serum me acid hialuronik që mbush dhe ofron hidratim intensiv e të qëndrueshëm."
+    "desc_sq": "Serum me acid hialuronik që mbush dhe ofron hidratim intensiv e të qëndrueshëm.",
+    "hint": "Watery, dewy · instant plump"
   },
   {
     "id": 14,
@@ -265,7 +278,8 @@ const PRODUCTS = [
       "Hydration"
     ],
     "name_sq": "Mist Kundër Plakjes — Prebiotikë",
-    "desc_sq": "Mist fytyre prebiotik kundër plakjes që freskon dhe mbron barrierën e lëkurës."
+    "desc_sq": "Mist fytyre prebiotik kundër plakjes që freskon dhe mbron barrierën e lëkurës.",
+    "hint": "Watery, dewy · instant plump"
   },
   {
     "id": 15,
@@ -284,7 +298,8 @@ const PRODUCTS = [
       "Hydration"
     ],
     "name_sq": "Mist Energjizues — Prebiotikë",
-    "desc_sq": "Mist fytyre prebiotik energjizues që ringjall dhe hidraton kudo që je."
+    "desc_sq": "Mist fytyre prebiotik energjizues që ringjall dhe hidraton kudo që je.",
+    "hint": "Watery, dewy · instant plump"
   },
   {
     "id": 16,
@@ -301,7 +316,8 @@ const PRODUCTS = [
     "popular": false,
     "concerns": [],
     "name_sq": "Krem Dielli me Ngjyrë SPF 30",
-    "desc_sq": "Krem dielli mineral me ngjyrë SPF 30 që mbron dhe njëtrajtëson tonin."
+    "desc_sq": "Krem dielli mineral me ngjyrë SPF 30 që mbron dhe njëtrajtëson tonin.",
+    "hint": "Silky, lightweight · morning ritual"
   },
   {
     "id": 17,
@@ -320,7 +336,8 @@ const PRODUCTS = [
       "Oily Skin"
     ],
     "name_sq": "Ujë Micelar me Prebiotikë",
-    "desc_sq": "Ujë micelar prebiotik që pastron butësisht dhe heq grimin."
+    "desc_sq": "Ujë micelar prebiotik që pastron butësisht dhe heq grimin.",
+    "hint": "Watery, dewy · instant plump"
   },
   {
     "id": 18,
@@ -339,7 +356,8 @@ const PRODUCTS = [
       "Hydration"
     ],
     "name_sq": "Krem Hidratues 24H pa Vaj",
-    "desc_sq": "Hidratues 24-orësh pa vaj që hidraton pa rëndesë e shkëlqim."
+    "desc_sq": "Hidratues 24-orësh pa vaj që hidraton pa rëndesë e shkëlqim.",
+    "hint": "Silky, lightweight · morning ritual"
   },
   {
     "id": 19,
@@ -358,7 +376,8 @@ const PRODUCTS = [
       "Anti-aging"
     ],
     "name_sq": "Serum Multivitaminë — Prebiotikë",
-    "desc_sq": "Serum multivitaminik prebiotik që ndriçon dhe forcon lëkurën."
+    "desc_sq": "Serum multivitaminik prebiotik që ndriçon dhe forcon lëkurën.",
+    "hint": "Watery, dewy · instant plump"
   },
   {
     "id": 20,
@@ -375,7 +394,8 @@ const PRODUCTS = [
     "popular": false,
     "concerns": [],
     "name_sq": "Krem Dielli për Fytyrë SPF 30",
-    "desc_sq": "Krem dielli mineral i lehtë SPF 30 për mbrojtjen e përditshme të fytyrës."
+    "desc_sq": "Krem dielli mineral i lehtë SPF 30 për mbrojtjen e përditshme të fytyrës.",
+    "hint": "Silky, lightweight · morning ritual"
   },
   {
     "id": 21,
@@ -394,7 +414,8 @@ const PRODUCTS = [
       "Hydration"
     ],
     "name_sq": "Krem Dite — Shkëlqim & Hidratim",
-    "desc_sq": "Krem dite hidratues që jep shkëlqim dhe lagështi gjatë gjithë ditës."
+    "desc_sq": "Krem dite hidratues që jep shkëlqim dhe lagështi gjatë gjithë ditës.",
+    "hint": "Silky, lightweight · morning ritual"
   },
   {
     "id": 22,
@@ -413,7 +434,8 @@ const PRODUCTS = [
       "Oily Skin"
     ],
     "name_sq": "Skrab me Kripë — Mollë të Freskëta",
-    "desc_sq": "Skrab trupi me kripë minerale që eksfolion dhe rimineralizon për lëkurë të lëmuar e me shkëlqim."
+    "desc_sq": "Skrab trupi me kripë minerale që eksfolion dhe rimineralizon për lëkurë të lëmuar e me shkëlqim.",
+    "hint": "Gently granular · skin-awakening"
   },
   {
     "id": 23,
@@ -432,7 +454,8 @@ const PRODUCTS = [
       "Oily Skin"
     ],
     "name_sq": "Skrab me Kripë — Portokall & Kedër",
-    "desc_sq": "Skrab trupi me kripë minerale që eksfolion dhe rimineralizon për lëkurë të lëmuar e me shkëlqim."
+    "desc_sq": "Skrab trupi me kripë minerale që eksfolion dhe rimineralizon për lëkurë të lëmuar e me shkëlqim.",
+    "hint": "Gently granular · skin-awakening"
   },
   {
     "id": 24,
@@ -451,7 +474,8 @@ const PRODUCTS = [
       "Soothing"
     ],
     "name_sq": "Skrab me Sheqer — Lavandë & Ylang-Ylang",
-    "desc_sq": "Skrab trupi i butë me sheqer që largon lëkurën e thatë dhe e lë të butë."
+    "desc_sq": "Skrab trupi i butë me sheqer që largon lëkurën e thatë dhe e lë të butë.",
+    "hint": "Gently granular · skin-awakening"
   },
   {
     "id": 25,
@@ -470,7 +494,8 @@ const PRODUCTS = [
       "Soothing"
     ],
     "name_sq": "Skrab me Sheqer — Trëndafil i Egër",
-    "desc_sq": "Skrab trupi i butë me sheqer që largon lëkurën e thatë dhe e lë të butë."
+    "desc_sq": "Skrab trupi i butë me sheqer që largon lëkurën e thatë dhe e lë të butë.",
+    "hint": "Gently granular · skin-awakening"
   },
   {
     "id": 26,
@@ -490,7 +515,8 @@ const PRODUCTS = [
       "Soothing"
     ],
     "name_sq": "Gjalpë Trupi — Lavandë & Ylang-Ylang",
-    "desc_sq": "Gjalpë trupi i pasur e i shkumëzuar që shkrihet për ushqim të thellë e të qëndrueshëm."
+    "desc_sq": "Gjalpë trupi i pasur e i shkumëzuar që shkrihet për ushqim të thellë e të qëndrueshëm.",
+    "hint": "Silky smooth · fast-absorbing"
   },
   {
     "id": 27,
@@ -509,7 +535,8 @@ const PRODUCTS = [
       "Hydration"
     ],
     "name_sq": "Gjalpë Trupi — Xhenxhefil i Hidhur",
-    "desc_sq": "Gjalpë trupi i pasur e i shkumëzuar që shkrihet për ushqim të thellë e të qëndrueshëm."
+    "desc_sq": "Gjalpë trupi i pasur e i shkumëzuar që shkrihet për ushqim të thellë e të qëndrueshëm.",
+    "hint": "Silky smooth · fast-absorbing"
   },
   {
     "id": 28,
@@ -528,7 +555,8 @@ const PRODUCTS = [
       "Hydration"
     ],
     "name_sq": "Gjalpë Trupi — Mollë të Freskëta",
-    "desc_sq": "Gjalpë trupi i pasur e i shkumëzuar që shkrihet për ushqim të thellë e të qëndrueshëm."
+    "desc_sq": "Gjalpë trupi i pasur e i shkumëzuar që shkrihet për ushqim të thellë e të qëndrueshëm.",
+    "hint": "Silky smooth · fast-absorbing"
   },
   {
     "id": 29,
@@ -547,7 +575,8 @@ const PRODUCTS = [
       "Hydration"
     ],
     "name_sq": "Gjalpë Trupi — Portokall & Kedër",
-    "desc_sq": "Gjalpë trupi i pasur e i shkumëzuar që shkrihet për ushqim të thellë e të qëndrueshëm."
+    "desc_sq": "Gjalpë trupi i pasur e i shkumëzuar që shkrihet për ushqim të thellë e të qëndrueshëm.",
+    "hint": "Silky smooth · fast-absorbing"
   },
   {
     "id": 30,
@@ -567,7 +596,8 @@ const PRODUCTS = [
       "Soothing"
     ],
     "name_sq": "Gjalpë Trupi — Trëndafil i Egër",
-    "desc_sq": "Gjalpë trupi i pasur e i shkumëzuar që shkrihet për ushqim të thellë e të qëndrueshëm."
+    "desc_sq": "Gjalpë trupi i pasur e i shkumëzuar që shkrihet për ushqim të thellë e të qëndrueshëm.",
+    "hint": "Silky smooth · fast-absorbing"
   },
   {
     "id": 31,
@@ -586,7 +616,8 @@ const PRODUCTS = [
       "Hydration"
     ],
     "name_sq": "Gjalpë Shea Organik",
-    "desc_sq": "Gjalpë shea organik i pastër për të ushqyer thellë lëkurën dhe flokët e thata."
+    "desc_sq": "Gjalpë shea organik i pastër për të ushqyer thellë lëkurën dhe flokët e thata.",
+    "hint": "Silky smooth · fast-absorbing"
   },
   {
     "id": 32,
@@ -603,7 +634,8 @@ const PRODUCTS = [
     "popular": false,
     "concerns": [],
     "name_sq": "Vaj Kokosi i Pastër — Organik",
-    "desc_sq": "Vaj kokosi organik i pastër për lëkurën, flokët dhe pastrim të butë."
+    "desc_sq": "Vaj kokosi organik i pastër për lëkurën, flokët dhe pastrim të butë.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 33,
@@ -623,7 +655,8 @@ const PRODUCTS = [
       "Soothing"
     ],
     "name_sq": "Hidrolat Kaledulë Organik",
-    "desc_sq": "Ujë lulesh organik nga kaledulë — tonik i butë pa alkool dhe mist freskues."
+    "desc_sq": "Ujë lulesh organik nga kaledulë — tonik i butë pa alkool dhe mist freskues.",
+    "hint": "Watery, dewy · instant plump"
   },
   {
     "id": 34,
@@ -643,7 +676,8 @@ const PRODUCTS = [
       "Soothing"
     ],
     "name_sq": "Hidrolat Neroli Organik",
-    "desc_sq": "Ujë lulesh organik nga neroli — tonik i butë pa alkool dhe mist freskues."
+    "desc_sq": "Ujë lulesh organik nga neroli — tonik i butë pa alkool dhe mist freskues.",
+    "hint": "Watery, dewy · instant plump"
   },
   {
     "id": 35,
@@ -663,7 +697,8 @@ const PRODUCTS = [
       "Soothing"
     ],
     "name_sq": "Hidrolat Lulebasan Organik",
-    "desc_sq": "Ujë lulesh organik nga lulebasan — tonik i butë pa alkool dhe mist freskues."
+    "desc_sq": "Ujë lulesh organik nga lulebasan — tonik i butë pa alkool dhe mist freskues.",
+    "hint": "Watery, dewy · instant plump"
   },
   {
     "id": 36,
@@ -683,7 +718,8 @@ const PRODUCTS = [
       "Soothing"
     ],
     "name_sq": "Hidrolat Lavandë e Vërtetë Organik",
-    "desc_sq": "Ujë lulesh organik nga lavandë e vërtetë — tonik i butë pa alkool dhe mist freskues."
+    "desc_sq": "Ujë lulesh organik nga lavandë e vërtetë — tonik i butë pa alkool dhe mist freskues.",
+    "hint": "Watery, dewy · instant plump"
   },
   {
     "id": 37,
@@ -703,7 +739,8 @@ const PRODUCTS = [
       "Soothing"
     ],
     "name_sq": "Hidrolat Hamamelis Organik",
-    "desc_sq": "Ujë lulesh organik nga hamamelis — tonik i butë pa alkool dhe mist freskues."
+    "desc_sq": "Ujë lulesh organik nga hamamelis — tonik i butë pa alkool dhe mist freskues.",
+    "hint": "Watery, dewy · instant plump"
   },
   {
     "id": 38,
@@ -722,7 +759,8 @@ const PRODUCTS = [
       "Hydration"
     ],
     "name_sq": "Hidrolat Rozmarinë Organik",
-    "desc_sq": "Ujë lulesh organik nga rozmarinë — tonik i butë pa alkool dhe mist freskues."
+    "desc_sq": "Ujë lulesh organik nga rozmarinë — tonik i butë pa alkool dhe mist freskues.",
+    "hint": "Watery, dewy · instant plump"
   },
   {
     "id": 39,
@@ -742,7 +780,8 @@ const PRODUCTS = [
       "Soothing"
     ],
     "name_sq": "Hidrolat Trëndafil Organik",
-    "desc_sq": "Ujë lulesh organik nga trëndafil — tonik i butë pa alkool dhe mist freskues."
+    "desc_sq": "Ujë lulesh organik nga trëndafil — tonik i butë pa alkool dhe mist freskues.",
+    "hint": "Watery, dewy · instant plump"
   },
   {
     "id": 40,
@@ -762,7 +801,8 @@ const PRODUCTS = [
       "Soothing"
     ],
     "name_sq": "Hidrolat Kamomil Organik",
-    "desc_sq": "Ujë lulesh organik nga kamomil — tonik i butë pa alkool dhe mist freskues."
+    "desc_sq": "Ujë lulesh organik nga kamomil — tonik i butë pa alkool dhe mist freskues.",
+    "hint": "Watery, dewy · instant plump"
   },
   {
     "id": 41,
@@ -782,7 +822,8 @@ const PRODUCTS = [
       "Soothing"
     ],
     "name_sq": "Hidrolat Helikrizum Organik",
-    "desc_sq": "Ujë lulesh organik nga helikrizum — tonik i butë pa alkool dhe mist freskues."
+    "desc_sq": "Ujë lulesh organik nga helikrizum — tonik i butë pa alkool dhe mist freskues.",
+    "hint": "Watery, dewy · instant plump"
   },
   {
     "id": 42,
@@ -802,7 +843,8 @@ const PRODUCTS = [
       "Soothing"
     ],
     "name_sq": "Hidrolat Kastravec Organik",
-    "desc_sq": "Ujë lulesh organik nga kastravec — tonik i butë pa alkool dhe mist freskues."
+    "desc_sq": "Ujë lulesh organik nga kastravec — tonik i butë pa alkool dhe mist freskues.",
+    "hint": "Watery, dewy · instant plump"
   },
   {
     "id": 43,
@@ -819,7 +861,8 @@ const PRODUCTS = [
     "popular": false,
     "concerns": [],
     "name_sq": "Vaj Esencial Bergamot Organik",
-    "desc_sq": "Vaj esencial organik i pastër Bergamot për aromaterapi, difuzim dhe përzierje shtëpie."
+    "desc_sq": "Vaj esencial organik i pastër Bergamot për aromaterapi, difuzim dhe përzierje shtëpie.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 44,
@@ -836,7 +879,8 @@ const PRODUCTS = [
     "popular": false,
     "concerns": [],
     "name_sq": "Vaj Esencial Kedër Atlas Organik",
-    "desc_sq": "Vaj esencial organik i pastër Kedër Atlas për aromaterapi, difuzim dhe përzierje shtëpie."
+    "desc_sq": "Vaj esencial organik i pastër Kedër Atlas për aromaterapi, difuzim dhe përzierje shtëpie.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 45,
@@ -853,7 +897,8 @@ const PRODUCTS = [
     "popular": false,
     "concerns": [],
     "name_sq": "Vaj Esencial Kanellë Organik",
-    "desc_sq": "Vaj esencial organik i pastër Kanellë për aromaterapi, difuzim dhe përzierje shtëpie."
+    "desc_sq": "Vaj esencial organik i pastër Kanellë për aromaterapi, difuzim dhe përzierje shtëpie.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 46,
@@ -870,7 +915,8 @@ const PRODUCTS = [
     "popular": false,
     "concerns": [],
     "name_sq": "Vaj Esencial Eukalipt Organik",
-    "desc_sq": "Vaj esencial organik i pastër Eukalipt për aromaterapi, difuzim dhe përzierje shtëpie."
+    "desc_sq": "Vaj esencial organik i pastër Eukalipt për aromaterapi, difuzim dhe përzierje shtëpie.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 47,
@@ -889,7 +935,8 @@ const PRODUCTS = [
       "Anti-aging"
     ],
     "name_sq": "Vaj Esencial Temjan Organik",
-    "desc_sq": "Vaj esencial organik i pastër Temjan për aromaterapi, difuzim dhe përzierje shtëpie."
+    "desc_sq": "Vaj esencial organik i pastër Temjan për aromaterapi, difuzim dhe përzierje shtëpie.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 48,
@@ -908,7 +955,8 @@ const PRODUCTS = [
       "Anti-aging"
     ],
     "name_sq": "Vaj Esencial Gjerani Bourbon Organik",
-    "desc_sq": "Vaj esencial organik i pastër Gjerani Bourbon për aromaterapi, difuzim dhe përzierje shtëpie."
+    "desc_sq": "Vaj esencial organik i pastër Gjerani Bourbon për aromaterapi, difuzim dhe përzierje shtëpie.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 49,
@@ -927,7 +975,8 @@ const PRODUCTS = [
       "Soothing"
     ],
     "name_sq": "Vaj Esencial Lavandë e Vërtetë Organik",
-    "desc_sq": "Vaj esencial organik i pastër Lavandë e Vërtetë për aromaterapi, difuzim dhe përzierje shtëpie."
+    "desc_sq": "Vaj esencial organik i pastër Lavandë e Vërtetë për aromaterapi, difuzim dhe përzierje shtëpie.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 50,
@@ -946,7 +995,8 @@ const PRODUCTS = [
       "Oily Skin"
     ],
     "name_sq": "Vaj Esencial Limon Organik",
-    "desc_sq": "Vaj esencial organik i pastër Limon për aromaterapi, difuzim dhe përzierje shtëpie."
+    "desc_sq": "Vaj esencial organik i pastër Limon për aromaterapi, difuzim dhe përzierje shtëpie.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 51,
@@ -965,7 +1015,8 @@ const PRODUCTS = [
       "Oily Skin"
     ],
     "name_sq": "Vaj Esencial Bar Limoni Organik",
-    "desc_sq": "Vaj esencial organik i pastër Bar Limoni për aromaterapi, difuzim dhe përzierje shtëpie."
+    "desc_sq": "Vaj esencial organik i pastër Bar Limoni për aromaterapi, difuzim dhe përzierje shtëpie.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 52,
@@ -982,7 +1033,8 @@ const PRODUCTS = [
     "popular": false,
     "concerns": [],
     "name_sq": "Vaj Esencial Portokall i Ëmbël Organik",
-    "desc_sq": "Vaj esencial organik i pastër Portokall i Ëmbël për aromaterapi, difuzim dhe përzierje shtëpie."
+    "desc_sq": "Vaj esencial organik i pastër Portokall i Ëmbël për aromaterapi, difuzim dhe përzierje shtëpie.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 53,
@@ -1001,7 +1053,8 @@ const PRODUCTS = [
       "Oily Skin"
     ],
     "name_sq": "Vaj Esencial Rigon Organik",
-    "desc_sq": "Vaj esencial organik i pastër Rigon për aromaterapi, difuzim dhe përzierje shtëpie."
+    "desc_sq": "Vaj esencial organik i pastër Rigon për aromaterapi, difuzim dhe përzierje shtëpie.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 54,
@@ -1018,7 +1071,8 @@ const PRODUCTS = [
     "popular": false,
     "concerns": [],
     "name_sq": "Vaj Esencial Piper i Zi Organik",
-    "desc_sq": "Vaj esencial organik i pastër Piper i Zi për aromaterapi, difuzim dhe përzierje shtëpie."
+    "desc_sq": "Vaj esencial organik i pastër Piper i Zi për aromaterapi, difuzim dhe përzierje shtëpie.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 55,
@@ -1035,7 +1089,8 @@ const PRODUCTS = [
     "popular": false,
     "concerns": [],
     "name_sq": "Vaj Esencial Mendër Organik",
-    "desc_sq": "Vaj esencial organik i pastër Mendër për aromaterapi, difuzim dhe përzierje shtëpie."
+    "desc_sq": "Vaj esencial organik i pastër Mendër për aromaterapi, difuzim dhe përzierje shtëpie.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 56,
@@ -1052,7 +1107,8 @@ const PRODUCTS = [
     "popular": false,
     "concerns": [],
     "name_sq": "Vaj Esencial Petitgrain Organik",
-    "desc_sq": "Vaj esencial organik i pastër Petitgrain për aromaterapi, difuzim dhe përzierje shtëpie."
+    "desc_sq": "Vaj esencial organik i pastër Petitgrain për aromaterapi, difuzim dhe përzierje shtëpie.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 57,
@@ -1069,7 +1125,8 @@ const PRODUCTS = [
     "popular": false,
     "concerns": [],
     "name_sq": "Vaj Esencial Rozmarinë Cineol Organik",
-    "desc_sq": "Vaj esencial organik i pastër Rozmarinë Cineol për aromaterapi, difuzim dhe përzierje shtëpie."
+    "desc_sq": "Vaj esencial organik i pastër Rozmarinë Cineol për aromaterapi, difuzim dhe përzierje shtëpie.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 58,
@@ -1088,7 +1145,8 @@ const PRODUCTS = [
       "Oily Skin"
     ],
     "name_sq": "Vaj Esencial Pemë Çaji (Tea Tree) Organik",
-    "desc_sq": "Vaj esencial organik i pastër Pemë Çaji (Tea Tree) për aromaterapi, difuzim dhe përzierje shtëpie."
+    "desc_sq": "Vaj esencial organik i pastër Pemë Çaji (Tea Tree) për aromaterapi, difuzim dhe përzierje shtëpie.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 59,
@@ -1105,7 +1163,8 @@ const PRODUCTS = [
     "popular": false,
     "concerns": [],
     "name_sq": "Vaj Esencial Ylang Ylang Organik",
-    "desc_sq": "Vaj esencial organik i pastër Ylang Ylang për aromaterapi, difuzim dhe përzierje shtëpie."
+    "desc_sq": "Vaj esencial organik i pastër Ylang Ylang për aromaterapi, difuzim dhe përzierje shtëpie.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 60,
@@ -1122,7 +1181,8 @@ const PRODUCTS = [
     "popular": false,
     "concerns": [],
     "name_sq": "Vaj Esencial Citronellë Organik",
-    "desc_sq": "Vaj esencial organik i pastër Citronellë për aromaterapi, difuzim dhe përzierje shtëpie."
+    "desc_sq": "Vaj esencial organik i pastër Citronellë për aromaterapi, difuzim dhe përzierje shtëpie.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 61,
@@ -1139,7 +1199,8 @@ const PRODUCTS = [
     "popular": false,
     "concerns": [],
     "name_sq": "Vaj Esencial Vanilje Organik",
-    "desc_sq": "Vaj esencial organik i pastër Vanilje për aromaterapi, difuzim dhe përzierje shtëpie."
+    "desc_sq": "Vaj esencial organik i pastër Vanilje për aromaterapi, difuzim dhe përzierje shtëpie.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 62,
@@ -1156,7 +1217,8 @@ const PRODUCTS = [
     "popular": false,
     "concerns": [],
     "name_sq": "Vaj Esencial Limetë Organik",
-    "desc_sq": "Vaj esencial organik i pastër Limetë për aromaterapi, difuzim dhe përzierje shtëpie."
+    "desc_sq": "Vaj esencial organik i pastër Limetë për aromaterapi, difuzim dhe përzierje shtëpie.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 63,
@@ -1173,7 +1235,8 @@ const PRODUCTS = [
     "popular": false,
     "concerns": [],
     "name_sq": "Përzierje Dimër i Ëmbël — Kanellë, Karafil, Portokall",
-    "desc_sq": "Përzierje aromaterapie për dimër të ëmbël. Holloni me një vaj bazë ose difuzoni."
+    "desc_sq": "Përzierje aromaterapie për dimër të ëmbël. Holloni me një vaj bazë ose difuzoni.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 64,
@@ -1192,7 +1255,8 @@ const PRODUCTS = [
       "Oily Skin"
     ],
     "name_sq": "Përzierje Detoks — Dëllinjë, Limon, Grepfrut",
-    "desc_sq": "Përzierje aromaterapie për detoks. Holloni me një vaj bazë ose difuzoni."
+    "desc_sq": "Përzierje aromaterapie për detoks. Holloni me një vaj bazë ose difuzoni.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 65,
@@ -1211,7 +1275,8 @@ const PRODUCTS = [
       "Soothing"
     ],
     "name_sq": "Përzierje Kundër Stresit — Lavandë, Bergamot, Kedër",
-    "desc_sq": "Përzierje aromaterapie për kundër stresit. Holloni me një vaj bazë ose difuzoni."
+    "desc_sq": "Përzierje aromaterapie për kundër stresit. Holloni me një vaj bazë ose difuzoni.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 66,
@@ -1228,7 +1293,8 @@ const PRODUCTS = [
     "popular": false,
     "concerns": [],
     "name_sq": "Përzierje Lehtësim i Dhimbjes së Muskujve — Mërsinë, Eukalipt, Rozmarinë",
-    "desc_sq": "Përzierje aromaterapie për lehtësimin e dhimbjes së muskujve. Holloni me një vaj bazë ose difuzoni."
+    "desc_sq": "Përzierje aromaterapie për lehtësimin e dhimbjes së muskujve. Holloni me një vaj bazë ose difuzoni.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 67,
@@ -1247,7 +1313,8 @@ const PRODUCTS = [
       "Oily Skin"
     ],
     "name_sq": "Përzierje Kundër Celulitit — Limon, Grepfrut, Qiparis, Dëllinjë, Eukalipt",
-    "desc_sq": "Përzierje aromaterapie për kundër celulitit. Holloni me një vaj bazë ose difuzoni."
+    "desc_sq": "Përzierje aromaterapie për kundër celulitit. Holloni me një vaj bazë ose difuzoni.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 68,
@@ -1266,7 +1333,8 @@ const PRODUCTS = [
       "Soothing"
     ],
     "name_sq": "Përzierje Kundër Pagjumësisë — Sherebelë, Lavandë, Portokall",
-    "desc_sq": "Përzierje aromaterapie për kundër pagjumësisë. Holloni me një vaj bazë ose difuzoni."
+    "desc_sq": "Përzierje aromaterapie për kundër pagjumësisë. Holloni me një vaj bazë ose difuzoni.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 69,
@@ -1285,7 +1353,8 @@ const PRODUCTS = [
       "Soothing"
     ],
     "name_sq": "Përzierje Përqendrim — Lavandë, Dëllinjë, Borzilok, Portokall",
-    "desc_sq": "Përzierje aromaterapie për përqendrim. Holloni me një vaj bazë ose difuzoni."
+    "desc_sq": "Përzierje aromaterapie për përqendrim. Holloni me një vaj bazë ose difuzoni.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 70,
@@ -1305,7 +1374,8 @@ const PRODUCTS = [
       "Soothing"
     ],
     "name_sq": "Përzierje Ekuilibri i Gruas — Sherebelë, Trëndafil Gjerani, Paçuli",
-    "desc_sq": "Përzierje aromaterapie për ekuilibrin e gruas. Holloni me një vaj bazë ose difuzoni."
+    "desc_sq": "Përzierje aromaterapie për ekuilibrin e gruas. Holloni me një vaj bazë ose difuzoni.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 71,
@@ -1322,7 +1392,8 @@ const PRODUCTS = [
     "popular": false,
     "concerns": [],
     "name_sq": "Përzierje Energji — Portokall, Xhenxhefil, Kedër, Karafil",
-    "desc_sq": "Përzierje aromaterapie për energji. Holloni me një vaj bazë ose difuzoni."
+    "desc_sq": "Përzierje aromaterapie për energji. Holloni me një vaj bazë ose difuzoni.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 72,
@@ -1341,7 +1412,8 @@ const PRODUCTS = [
       "Soothing"
     ],
     "name_sq": "Përzierje Gëzim Mesdhetar — Trumzë, Lavandë, Rozmarinë, Pisha, Petitgrain",
-    "desc_sq": "Përzierje aromaterapie për gëzim mesdhetar. Holloni me një vaj bazë ose difuzoni."
+    "desc_sq": "Përzierje aromaterapie për gëzim mesdhetar. Holloni me një vaj bazë ose difuzoni.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 73,
@@ -1358,7 +1430,8 @@ const PRODUCTS = [
     "popular": false,
     "concerns": [],
     "name_sq": "Përzierje Sensual — Ylang-Ylang, Portokall, Paçuli, Bergamot",
-    "desc_sq": "Përzierje aromaterapie për ndjeshmëri. Holloni me një vaj bazë ose difuzoni."
+    "desc_sq": "Përzierje aromaterapie për ndjeshmëri. Holloni me një vaj bazë ose difuzoni.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 74,
@@ -1378,7 +1451,8 @@ const PRODUCTS = [
       "Soothing"
     ],
     "name_sq": "Përzierje Kundër Migrenës — Lavandë, Dëllinjë, Temjan",
-    "desc_sq": "Përzierje aromaterapie për kundër migrenës. Holloni me një vaj bazë ose difuzoni."
+    "desc_sq": "Përzierje aromaterapie për kundër migrenës. Holloni me një vaj bazë ose difuzoni.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 75,
@@ -1398,7 +1472,8 @@ const PRODUCTS = [
       "Soothing"
     ],
     "name_sq": "Vaj Kaledulë Organik",
-    "desc_sq": "Vaj organik Kaledulë i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë."
+    "desc_sq": "Vaj organik Kaledulë i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 76,
@@ -1418,7 +1493,8 @@ const PRODUCTS = [
       "Soothing"
     ],
     "name_sq": "Vaj Susam Organik",
-    "desc_sq": "Vaj organik Susam i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë."
+    "desc_sq": "Vaj organik Susam i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 77,
@@ -1438,7 +1514,8 @@ const PRODUCTS = [
       "Soothing"
     ],
     "name_sq": "Vaj Rician Organik",
-    "desc_sq": "Vaj organik Rician i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë."
+    "desc_sq": "Vaj organik Rician i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 78,
@@ -1458,7 +1535,8 @@ const PRODUCTS = [
       "Oily Skin"
     ],
     "name_sq": "Vaj Jojoba Organik",
-    "desc_sq": "Vaj organik Jojoba i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë."
+    "desc_sq": "Vaj organik Jojoba i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 79,
@@ -1477,7 +1555,8 @@ const PRODUCTS = [
       "Anti-aging"
     ],
     "name_sq": "Vaj Trëndafil i Egër (Rosehip) Organik",
-    "desc_sq": "Vaj organik Trëndafil i Egër (Rosehip) i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë."
+    "desc_sq": "Vaj organik Trëndafil i Egër (Rosehip) i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 80,
@@ -1496,7 +1575,8 @@ const PRODUCTS = [
       "Anti-aging"
     ],
     "name_sq": "Vaj Luleja e Mbrëmjes Organik",
-    "desc_sq": "Vaj organik Luleja e Mbrëmjes i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë."
+    "desc_sq": "Vaj organik Luleja e Mbrëmjes i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 81,
@@ -1516,7 +1596,8 @@ const PRODUCTS = [
       "Hydration"
     ],
     "name_sq": "Vaj Bajame Organik",
-    "desc_sq": "Vaj organik Bajame i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë."
+    "desc_sq": "Vaj organik Bajame i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 82,
@@ -1536,7 +1617,8 @@ const PRODUCTS = [
       "Hydration"
     ],
     "name_sq": "Vaj Avokado Organik",
-    "desc_sq": "Vaj organik Avokado i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë."
+    "desc_sq": "Vaj organik Avokado i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 83,
@@ -1556,7 +1638,8 @@ const PRODUCTS = [
       "Oily Skin"
     ],
     "name_sq": "Vaj Farë Rrushi Organik",
-    "desc_sq": "Vaj organik Farë Rrushi i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë."
+    "desc_sq": "Vaj organik Farë Rrushi i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 84,
@@ -1575,7 +1658,8 @@ const PRODUCTS = [
       "Anti-aging"
     ],
     "name_sq": "Vaj Frutëz Deti Organik",
-    "desc_sq": "Vaj organik Frutëz Deti i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë."
+    "desc_sq": "Vaj organik Frutëz Deti i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 85,
@@ -1595,7 +1679,8 @@ const PRODUCTS = [
       "Soothing"
     ],
     "name_sq": "Vaj Arnikë Organik",
-    "desc_sq": "Vaj organik Arnikë i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë."
+    "desc_sq": "Vaj organik Arnikë i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 86,
@@ -1614,7 +1699,8 @@ const PRODUCTS = [
       "Anti-aging"
     ],
     "name_sq": "Vaj Argan Organik",
-    "desc_sq": "Vaj organik Argan i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë."
+    "desc_sq": "Vaj organik Argan i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 87,
@@ -1634,7 +1720,8 @@ const PRODUCTS = [
       "Oily Skin"
     ],
     "name_sq": "Vaj Lajthi Organik",
-    "desc_sq": "Vaj organik Lajthi i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë."
+    "desc_sq": "Vaj organik Lajthi i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 88,
@@ -1654,7 +1741,8 @@ const PRODUCTS = [
       "Soothing"
     ],
     "name_sq": "Vaj Lulebasan Organik",
-    "desc_sq": "Vaj organik Lulebasan i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë."
+    "desc_sq": "Vaj organik Lulebasan i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 89,
@@ -1674,7 +1762,8 @@ const PRODUCTS = [
       "Hydration"
     ],
     "name_sq": "Vaj Kajsi Organik",
-    "desc_sq": "Vaj organik Kajsi i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë."
+    "desc_sq": "Vaj organik Kajsi i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 90,
@@ -1694,7 +1783,8 @@ const PRODUCTS = [
       "Hydration"
     ],
     "name_sq": "Vaj Aloe Vera Organik",
-    "desc_sq": "Vaj organik Aloe Vera i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë."
+    "desc_sq": "Vaj organik Aloe Vera i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 91,
@@ -1714,7 +1804,8 @@ const PRODUCTS = [
       "Soothing"
     ],
     "name_sq": "Vaj Kamomil Eko Organik",
-    "desc_sq": "Vaj organik Kamomil Eko i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë."
+    "desc_sq": "Vaj organik Kamomil Eko i shtrydhur në të ftohtë — vaj bazë ushqyes për fytyrë, trup dhe flokë.",
+    "hint": "Dry-touch, golden · luxurious glow"
   },
   {
     "id": 92,
@@ -1733,7 +1824,8 @@ const PRODUCTS = [
       "Anti-aging"
     ],
     "name_sq": "Paketë Bukurie Kundër Plakjes",
-    "desc_sq": "Një set i përzgjedhur kujdesi organik — i paketuar bukur dhe gati për dhuratë."
+    "desc_sq": "Një set i përzgjedhur kujdesi organik — i paketuar bukur dhe gati për dhuratë.",
+    "hint": "Silky smooth · fast-absorbing"
   },
   {
     "id": 93,
@@ -1753,7 +1845,8 @@ const PRODUCTS = [
       "Hydration"
     ],
     "name_sq": "Paketë Hidratuese pa Vaj",
-    "desc_sq": "Një set i përzgjedhur kujdesi organik — i paketuar bukur dhe gati për dhuratë."
+    "desc_sq": "Një set i përzgjedhur kujdesi organik — i paketuar bukur dhe gati për dhuratë.",
+    "hint": "Silky smooth · fast-absorbing"
   },
   {
     "id": 94,
@@ -1773,7 +1866,8 @@ const PRODUCTS = [
       "Hydration"
     ],
     "name_sq": "Paketë 'Natë e Mirë' për Lëkurën",
-    "desc_sq": "Një set i përzgjedhur kujdesi organik — i paketuar bukur dhe gati për dhuratë."
+    "desc_sq": "Një set i përzgjedhur kujdesi organik — i paketuar bukur dhe gati për dhuratë.",
+    "hint": "Silky smooth · fast-absorbing"
   },
   {
     "id": 95,
@@ -1793,7 +1887,8 @@ const PRODUCTS = [
       "Hydration"
     ],
     "name_sq": "Paketë Bukurie Guasha & Roller",
-    "desc_sq": "Një set i përzgjedhur kujdesi organik — i paketuar bukur dhe gati për dhuratë."
+    "desc_sq": "Një set i përzgjedhur kujdesi organik — i paketuar bukur dhe gati për dhuratë.",
+    "hint": "Silky smooth · fast-absorbing"
   },
   {
     "id": 96,
@@ -1813,6 +1908,7 @@ const PRODUCTS = [
       "Hydration"
     ],
     "name_sq": "Paketë 'Shkëlqim Rrëzëllitës'",
-    "desc_sq": "Një set i përzgjedhur kujdesi organik — i paketuar bukur dhe gati për dhuratë."
+    "desc_sq": "Një set i përzgjedhur kujdesi organik — i paketuar bukur dhe gati për dhuratë.",
+    "hint": "Silky smooth · fast-absorbing"
   }
 ];
