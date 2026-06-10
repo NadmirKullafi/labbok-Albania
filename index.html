@@ -663,6 +663,42 @@
     }
     .ingr-card { scroll-snap-align: start; }
   }
+
+  /* ── PREMIUM OVERHAUL: About & Film ── */
+  .about { padding: 120px 0; }
+  .about-img { background: linear-gradient(135deg, #e8d9c0, #c9b486); }
+  .about-img::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: .14;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%238b6914' stroke-width='1'%3E%3Cpath d='M20 100C20 60 40 30 90 20C80 60 55 85 20 100z'/%3E%3Cpath d='M20 100C40 75 60 60 80 48'/%3E%3C/svg%3E");
+    background-size: 80px 80px;
+    background-repeat: repeat;
+    border-radius: 18px;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .pull-quote {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-style: italic;
+    color: var(--gold-dark);
+    text-align: center;
+    margin: 28px 0 24px;
+    line-height: 1.4;
+  }
+  .film { background: linear-gradient(160deg, #ede3d2, #f5ede0); }
+  .film-frame::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 26px;
+    box-shadow: inset 0 0 0 8px rgba(184,154,104,.12);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .film-points { gap: 18px; }
 </style>
 </head>
 <body>
@@ -984,6 +1020,7 @@
       <p class="about-quote">"LABBOK is here to highlight premium organic cosmetics and place them on the shelf, in the prominent position they deserve."</p>
       <p>A family business — two generations of pharmacists and chemists who combine deep research experience with an appetite for innovation — creating high-quality products for the modern, demanding consumer.</p>
       <p>Our ecological sensibility, our belief in the power of nature and our inexhaustible drive for innovation ensure the quality, reliability and proven effectiveness of every product we make.</p>
+      <p class="pull-quote">"Every drop is a promise to the earth."</p>
       <div class="pillars">
         <div class="pillar"><div class="ic">🌱</div><strong>100% Vegan</strong><span>COSMOS-certified organics</span></div>
         <div class="pillar"><div class="ic">🐰</div><strong>Cruelty-Free</strong><span>Leaping Bunny certified</span></div>
