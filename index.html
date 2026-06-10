@@ -710,6 +710,7 @@
 </style>
 </head>
 <body>
+<div id="scrollBar" style="position:fixed;top:0;left:0;height:2px;background:var(--gold);z-index:200;width:0%;transition:width .1s linear;pointer-events:none"></div>
 
 <div class="promo">
   <div class="track">
@@ -2059,6 +2060,72 @@ window.onLangChange = function(){
     if(typeof updateCart==='function') updateCart();
   }catch(e){console.warn(e);}
 };
+
+// ── PREMIUM OVERHAUL: Micro-interactions ──
+
+// Scroll progress bar
+(function() {
+  var bar = document.getElementById('scrollBar');
+  if (!bar) return;
+  window.addEventListener('scroll', function() {
+    var total = document.body.scrollHeight - window.innerHeight;
+    bar.style.width = (total > 0 ? (window.scrollY / total) * 100 : 0) + '%';
+  }, { passive: true });
+})();
+
+// Auto-stagger .reveal children inside grids
+(function() {
+  var containers = document.querySelectorAll(
+    '.ritual-grid, .ingredients-grid, .products, .cat-tiles, .reasons-grid'
+  );
+  containers.forEach(function(grid) {
+    grid.querySelectorAll(':scope > .reveal').forEach(function(el, i) {
+      if (!el.style.getPropertyValue('--d')) {
+        el.style.setProperty('--d', (i * 80) + 'ms');
+      }
+    });
+  });
+})();
+
+// Button ripple on click — re-triggers the shine animation
+(function() {
+  document.querySelectorAll('.btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      btn.style.animation = 'none';
+      void btn.offsetHeight;
+      btn.style.animation = '';
+    });
+  });
+})();
+
+// Cursor highlight on ingredient cards and category tiles
+(function() {
+  var style = document.createElement('style');
+  style.textContent = '.ingr-card::after,.cat-tile::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--gx,50%) var(--gy,40%),rgba(255,255,255,.18),transparent 55%);opacity:0;transition:opacity .3s;pointer-events:none;z-index:4}.ingr-card:hover::after,.cat-tile:hover::after{opacity:1}';
+  document.head.appendChild(style);
+  document.querySelectorAll('.ingr-card, .cat-tile').forEach(function(card) {
+    card.addEventListener('mousemove', function(e) {
+      var r = card.getBoundingClientRect();
+      card.style.setProperty('--gx', ((e.clientX - r.left) / r.width * 100) + '%');
+      card.style.setProperty('--gy', ((e.clientY - r.top) / r.height * 100) + '%');
+    });
+  });
+})();
+
+// Language switch fade — wraps the existing toggleLang function
+(function() {
+  var orig = window.toggleLang;
+  if (typeof orig !== 'function') return;
+  window.toggleLang = function() {
+    document.body.style.transition = 'opacity .15s ease';
+    document.body.style.opacity = '0';
+    setTimeout(function() {
+      orig();
+      document.body.style.opacity = '1';
+      setTimeout(function() { document.body.style.transition = ''; }, 160);
+    }, 150);
+  };
+})();
 </script>
 </body>
 </html>
