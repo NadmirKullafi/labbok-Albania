@@ -592,6 +592,77 @@
     z-index: 3;
   }
   .card:hover .card-hint { opacity: 1; transform: translateY(0); }
+
+  /* ── PREMIUM OVERHAUL: Ingredients section ── */
+  .ingredients { padding: 96px 0; background: var(--bg); }
+  .ingredients-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+  .ingr-card {
+    border-radius: 20px;
+    aspect-ratio: 2/3;
+    position: relative;
+    overflow: hidden;
+    transition: transform .4s var(--ease), box-shadow .4s var(--ease);
+  }
+  .ingr-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-lg); }
+  .ingr-bg {
+    position: absolute;
+    inset: 0;
+    transition: transform .5s var(--ease);
+  }
+  .ingr-card:hover .ingr-bg { transform: scale(1.04); }
+  .ingr-illus {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -60%);
+    width: 80px;
+    height: 80px;
+    opacity: .65;
+    transition: transform .5s var(--ease), opacity .4s var(--ease);
+  }
+  .ingr-card:hover .ingr-illus { transform: translate(-50%, -60%) scale(1.08); opacity: .8; }
+  .ingr-bottom {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 60px 20px 22px;
+    background: linear-gradient(0deg, rgba(0,0,0,.35), transparent);
+  }
+  .ingr-name { font-family: var(--serif); font-size: 28px; font-style: italic; color: #fff; font-weight: 500; line-height: 1.1; margin-bottom: 4px; }
+  .ingr-sub { font-size: 11px; color: rgba(255,255,255,.75); letter-spacing: .5px; }
+  .ingr-desc {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(0,0,0,.22);
+    color: #fff;
+    font-size: 13px;
+    line-height: 1.6;
+    text-align: center;
+    opacity: 0;
+    transition: opacity .35s var(--ease);
+    backdrop-filter: blur(2px);
+  }
+  .ingr-card:hover .ingr-desc { opacity: 1; }
+  @media(max-width:900px) {
+    .ingredients-grid {
+      grid-auto-flow: column;
+      grid-template-columns: unset;
+      grid-auto-columns: 72vw;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 12px;
+    }
+    .ingr-card { scroll-snap-align: start; }
+  }
 </style>
 </head>
 <body>
@@ -789,6 +860,85 @@
       <p>The products our community keeps coming back to.</p>
     </div>
     <div class="row-scroll" id="lovedRow"></div>
+  </div>
+</section>
+
+<section id="ingredients" class="ingredients">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kick">Pure Ingredients</p>
+      <h2>Nature, <em style="font-style:italic;color:var(--gold-dark)">distilled.</em></h2>
+    </div>
+    <div class="ingredients-grid">
+
+      <div class="ingr-card reveal" style="--d:0ms">
+        <div class="ingr-bg" style="background:linear-gradient(160deg,#e8d5a3,#c9a96e)"></div>
+        <svg class="ingr-illus" viewBox="0 0 80 80" fill="none" stroke="white" stroke-width="1.2">
+          <path d="M40 70C22 56 14 36 22 14c10 14 16 34 18 56z"/>
+          <path d="M40 70C58 56 66 36 58 14c-10 14-16 34-18 56z"/>
+          <path d="M40 70V24"/>
+          <circle cx="40" cy="14" r="6"/>
+          <path d="M34 20c-4-2-8-1-10 2"/>
+          <path d="M46 20c4-2 8-1 10 2"/>
+        </svg>
+        <div class="ingr-bottom">
+          <p class="ingr-name">Argan Oil</p>
+          <p class="ingr-sub">Cold-pressed · Moroccan origin</p>
+        </div>
+        <div class="ingr-desc">Rich in vitamin E and fatty acids, deeply nourishes and restores the skin barrier.</div>
+      </div>
+
+      <div class="ingr-card reveal" style="--d:80ms">
+        <div class="ingr-bg" style="background:linear-gradient(160deg,#e8c4b8,#c4857a)"></div>
+        <svg class="ingr-illus" viewBox="0 0 80 80" fill="none" stroke="white" stroke-width="1.2">
+          <circle cx="40" cy="46" r="16"/>
+          <path d="M34 30C34 22 46 22 46 30"/>
+          <path d="M26 36C20 28 24 17 33 19"/>
+          <path d="M54 36C60 28 56 17 47 19"/>
+          <path d="M40 62V72"/>
+          <path d="M36 68l4 4 4-4"/>
+        </svg>
+        <div class="ingr-bottom">
+          <p class="ingr-name">Rosehip</p>
+          <p class="ingr-sub">Wild-harvested · Chilean Andes</p>
+        </div>
+        <div class="ingr-desc">Naturally rich in retinoids and vitamin C, brightens and fades discolouration over time.</div>
+      </div>
+
+      <div class="ingr-card reveal" style="--d:160ms">
+        <div class="ingr-bg" style="background:linear-gradient(160deg,#d4cce8,#9e8fc4)"></div>
+        <svg class="ingr-illus" viewBox="0 0 80 80" fill="none" stroke="white" stroke-width="1.2">
+          <path d="M40 74V38"/>
+          <path d="M40 38C36 31 31 27 33 20c2 4 5 10 7 18z"/>
+          <path d="M40 38C44 31 49 27 47 20c-2 4-5 10-7 18z"/>
+          <path d="M40 50C36 43 31 39 33 32c2 4 5 10 7 18z"/>
+          <path d="M40 50C44 43 49 39 47 32c-2 4-5 10-7 18z"/>
+          <path d="M28 58l12-16 12 16"/>
+        </svg>
+        <div class="ingr-bottom">
+          <p class="ingr-name">Lavender</p>
+          <p class="ingr-sub">Steam-distilled · Provençal fields</p>
+        </div>
+        <div class="ingr-desc">Calms inflammation and soothes sensitive skin with its naturally anti-bacterial properties.</div>
+      </div>
+
+      <div class="ingr-card reveal" style="--d:240ms">
+        <div class="ingr-bg" style="background:linear-gradient(160deg,#c8dfc8,#8ab88a)"></div>
+        <svg class="ingr-illus" viewBox="0 0 80 80" fill="none" stroke="white" stroke-width="1.2">
+          <path d="M40 74C30 60 24 44 28 24c4 10 10 28 12 50z"/>
+          <path d="M40 74C50 60 56 44 52 24c-4 10-10 28-12 50z"/>
+          <path d="M40 74C32 57 20 45 14 40c12 4 22 18 26 34z"/>
+          <path d="M40 74C48 57 60 45 66 40c-12 4-22 18-26 34z"/>
+          <path d="M40 74V28"/>
+        </svg>
+        <div class="ingr-bottom">
+          <p class="ingr-name">Aloe Vera</p>
+          <p class="ingr-sub">Organic · sun-ripened</p>
+        </div>
+        <div class="ingr-desc">Intensely hydrating and cooling, accelerates healing and locks moisture deep into skin layers.</div>
+      </div>
+
+    </div>
   </div>
 </section>
 
