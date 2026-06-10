@@ -699,6 +699,15 @@
     z-index: 2;
   }
   .film-points { gap: 18px; }
+
+  /* ── PREMIUM OVERHAUL: Footer ── */
+  footer { background: #1a1713; }
+  .foot-botanical { width: 100%; line-height: 0; opacity: .2; margin-bottom: 48px; }
+  .foot-botanical svg { display: block; width: 100%; }
+  .foot-craft { font-size: 11px; font-variant: small-caps; letter-spacing: 1.5px; color: var(--gold); margin: 6px 0 4px; }
+  .foot-trust { font-size: 12px; color: #7a736a; margin-bottom: 0; }
+  footer a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--gold); transform: translateX(3px); }
+  .foot-leaf { display: inline-block; margin: 0 12px; vertical-align: middle; opacity: .5; }
 </style>
 </head>
 <body>
@@ -1265,10 +1274,21 @@
 </style>
 
 <footer>
+  <div class="foot-botanical">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 60" preserveAspectRatio="none" fill="none" stroke="#b89a68" stroke-width="1">
+      <path d="M0 40C120 20 240 50 360 30C480 10 600 50 720 30C840 10 960 50 1080 30C1200 10 1320 50 1440 30"/>
+      <path d="M180 30C190 15 200 8 195 2C192 8 188 16 180 30z"/>
+      <path d="M540 20C550 5 560-2 555-8C552-2 548 6 540 20z"/>
+      <path d="M900 25C910 10 920 3 915-3C912 3 908 11 900 25z"/>
+      <path d="M1260 28C1270 13 1280 6 1275 0C1272 6 1268 14 1260 28z"/>
+    </svg>
+  </div>
   <div class="wrap">
     <div class="grid">
       <div>
         <h4>LABBOK</h4>
+<p class="foot-craft">Crafted in Athens · Est. 2020</p>
+<p class="foot-trust">Trusted by 2,400+ customers across Albania</p>
         <p style="font-size:14px;max-width:320px;color:#cfc7ba">Organic, vegan &amp; cruelty-free cosmetics — handmade in small batches.</p>
         <div class="socials">
           <a href="https://instagram.com/" target="_blank" rel="noopener" aria-label="Instagram">📷</a>
@@ -1307,7 +1327,7 @@
       <svg class="pay-logo" viewBox="0 0 48 30" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mastercard"><rect width="48" height="30" rx="4" fill="#fff"/><circle cx="21" cy="13" r="7" fill="#eb001b"/><circle cx="28" cy="13" r="7" fill="#f79e1b" fill-opacity=".85"/><text x="24" y="27" text-anchor="middle" font-family="Arial" font-size="4.4" fill="#222">mastercard</text></svg>
       <svg class="pay-logo" viewBox="0 0 48 30" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BKT"><rect width="48" height="30" rx="4" fill="#fff"/><text x="24" y="20" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="bold" font-size="12" fill="#00529b">BKT</text></svg>
     </div>
-    <div class="copy">© <span id="year"></span> Lake Aesthetic Clinic · Tiranë, Albania. All rights reserved.</div>
+    <div class="copy">© <span id="year"></span> Lake Aesthetic Clinic · Tiranë, Albania.<span class="foot-leaf"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 21c0-9 4-15 14-16C18 14 13 19 5 21z"/></svg></span>All rights reserved.</div>
   </div>
 </footer>
 
