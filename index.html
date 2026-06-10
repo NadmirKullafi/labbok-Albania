@@ -461,6 +461,41 @@
     nav.links a{padding:14px 0;border-bottom:1px solid var(--line)}
     .modal-box .m-img:hover img{transform:none}
     .section-head h2{font-size:32px}
+    /* Fix 1: Section padding */
+    section { padding: 48px 0; }
+    .ritual { padding: 56px 0; }
+    .ingredients { padding: 56px 0; }
+    .about { padding: 64px 0; }
+    .film { padding: 56px 0; }
+    /* Fix 2: Hero height */
+    .hero { min-height: 75vh; }
+    /* Fix 3: Hide hero art on mobile */
+    .hero-art { display: none; }
+    /* Fix 4: Category tile labels */
+    .cat-tile .label { font-size: 15px; padding: 20px 12px 12px; }
+    .cat-tile .count { font-size: 10px; }
+    /* Fix 6: Toolbar stacking */
+    .toolbar { flex-direction: column; align-items: stretch; }
+    .search { max-width: 100%; min-width: 0; }
+    .filters { justify-content: flex-start; }
+    /* Fix 8: Checkout modal columns */
+    .co-cols { grid-template-columns: 1fr; }
+    .co-grid { grid-template-columns: 1fr; }
+    .co-grid .full { grid-column: 1; }
+    /* Fix 12: Pull quote */
+    .pull-quote { font-size: 18px; margin: 16px 0; }
+    /* Fix 13: About image height */
+    .about-img { max-height: 280px; aspect-ratio: unset; }
+    /* Fix 14: Modal body padding */
+    .modal-box .m-body { padding: 20px 18px; }
+    .modal-box h2 { font-size: 22px; }
+  }
+  /* Fix 9: Footer single column + tighter layout on very small phones */
+  @media(max-width:480px) {
+    footer .grid { grid-template-columns: 1fr; }
+    .cat-tiles { grid-template-columns: repeat(2,1fr); }
+    .wrap { padding: 0 16px; }
+    .section-head h2 { font-size: 28px; }
   }
   @media(prefers-reduced-motion:reduce){
     *,*::after,*::before{animation:none!important;transition:none!important}
@@ -662,6 +697,7 @@
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       padding-bottom: 12px;
+      -webkit-overflow-scrolling: touch;
     }
     .ingr-card { scroll-snap-align: start; }
   }
