@@ -1,0 +1,15 @@
+# Dependencies / build tooling (not needed for this static site)
+node_modules/
+package.json
+package-lock.json
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+
+# Local temp
+*.tmp
+__*.tmp
