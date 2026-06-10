@@ -7,7 +7,10 @@
 <meta name="description" content="LABBOK Organic Cosmetics — face & body care, essential and vegetable oils, crafted with organic botanical ingredients.">
 <meta property="og:title" content="LABBOK — Organic Cosmetics">
 <meta property="og:description" content="Organic face & body care, essential and vegetable oils. Handmade in Athens.">
-<meta property="og:image" content="logo.png">
+<meta property="og:image" content="https://nadmirkullafi.github.io/labbok-Albania/logo.png">
+<meta property="og:url" content="https://nadmirkullahi.github.io/labbok-Albania/">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://nadmirkullafi.github.io/labbok-Albania/">
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -143,7 +146,7 @@
   .search input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(184,154,104,.12)}
   .search::before{content:"🔍";position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:13px}
   .filters{display:flex;flex-wrap:wrap;gap:9px}
-  .filters button{background:#fff;border:1px solid var(--line);color:var(--muted);padding:9px 17px;border-radius:24px;font-size:13px;cursor:pointer;transition:.25s var(--ease);letter-spacing:.3px;font-family:var(--sans)}
+  .filters button{background:#fff;border:1px solid var(--line);color:var(--muted);padding:12px 17px;border-radius:24px;font-size:13px;cursor:pointer;transition:.25s var(--ease);letter-spacing:.3px;font-family:var(--sans)}
   .filters button:hover{border-color:var(--gold);color:var(--ink);transform:translateY(-1px)}
   .filters button.active{background:var(--ink);color:#fff;border-color:var(--ink)}
 
@@ -338,7 +341,7 @@
   @media(max-width:900px){.offers-grid{grid-template-columns:1fr}}
 
   /* Header icon buttons */
-  .icon-btn{background:none;border:none;cursor:pointer;font-size:19px;color:var(--ink);transition:transform .2s;line-height:1}
+  .icon-btn{background:none;border:none;cursor:pointer;font-size:19px;color:var(--ink);transition:transform .2s;line-height:1;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
   .icon-btn:hover{transform:scale(1.12)}
 
   /* Hero slider */
@@ -709,6 +712,32 @@
   .foot-leaf { display: inline-block; margin: 0 12px; vertical-align: middle; opacity: .5; }
   .btn.ripple-active::after { animation: shine .85s var(--ease) !important; }
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "LABBOK Organic Cosmetics",
+  "url": "https://nadmirkullafi.github.io/labbok-Albania/",
+  "logo": "https://nadmirkullafi.github.io/labbok-Albania/logo.png",
+  "description": "Organic face & body care, essential and vegetable oils. Handmade in Athens.",
+  "foundingDate": "2020",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Athens",
+    "addressCountry": "GR"
+  },
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "telephone": "+355692750364",
+    "contactType": "customer service",
+    "email": "info@labbok.al"
+  },
+  "sameAs": [
+    "https://www.instagram.com/",
+    "https://www.facebook.com/"
+  ]
+}
+</script>
 </head>
 <body>
 <div id="scrollBar" style="position:fixed;top:0;left:0;height:2px;background:var(--gold);z-index:200;width:0%;transition:width .1s linear;pointer-events:none"></div>
@@ -773,7 +802,7 @@
   <div class="wrap grid">
     <div id="heroText"></div>
     <div class="hero-art">
-      <div class="medallion"><div class="medallion-ring2"></div><img id="heroMedImg" src="logo.png" alt="LABBOK"></div>
+      <div class="medallion"><div class="medallion-ring2"></div><img id="heroMedImg" src="logo.png" alt="LABBOK logo medallion"></div>
     </div>
   </div>
 
@@ -1023,7 +1052,7 @@
 
 <section class="about" id="about">
   <div class="wrap grid">
-    <div class="about-img reveal"><img src="logo.png" alt="LABBOK"></div>
+    <div class="about-img reveal"><img src="logo.png" alt="LABBOK organic cosmetics brand"></div>
     <div class="reveal" style="--d:120ms">
       <div class="eyebrow" style="animation:none;opacity:1">Our Story</div>
       <h2>This is LABBOK</h2>
@@ -1335,7 +1364,7 @@
 <button class="to-top" id="toTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top">↑</button>
 
 <div class="overlay" id="overlay" onclick="closeCart()"></div>
-<aside class="drawer" id="drawer">
+<aside class="drawer" id="drawer" role="complementary">
   <div class="drawer-head"><h3>Your bag</h3><button class="close" onclick="closeCart()">×</button></div>
   <div class="cart-items" id="cartItems"></div>
   <div class="drawer-foot">
@@ -1348,7 +1377,7 @@
   </div>
 </aside>
 
-<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+<div class="modal" id="modal" role="dialog" aria-modal="true" onclick="if(event.target===this)closeModal()">
   <div class="modal-box">
     <button class="close" onclick="closeModal()">×</button>
     <div class="m-img" id="mImg"></div>
@@ -1373,7 +1402,7 @@
 </div>
 
 <!-- AUTH MODAL -->
-<div class="auth-modal" id="authModal" onclick="if(event.target===this)closeAuth()">
+<div class="auth-modal" id="authModal" role="dialog" aria-modal="true" onclick="if(event.target===this)closeAuth()">
   <div class="auth-box">
     <button class="close" onclick="closeAuth()">×</button>
     <div class="auth-logo"><img src="logo.png" alt="LABBOK"></div>
@@ -1416,7 +1445,7 @@
 </div>
 
 <!-- MY ACCOUNT MODAL -->
-<div class="auth-modal" id="acctModal" onclick="if(event.target===this)closeAcct()">
+<div class="auth-modal" id="acctModal" role="dialog" aria-modal="true" onclick="if(event.target===this)closeAcct()">
   <div class="auth-box">
     <button class="close" onclick="closeAcct()">×</button>
     <div class="auth-logo"><img src="logo.png" alt="LABBOK"></div>
@@ -1430,7 +1459,7 @@
 </div>
 
 <!-- CHECKOUT MODAL -->
-<div class="auth-modal" id="checkoutModal" onclick="if(event.target===this)closeCheckout()">
+<div class="auth-modal" id="checkoutModal" role="dialog" aria-modal="true" onclick="if(event.target===this)closeCheckout()">
   <div class="auth-box co-box">
     <button class="close" onclick="closeCheckout()">×</button>
     <div data-coview="form">

@@ -626,7 +626,7 @@ const PRODUCTS = [
     "size": "",
     "price": 1460,
     "compareAt": null,
-    "img": "",
+    "img": "logo.png",
     "desc": "Pure organic coconut oil for skin, hair and gentle cleansing.",
     "ingredients": "100% organic coconut oil.",
     "rating": 4.4,
