@@ -1,0 +1,90 @@
+# LABBOK Store — PHP + MySQL + Tailwind
+
+A self-hosted e-commerce foundation: storefront, customer accounts, and a
+role-based admin with audit logging. Built with plain PHP (PDO), MySQL/MariaDB
+(phpMyAdmin), and Tailwind (via CDN — no build step). All tables are prefixed
+`labbok_`.
+
+This is **sub-project #1 (foundation)**: database, authentication, the role
+model, and audit/login logging. Storefront pages and the admin CRUD screens
+come next.
+
+---
+
+## Requirements
+
+- **XAMPP** (or any Apache + PHP 8.0+ + MySQL/MariaDB).
+- That's it for running. (Node.js is only needed to *regenerate* the catalog
+  seed; the generated `.sql` is already included.)
+
+## Setup (≈5 minutes)
+
+1. **Copy the project** into your web root so it's served at
+   `http://localhost/labbok-store/`
+   (in XAMPP that's `C:\xampp\htdocs\labbok-store`).
+   > If you use a different folder name or the web root, update `BASE_URL` in
+   > `config/config.php`.
+
+2. **Start** Apache and MySQL from the XAMPP control panel.
+
+3. **Create the database & tables.** Open `http://localhost/phpmyadmin` →
+   **Import** → choose `database/labbok_schema.sql` → **Go**.
+   This creates the `labbok` database and every `labbok_` table.
+
+4. **Load the catalogue** (96 products, 7 categories). Import
+   `database/labbok_seed_catalog.sql` the same way.
+
+5. **Check the DB credentials** in `config/config.php` match your MySQL
+   (XAMPP default is user `root`, empty password — already set).
+
+6. **Create the first Superadmin.** Visit
+   `http://localhost/labbok-store/install.php`, fill the form. This page
+   disables itself once a Superadmin exists.
+
+7. Done. Visit `http://localhost/labbok-store/` for the storefront,
+   `…/admin/index.php` for the dashboard.
+
+## Roles
+
+| Role | Can do |
+|---|---|
+| **customer** | Browse, register/sign in, see own orders & tracking |
+| **sales** | + create orders, update tracking, edit price/offers/stock *(tracked)* |
+| **admin** | + create/delete products & categories, manage Sales accounts, view audit (except Superadmin actions) |
+| **superadmin** | Everything: delete orders, manage all staff, see all audit |
+
+Permissions are enforced in `includes/auth.php` (the `can_*()` helpers and
+`require_role()`), and every change should be written through `audit_log()`.
+
+## Project layout
+
+```
+labbok-store/
+  config/      config.php (creds, BASE_URL, labbok_ prefix), db.php (PDO)
+  includes/    helpers.php, auth.php (roles + permission matrix), audit.php
+  partials/    header.php, footer.php (Tailwind layout)
+  auth/        login.php, register.php, logout.php
+  account/     index.php (profile + my orders + tracking)
+  admin/       index.php (role-gated dashboard)
+  database/    labbok_schema.sql, labbok_seed_catalog.sql
+  scripts/     generate-mysql-seed.mjs (regenerate the seed from ../products.js)
+  app.php      single bootstrap include
+  install.php  one-time first-Superadmin setup
+```
+
+## Regenerating the catalogue seed (optional)
+
+From the `labbok-store/` folder:
+
+```
+node scripts/generate-mysql-seed.mjs
+```
+
+Reads `../products.js` and rewrites `database/labbok_seed_catalog.sql`.
+
+## Security notes (already in place / planned)
+
+- Passwords hashed with `password_hash()` (bcrypt). CSRF tokens on every form.
+  Login attempts (success/fail/logout) recorded in `labbok_login_activity`.
+- **Planned next:** 2FA (TOTP — columns already exist), reCAPTCHA v3 on auth
+  forms, the admin CRUD screens, the full storefront, tawk.to chat, AI assistant.

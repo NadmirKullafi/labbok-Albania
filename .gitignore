@@ -13,3 +13,6 @@ Thumbs.db
 # Local temp
 *.tmp
 __*.tmp
+
+# Built project archive
+labbok-store.zip

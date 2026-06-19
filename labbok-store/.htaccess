@@ -1,0 +1,7 @@
+# Protect sensitive folders/files from direct web access.
+<FilesMatch "\.(sql|mjs)$">
+  Require all denied
+</FilesMatch>
+
+# Block direct access to config + includes (they're included by PHP, not browsed).
+RedirectMatch 403 ^/.*/(config|includes|partials)/.*\.php$
