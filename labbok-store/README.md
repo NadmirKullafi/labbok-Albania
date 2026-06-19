@@ -5,9 +5,10 @@ role-based admin with audit logging. Built with plain PHP (PDO), MySQL/MariaDB
 (phpMyAdmin), and Tailwind (via CDN — no build step). All tables are prefixed
 `labbok_`.
 
-This is **sub-project #1 (foundation)**: database, authentication, the role
-model, and audit/login logging. Storefront pages and the admin CRUD screens
-come next.
+Built so far: **#1 foundation** (database, auth, role model, audit/login logging)
+and **#2 admin back-office** (products, categories, orders + tracking, staff/role
+management, audit log, login activity). The customer-facing storefront pages and
+security extras (2FA, reCAPTCHA) come next.
 
 ---
 
@@ -65,7 +66,9 @@ labbok-store/
   partials/    header.php, footer.php (Tailwind layout)
   auth/        login.php, register.php, logout.php
   account/     index.php (profile + my orders + tracking)
-  admin/       index.php (role-gated dashboard)
+  admin/       index.php (dashboard), _nav.php, products.php, product-edit.php,
+               categories.php, orders.php, order-view.php, order-create.php,
+               users.php, audit.php, login-activity.php
   database/    labbok_schema.sql, labbok_seed_catalog.sql
   scripts/     generate-mysql-seed.mjs (regenerate the seed from ../products.js)
   app.php      single bootstrap include

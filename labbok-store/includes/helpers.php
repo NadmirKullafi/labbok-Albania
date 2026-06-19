@@ -77,3 +77,35 @@ function money($amount, string $currency = 'ALL'): string
 {
     return number_format((float) $amount, 0, '.', ',') . ' ' . $currency;
 }
+
+/**
+ * Build an audit change-set comparing $old vs $new across $fields.
+ * Returns ['field' => ['old' => .., 'new' => ..]] for changed fields only.
+ */
+function diff_changes(array $old, array $new, array $fields): array
+{
+    $c = [];
+    foreach ($fields as $f) {
+        $o = $old[$f] ?? null;
+        $n = $new[$f] ?? null;
+        if ((string) $o !== (string) $n) {
+            $c[$f] = ['old' => $o, 'new' => $n];
+        }
+    }
+    return $c;
+}
+
+/** Require a valid CSRF POST or stop with 400. */
+function require_csrf(): void
+{
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_verify()) {
+        http_response_code(400);
+        die('Bad request (CSRF). Go back and try again.');
+    }
+}
+
+/** Generate a human-readable order number, e.g. LB-20260619-AB12CD. */
+function order_number(): string
+{
+    return 'LB-' . date('Ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(4)), 0, 6));
+}

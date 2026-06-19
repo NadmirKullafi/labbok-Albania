@@ -27,8 +27,9 @@ $audit = can_view_audit() ? db()->query($auditSql)->fetchAll() : [];
 
 $pageTitle = 'Admin';
 require __DIR__ . '/../partials/header.php';
+require __DIR__ . '/_nav.php';
 ?>
-<div class="max-w-6xl mx-auto px-5 py-12">
+<div class="max-w-6xl mx-auto px-5 py-8">
   <div class="flex items-end justify-between mb-8">
     <div>
       <h1 class="font-serif text-3xl">Admin dashboard</h1>
