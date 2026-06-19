@@ -8,6 +8,12 @@
 
 **Tech Stack:** Supabase CLI (local Postgres + Auth), PostgreSQL 15, pgTAP for tests, Node.js (ESM, built-in modules only) for the one-off catalog seed generator.
 
+> **Execution note (chosen path):** No Docker/local CLI on this machine. Migrations are
+> applied to a **free staging Supabase project first, then production**, by pasting each
+> `.sql` file into the dashboard **SQL Editor** in order, and the pgTAP `tests/*.sql` are run
+> the same way for verification. See `docs/apply-to-hosted.md`. Task 1's local-stack steps are
+> therefore skipped; the migration/test files themselves (Tasks 2–14) are authored as written.
+
 ## Global Constraints
 
 - Migrations live in `supabase/migrations/` named `NNN_description.sql` (zero-padded, monotonically increasing). Never edit a committed migration — add a new one.
@@ -582,19 +588,34 @@ Expected: FAIL — admin's forbidden update does not raise (trigger absent).
 `supabase/migrations/006_profiles_rls.sql`:
 
 ```sql
+-- Staff may update OTHER profiles (role assignment); combined (OR) with
+-- profiles_update_self from migration 005 so customers edit only their own row.
+create policy profiles_update_staff on public.profiles
+  for update using (public.current_user_role() in ('admin','superadmin'))
+  with check (public.current_user_role() in ('admin','superadmin'));
+
 create or replace function public.enforce_role_change()
 returns trigger
 language plpgsql security definer set search_path = public
 as $$
 declare actor user_role := public.current_user_role();
 begin
-  if new.role is distinct from old.role then
-    if actor = 'admin' then
-      if old.role in ('admin','superadmin') or new.role in ('admin','superadmin') then
-        raise exception 'admins may only manage the sales role';
+  -- Hierarchy checks apply only to authenticated app users. The service role /
+  -- SQL Editor (no JWT) is trusted for setup & bootstrap.
+  if auth.uid() is not null then
+    -- admins may not modify other admin/superadmin accounts at all
+    if actor = 'admin' and old.role in ('admin','superadmin') and old.id <> auth.uid() then
+      raise exception 'admins cannot modify admin or superadmin accounts';
+    end if;
+
+    if new.role is distinct from old.role then
+      if actor = 'admin' then
+        if new.role in ('admin','superadmin') then
+          raise exception 'admins may only manage the sales role';
+        end if;
+      elsif actor <> 'superadmin' then
+        raise exception 'insufficient privilege to change roles';
       end if;
-    elsif actor <> 'superadmin' then
-      raise exception 'insufficient privilege to change roles';
     end if;
   end if;
 
@@ -772,9 +793,9 @@ select lives_ok($$ update public.products set price=12 where id='00000000-0000-0
 select throws_ok($$ update public.products set name='X' where id='00000000-0000-0000-0000-0000000prod1' $$,
   'P0001', null, 'sales may not change name');
 
--- sales may NOT insert a product (RLS removes 0 rows -> assert count unchanged)
-insert into public.products (name,slug,price) values ('Z','z',1);
-select is((select count(*)::int from public.products), 1, 'sales insert blocked by RLS');
+-- sales may NOT insert a product (RLS WITH CHECK violation raises 42501)
+select throws_ok($$ insert into public.products (name,slug,price) values ('Z','z',1) $$,
+  '42501', null, 'sales insert blocked by RLS');
 
 select finish();
 rollback;
