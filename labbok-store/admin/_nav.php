@@ -14,6 +14,7 @@ $link = function (string $file, string $label) use ($here) {
       if (can_manage_catalog()) $link('categories.php', 'Categories');
       $link('orders.php', 'Orders');
       if (can_create_order()) $link('order-create.php', 'New order');
+      $link('messages.php', 'Messages');
       if (in_array(user_role(), ['admin','superadmin'], true)) $link('users.php', 'Staff & users');
       if (can_view_audit()) $link('audit.php', 'Audit log');
       if (can_view_audit()) $link('login-activity.php', 'Login activity');

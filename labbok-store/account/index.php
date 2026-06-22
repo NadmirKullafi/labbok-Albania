@@ -29,7 +29,7 @@ require __DIR__ . '/../partials/header.php';
     <dl class="grid grid-cols-3 gap-2 text-sm">
       <dt class="text-ink/50">Name</dt><dd class="col-span-2"><?= h($u['full_name'] ?: '—') ?></dd>
       <dt class="text-ink/50">Phone</dt><dd class="col-span-2"><?= h($u['phone'] ?: '—') ?></dd>
-      <dt class="text-ink/50">2FA</dt><dd class="col-span-2"><?= $u['two_factor_enabled'] ? 'Enabled' : 'Not set up' ?></dd>
+      <dt class="text-ink/50">2FA</dt><dd class="col-span-2"><?= $u['two_factor_enabled'] ? '<span class="text-green-700">Enabled</span>' : 'Not set up' ?> · <a href="<?= url('/account/2fa.php') ?>" class="text-goldink underline"><?= $u['two_factor_enabled'] ? 'manage' : 'set up' ?></a></dd>
     </dl>
   </section>
 

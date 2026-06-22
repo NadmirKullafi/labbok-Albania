@@ -7,3 +7,5 @@ require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/helpers.php';
 require_once __DIR__ . '/includes/audit.php';
 require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/includes/totp.php';
+require_once __DIR__ . '/includes/recaptcha.php';

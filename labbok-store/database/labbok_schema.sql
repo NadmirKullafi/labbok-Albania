@@ -152,4 +152,15 @@ CREATE TABLE IF NOT EXISTS `labbok_login_activity` (
   CONSTRAINT `fk_login_user` FOREIGN KEY (`user_id`) REFERENCES `labbok_users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS `labbok_messages` (
+  `id`         CHAR(36)     NOT NULL,
+  `name`       VARCHAR(160) NOT NULL,
+  `email`      VARCHAR(255) NOT NULL,
+  `subject`    VARCHAR(200) DEFAULT NULL,
+  `body`       TEXT         NOT NULL,
+  `is_read`    TINYINT(1)   NOT NULL DEFAULT 0,
+  `created_at` TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 SET FOREIGN_KEY_CHECKS = 1;

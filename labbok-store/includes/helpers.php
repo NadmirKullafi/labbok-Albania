@@ -109,3 +109,32 @@ function order_number(): string
 {
     return 'LB-' . date('Ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(4)), 0, 6));
 }
+
+// ── Session cart: $_SESSION['cart'] = [product_id => qty] ──
+function cart_items(): array { return $_SESSION['cart'] ?? []; }
+
+function cart_add(string $productId, int $qty = 1): void
+{
+    $cart = cart_items();
+    $cart[$productId] = ($cart[$productId] ?? 0) + max(1, $qty);
+    $_SESSION['cart'] = $cart;
+}
+
+function cart_set(string $productId, int $qty): void
+{
+    $cart = cart_items();
+    if ($qty <= 0) { unset($cart[$productId]); }
+    else { $cart[$productId] = $qty; }
+    $_SESSION['cart'] = $cart;
+}
+
+function cart_remove(string $productId): void
+{
+    $cart = cart_items();
+    unset($cart[$productId]);
+    $_SESSION['cart'] = $cart;
+}
+
+function cart_clear(): void { unset($_SESSION['cart']); }
+
+function cart_count(): int { return array_sum(cart_items()); }

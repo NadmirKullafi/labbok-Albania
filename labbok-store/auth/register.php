@@ -7,6 +7,8 @@ $error = null;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_verify()) {
         $error = 'Your session expired. Please try again.';
+    } elseif (!recaptcha_verify($_POST['recaptcha_token'] ?? null, 'register')) {
+        $error = 'Verification failed. Please try again.';
     } else {
         [$ok, $res] = register_user(
             $_POST['email'] ?? '',
@@ -24,6 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 $pageTitle = 'Create account';
 require __DIR__ . '/../partials/header.php';
+echo recaptcha_script();
 ?>
 <div class="max-w-md mx-auto px-5 py-14">
   <h1 class="font-serif text-3xl mb-1">Create your account</h1>
@@ -33,7 +36,7 @@ require __DIR__ . '/../partials/header.php';
     <div class="rounded-lg px-4 py-3 text-sm bg-red-50 text-red-800 border border-red-200 mb-4"><?= h($error) ?></div>
   <?php endif; ?>
 
-  <form method="post" class="space-y-4">
+  <form id="registerForm" method="post" class="space-y-4">
     <?= csrf_field() ?>
     <div>
       <label class="block text-sm mb-1">Full name</label>
@@ -62,4 +65,5 @@ require __DIR__ . '/../partials/header.php';
     Already have an account? <a href="<?= url('/auth/login.php') ?>" class="text-goldink underline">Sign in</a>
   </p>
 </div>
+<?= recaptcha_form_js('registerForm', 'register') ?>
 <?php require __DIR__ . '/../partials/footer.php';

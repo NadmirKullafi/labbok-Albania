@@ -92,9 +92,10 @@ function register_user(string $email, string $password, string $fullName, ?strin
 }
 
 /**
- * Verify credentials and start a session. Returns [bool ok, array|string user-or-error].
+ * Verify email + password WITHOUT starting a session (so callers can insert a
+ * 2FA step). Returns [bool ok, array|string user-or-error]. Logs failures.
  */
-function login_user(string $email, string $password): array
+function verify_credentials(string $email, string $password): array
 {
     $email = strtolower(trim($email));
     $stmt  = db()->prepare('SELECT * FROM ' . tbl('users') . ' WHERE email = ? LIMIT 1');
@@ -105,10 +106,28 @@ function login_user(string $email, string $password): array
         log_login($u['id'] ?? null, $email, 'failed');
         return [false, 'Invalid email or password.'];
     }
-    session_regenerate_id(true);
-    $_SESSION['user_id'] = $u['id'];
-    log_login($u['id'], $email, 'login');
     return [true, $u];
+}
+
+/** Finalize a login: rotate the session id, set the user, log the event. */
+function complete_login(array $user): void
+{
+    session_regenerate_id(true);
+    $_SESSION['user_id'] = $user['id'];
+    unset($_SESSION['2fa_pending']);
+    log_login($user['id'], $user['email'], 'login');
+}
+
+/**
+ * Convenience full login with no 2FA step (used after registration).
+ * Returns [bool ok, array|string user-or-error].
+ */
+function login_user(string $email, string $password): array
+{
+    [$ok, $res] = verify_credentials($email, $password);
+    if (!$ok) return [false, $res];
+    complete_login($res);
+    return [true, $res];
 }
 
 function logout_user(): void

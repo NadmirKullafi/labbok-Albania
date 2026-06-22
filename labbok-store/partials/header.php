@@ -27,6 +27,10 @@ $flash = flash();
     <a href="<?= url('/index.php') ?>" class="font-serif text-2xl tracking-wide">LABBOK</a>
     <nav class="flex items-center gap-5 text-sm">
       <a href="<?= url('/index.php') ?>" class="hover:text-goldink">Home</a>
+      <a href="<?= url('/shop.php') ?>" class="hover:text-goldink">Shop</a>
+      <a href="<?= url('/about.php') ?>" class="hover:text-goldink">About</a>
+      <a href="<?= url('/contact.php') ?>" class="hover:text-goldink">Contact</a>
+      <a href="<?= url('/cart.php') ?>" class="hover:text-goldink">Cart<?php $cc = cart_count(); if ($cc): ?> <span class="inline-block min-w-[18px] text-center rounded-full bg-ink text-paper text-xs px-1"><?= $cc ?></span><?php endif; ?></a>
       <?php if (is_staff()): ?>
         <a href="<?= url('/admin/index.php') ?>" class="hover:text-goldink">Admin</a>
       <?php endif; ?>

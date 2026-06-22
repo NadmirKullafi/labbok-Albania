@@ -5,10 +5,16 @@ role-based admin with audit logging. Built with plain PHP (PDO), MySQL/MariaDB
 (phpMyAdmin), and Tailwind (via CDN — no build step). All tables are prefixed
 `labbok_`.
 
-Built so far: **#1 foundation** (database, auth, role model, audit/login logging)
-and **#2 admin back-office** (products, categories, orders + tracking, staff/role
-management, audit log, login activity). The customer-facing storefront pages and
-security extras (2FA, reCAPTCHA) come next.
+Built so far:
+- **#1 foundation** — database, auth, role model, audit/login logging
+- **#2 admin back-office** — products, categories, orders + tracking, staff/role
+  management, audit log, login activity, contact messages inbox
+- **#4 storefront + accounts** — Home, Shop (category filter), Product, Cart,
+  Checkout, About, Contact, public order tracking, customer profile + orders
+- **#5 security** — admin/customer **2FA (TOTP)**, **reCAPTCHA v3** on auth /
+  checkout / contact forms (auto-disabled until you add keys)
+- **#6 chat & AI** — **tawk.to** live chat + a **Claude-powered shopping
+  assistant** (catalog-grounded), both feature-flagged via config
 
 ---
 
@@ -84,6 +90,24 @@ node scripts/generate-mysql-seed.mjs
 ```
 
 Reads `../products.js` and rewrites `database/labbok_seed_catalog.sql`.
+
+## Turning on integrations (all optional)
+
+Everything below lives in `config/config.php` and is **off by default** — the
+site runs fine without any of it. Add keys to enable a feature.
+
+| Feature | Constant(s) | Where to get it |
+|---|---|---|
+| Live chat | `TAWK_PROPERTY_ID` (+ `TAWK_WIDGET_ID`) | tawk.to dashboard → Chat Widget embed src |
+| Bot protection | `RECAPTCHA_SITE_KEY`, `RECAPTCHA_SECRET` | google.com/recaptcha/admin (v3) |
+| AI assistant | `ANTHROPIC_API_KEY` (env var preferred), `ANTHROPIC_MODEL` | console.anthropic.com |
+
+- The **AI assistant** is grounded in your live catalogue and only recommends
+  real products. Keep `ANTHROPIC_API_KEY` server-side (use the env var, not the
+  file, in production). It's a paid API — a light per-session throttle is built
+  in; add your own rate limiting before a high-traffic launch.
+- **2FA** needs no keys — any customer or staff member can enable TOTP from
+  **My account → Two-factor authentication**.
 
 ## Security notes (already in place / planned)
 

@@ -20,6 +20,21 @@ function tbl(string $name): string { return TBL_PREFIX . $name; }
 // Site
 define('SITE_NAME', 'LABBOK');
 
+// ── Integrations (leave blank to disable that feature gracefully) ──
+// tawk.to live chat: from your tawk.to dashboard → Administration → Channels →
+// Chat Widget → "Direct Chat Link" (the two IDs in the embed src).
+define('TAWK_PROPERTY_ID', '');   // e.g. '5f1a2b3c4d5e6f7a8b9c0d1e'
+define('TAWK_WIDGET_ID', 'default');
+
+// Google reCAPTCHA v3 (https://www.google.com/recaptcha/admin)
+define('RECAPTCHA_SITE_KEY', '');
+define('RECAPTCHA_SECRET', '');
+
+// Anthropic (Claude) AI shopping assistant. Key stays server-side only.
+// Prefer the ANTHROPIC_API_KEY environment variable over hard-coding.
+define('ANTHROPIC_API_KEY', getenv('ANTHROPIC_API_KEY') ?: '');
+define('ANTHROPIC_MODEL', 'claude-opus-4-8');
+
 // Base URL path the app is served from. If you put this folder at
 // http://localhost/labbok-store/ leave it as "/labbok-store".
 // If it is the web root, set it to "".
