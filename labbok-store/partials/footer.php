@@ -1,8 +1,38 @@
 </main>
-<footer class="border-t border-line mt-16">
-  <div class="max-w-6xl mx-auto px-5 py-8 text-xs text-ink/60 flex flex-col sm:flex-row gap-2 justify-between">
-    <span>© <?= date('Y') ?> <?= h(SITE_NAME) ?> — Organic Cosmetics</span>
-    <span>Built with PHP · MySQL · Tailwind</span>
+<footer class="bg-mist border-t border-line mt-20">
+  <div class="max-w-6xl mx-auto px-5 py-14 grid grid-cols-2 md:grid-cols-4 gap-8 text-sm">
+    <div>
+      <div class="font-serif text-xl tracking-[0.2em] uppercase mb-3">LABBOK</div>
+      <p class="text-ink/55">Organic cosmetics, formulated by nature. Made in Albania.</p>
+    </div>
+    <div>
+      <h4 class="uppercase tracking-wider text-xs text-ink/40 mb-3">Shop</h4>
+      <ul class="space-y-2 text-ink/70">
+        <li><a href="<?= url('/shop.php') ?>" class="hover:text-goldink">All products</a></li>
+        <li><a href="<?= url('/shop.php?cat=face-care') ?>" class="hover:text-goldink">Face Care</a></li>
+        <li><a href="<?= url('/shop.php?cat=body-care') ?>" class="hover:text-goldink">Body Care</a></li>
+        <li><a href="<?= url('/track.php') ?>" class="hover:text-goldink">Track an order</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="uppercase tracking-wider text-xs text-ink/40 mb-3">La Maison</h4>
+      <ul class="space-y-2 text-ink/70">
+        <li><a href="<?= url('/about.php') ?>" class="hover:text-goldink">Our story</a></li>
+        <li><a href="<?= url('/contact.php') ?>" class="hover:text-goldink">Contact us</a></li>
+        <li><a href="<?= url('/account/index.php') ?>" class="hover:text-goldink">My account</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="uppercase tracking-wider text-xs text-ink/40 mb-3">Stay in touch</h4>
+      <p class="text-ink/55 mb-2">Rituals, launches and offers.</p>
+      <a href="<?= url('/contact.php') ?>" class="inline-block px-4 py-2 border border-ink/30 hover:border-gold text-xs uppercase tracking-wider">Get in touch</a>
+    </div>
+  </div>
+  <div class="border-t border-line">
+    <div class="max-w-6xl mx-auto px-5 py-5 text-xs text-ink/50 flex flex-col sm:flex-row gap-2 justify-between">
+      <span>© <?= date('Y') ?> <?= h(SITE_NAME) ?> — Organic Cosmetics</span>
+      <span>Inspired styling · independent brand</span>
+    </div>
   </div>
 </footer>
 

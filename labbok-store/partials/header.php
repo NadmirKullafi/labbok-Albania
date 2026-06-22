@@ -11,26 +11,29 @@ $flash = flash();
   <title><?= isset($pageTitle) ? h($pageTitle) . ' · ' : '' ?><?= h(SITE_NAME) ?></title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: { extend: {
-        fontFamily: { serif: ['"Cormorant Garamond"','serif'], sans: ['Inter','sans-serif'] },
-        colors: { ink:'#262421', gold:'#b89a68', goldink:'#8a6d3f', paper:'#faf8f4', line:'#e7e1d7' }
+        // 'serif' slot now carries a clean luxury sans (Jost) for display headings.
+        fontFamily: { serif: ['Jost','sans-serif'], sans: ['Inter','sans-serif'] },
+        // Biologique-Recherche-style palette: navy on white with a blue accent.
+        colors: { ink:'#16263d', gold:'#3a6ea5', goldink:'#28527e', paper:'#ffffff', line:'#e6e8ee', mist:'#f5f6f8' }
       }}
     }
   </script>
 </head>
 <body class="bg-paper text-ink font-sans antialiased min-h-screen flex flex-col">
-<header class="border-b border-line bg-white/70 backdrop-blur sticky top-0 z-30">
+<header class="border-b border-line bg-white/90 backdrop-blur sticky top-0 z-30">
   <div class="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
-    <a href="<?= url('/index.php') ?>" class="font-serif text-2xl tracking-wide">LABBOK</a>
-    <nav class="flex items-center gap-5 text-sm">
-      <a href="<?= url('/index.php') ?>" class="hover:text-goldink">Home</a>
+    <a href="<?= url('/index.php') ?>" class="font-serif text-2xl font-medium tracking-[0.2em] uppercase">LABBOK</a>
+    <nav class="flex items-center gap-5 text-[13px] uppercase tracking-wide">
       <a href="<?= url('/shop.php') ?>" class="hover:text-goldink">Shop</a>
-      <a href="<?= url('/about.php') ?>" class="hover:text-goldink">About</a>
+      <a href="<?= url('/shop.php?cat=face-care') ?>" class="hover:text-goldink hidden md:inline">Face Care</a>
+      <a href="<?= url('/shop.php?cat=body-care') ?>" class="hover:text-goldink hidden md:inline">Body Care</a>
+      <a href="<?= url('/about.php') ?>" class="hover:text-goldink">La Maison</a>
       <a href="<?= url('/contact.php') ?>" class="hover:text-goldink">Contact</a>
-      <a href="<?= url('/cart.php') ?>" class="hover:text-goldink">Cart<?php $cc = cart_count(); if ($cc): ?> <span class="inline-block min-w-[18px] text-center rounded-full bg-ink text-paper text-xs px-1"><?= $cc ?></span><?php endif; ?></a>
+      <a href="<?= url('/cart.php') ?>" class="hover:text-goldink">Cart<?php $cc = cart_count(); if ($cc): ?> <span class="inline-block min-w-[18px] text-center rounded-full bg-gold text-white text-xs px-1 lowercase"><?= $cc ?></span><?php endif; ?></a>
       <?php if (is_staff()): ?>
         <a href="<?= url('/admin/index.php') ?>" class="hover:text-goldink">Admin</a>
       <?php endif; ?>

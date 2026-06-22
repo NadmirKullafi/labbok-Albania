@@ -1,62 +1,119 @@
 <?php
 require __DIR__ . '/app.php';
 
-// Foundation landing: proves the DB + catalog seed work. The full storefront
-// (home / shop / product / about / contact) is the next sub-project.
-$products = [];
+$schemaOk = true;
+$icons = $categories = [];
 try {
-    $products = db()->query(
-        'SELECT p.name, p.slug, p.price, p.old_price, p.is_on_offer,
+    // "Our Icons" — featured products (prefer on-offer, then newest), with image
+    $icons = db()->query(
+        'SELECT p.id, p.name, p.price, p.old_price, p.is_on_offer,
                 (SELECT url FROM ' . tbl('product_images') . ' i WHERE i.product_id = p.id ORDER BY is_primary DESC LIMIT 1) AS img
          FROM ' . tbl('products') . ' p
          WHERE p.is_published = 1
-         ORDER BY p.created_at DESC LIMIT 8'
+         ORDER BY p.is_on_offer DESC, p.created_at DESC LIMIT 4'
     )->fetchAll();
-} catch (Throwable $e) {
-    // schema not imported yet — show a hint below
-}
+    $categories = db()->query(
+        'SELECT c.name, c.slug,
+                (SELECT i.url FROM ' . tbl('products') . ' p JOIN ' . tbl('product_images') . ' i ON i.product_id = p.id
+                  WHERE p.category_id = c.id ORDER BY i.is_primary DESC LIMIT 1) AS img
+         FROM ' . tbl('categories') . ' c WHERE c.is_active = 1 ORDER BY c.sort_order, c.name LIMIT 8'
+    )->fetchAll();
+} catch (Throwable $e) { $schemaOk = false; }
+
+$concerns = ['Hydration', 'Anti-Ageing', 'Radiance', 'Soothing', 'Purifying', 'Firmness', 'Sensitive Skin', 'Even Tone'];
+
 $pageTitle = 'Home';
 require __DIR__ . '/partials/header.php';
 ?>
-<section class="max-w-6xl mx-auto px-5 py-16 text-center">
-  <p class="text-goldink tracking-[0.3em] text-xs uppercase mb-3">Organic Cosmetics · Albania</p>
-  <h1 class="font-serif text-5xl sm:text-6xl mb-4">LABBOK</h1>
-  <p class="max-w-xl mx-auto text-ink/60">Premium botanical skincare. This is the new PHP + MySQL foundation — accounts, roles and audit are live.</p>
+<?php if (!$schemaOk): ?>
+<section class="max-w-2xl mx-auto px-5 py-20">
+  <div class="rounded-xl border border-line bg-mist p-6 text-sm text-ink/70">
+    Database not set up yet. Import <code>database/labbok_schema.sql</code> and
+    <code>database/labbok_seed_catalog.sql</code> in phpMyAdmin, then create your admin at
+    <a class="text-goldink underline" href="<?= url('/install.php') ?>">install.php</a>.
+  </div>
+</section>
+<?php else: ?>
+
+<!-- Hero -->
+<section class="bg-ink text-white">
+  <div class="max-w-6xl mx-auto px-5 py-24 md:py-32 text-center">
+    <p class="tracking-[0.35em] text-xs uppercase text-white/60 mb-5">Organic Cosmetics · Albania</p>
+    <h1 class="font-serif text-4xl md:text-6xl font-light leading-tight mb-6">Bespoke skincare,<br>formulated by nature</h1>
+    <p class="max-w-xl mx-auto text-white/70 mb-9">A methodology of pure botanical formulations — precise, considered, and tailored to your skin's needs.</p>
+    <a href="<?= url('/shop.php') ?>" class="inline-block px-8 py-3 border border-white/70 hover:bg-white hover:text-ink transition text-sm uppercase tracking-wider">Discover the collection</a>
+  </div>
 </section>
 
-<?php if ($products): ?>
-<section class="max-w-6xl mx-auto px-5 pb-16">
-  <h2 class="font-serif text-2xl mb-6">From the catalogue</h2>
-  <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
-    <?php foreach ($products as $p): ?>
-      <article class="bg-white rounded-2xl border border-line overflow-hidden">
-        <div class="aspect-square bg-paper flex items-center justify-center">
-          <?php if ($p['img']): ?>
-            <img src="<?= h($p['img']) ?>" alt="<?= h($p['name']) ?>" class="w-full h-full object-cover">
-          <?php endif; ?>
-        </div>
-        <div class="p-4">
-          <h3 class="font-serif text-lg leading-tight"><?= h($p['name']) ?></h3>
-          <p class="mt-1 text-sm">
-            <span class="<?= $p['is_on_offer'] ? 'text-goldink font-medium' : '' ?>"><?= money($p['price']) ?></span>
-            <?php if ($p['is_on_offer'] && $p['old_price']): ?>
-              <span class="text-ink/40 line-through ml-1"><?= money($p['old_price']) ?></span>
-            <?php endif; ?>
-          </p>
-        </div>
+<!-- Our Icons -->
+<?php if ($icons): ?>
+<section class="max-w-6xl mx-auto px-5 py-16">
+  <div class="text-center mb-10">
+    <h2 class="font-serif text-3xl font-light">Our Icons</h2>
+    <p class="text-ink/50 text-sm mt-2">The formulations our community returns to</p>
+  </div>
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
+    <?php foreach ($icons as $p): ?>
+      <article class="group text-center">
+        <a href="<?= url('/product.php?id=' . urlencode($p['id'])) ?>" class="block aspect-[4/5] bg-mist overflow-hidden">
+          <?php if ($p['img']): ?><img src="<?= h($p['img']) ?>" alt="<?= h($p['name']) ?>" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"><?php endif; ?>
+        </a>
+        <h3 class="font-serif text-lg mt-4"><a href="<?= url('/product.php?id=' . urlencode($p['id'])) ?>" class="hover:text-goldink"><?= h($p['name']) ?></a></h3>
+        <p class="text-sm mt-1">
+          <span class="<?= $p['is_on_offer'] ? 'text-goldink' : 'text-ink/70' ?>"><?= money($p['price']) ?></span>
+          <?php if ($p['is_on_offer'] && $p['old_price']): ?><span class="text-ink/40 line-through ml-1"><?= money($p['old_price']) ?></span><?php endif; ?>
+        </p>
       </article>
     <?php endforeach; ?>
   </div>
 </section>
-<?php else: ?>
-<section class="max-w-2xl mx-auto px-5 pb-20">
-  <div class="rounded-xl border border-line bg-white p-6 text-sm text-ink/70">
-    <p class="font-medium text-ink mb-1">No catalogue data yet.</p>
-    Import <code>database/labbok_schema.sql</code> then <code>database/labbok_seed_catalog.sql</code>
-    in phpMyAdmin, and create your first admin at
-    <a class="text-goldink underline" href="<?= url('/install.php') ?>">install.php</a>.
-    See <code>README.md</code> for the full setup.
+<?php endif; ?>
+
+<!-- By Concern -->
+<section class="bg-mist">
+  <div class="max-w-6xl mx-auto px-5 py-16">
+    <div class="text-center mb-10">
+      <h2 class="font-serif text-3xl font-light">By Concern</h2>
+      <p class="text-ink/50 text-sm mt-2">Find a ritual for your skin's priority</p>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <?php foreach ($concerns as $c): ?>
+        <a href="<?= url('/shop.php') ?>" class="block bg-white border border-line py-8 text-center hover:border-gold transition">
+          <span class="font-serif text-lg"><?= h($c) ?></span>
+        </a>
+      <?php endforeach; ?>
+    </div>
   </div>
 </section>
+
+<!-- Shop by Category -->
+<?php if ($categories): ?>
+<section class="max-w-6xl mx-auto px-5 py-16">
+  <div class="text-center mb-10">
+    <h2 class="font-serif text-3xl font-light">Shop by Category</h2>
+  </div>
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+    <?php foreach ($categories as $c): ?>
+      <a href="<?= url('/shop.php?cat=' . urlencode($c['slug'])) ?>" class="group relative block aspect-square bg-mist overflow-hidden">
+        <?php if ($c['img']): ?><img src="<?= h($c['img']) ?>" alt="<?= h($c['name']) ?>" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"><?php endif; ?>
+        <span class="absolute inset-0 bg-ink/30 group-hover:bg-ink/40 transition flex items-center justify-center">
+          <span class="text-white font-serif text-xl uppercase tracking-wider text-center px-2"><?= h($c['name']) ?></span>
+        </span>
+      </a>
+    <?php endforeach; ?>
+  </div>
+</section>
+<?php endif; ?>
+
+<!-- La Maison -->
+<section class="bg-ink text-white">
+  <div class="max-w-4xl mx-auto px-5 py-20 text-center">
+    <p class="tracking-[0.35em] text-xs uppercase text-white/60 mb-4">La Maison</p>
+    <h2 class="font-serif text-3xl md:text-4xl font-light mb-5">A considered approach to beauty</h2>
+    <p class="text-white/70 max-w-2xl mx-auto mb-8">Every LABBOK formulation is built around naturally derived actives and an honest, results-led philosophy — clean, gentle, and beautifully made in Albania.</p>
+    <a href="<?= url('/about.php') ?>" class="inline-block px-8 py-3 border border-white/70 hover:bg-white hover:text-ink transition text-sm uppercase tracking-wider">Our story</a>
+  </div>
+</section>
+
 <?php endif; ?>
 <?php require __DIR__ . '/partials/footer.php';
