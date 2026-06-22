@@ -17,8 +17,8 @@ $flash = flash();
       theme: { extend: {
         // 'serif' slot now carries a clean luxury sans (Jost) for display headings.
         fontFamily: { serif: ['Jost','sans-serif'], sans: ['Inter','sans-serif'] },
-        // Biologique-Recherche-style palette: navy on white with a blue accent.
-        colors: { ink:'#16263d', gold:'#3a6ea5', goldink:'#28527e', paper:'#ffffff', line:'#e6e8ee', mist:'#f5f6f8' }
+        // Original LABBOK palette: warm cream with a gold accent.
+        colors: { ink:'#262421', gold:'#b89a68', goldink:'#8a6d3f', paper:'#faf8f4', line:'#e7e1d7', mist:'#f3eee5' }
       }}
     }
   </script>
