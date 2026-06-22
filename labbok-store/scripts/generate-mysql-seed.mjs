@@ -30,10 +30,10 @@ for (const p of products) {
   const onOffer = p.compareAt != null && Number(p.compareAt) > Number(p.price) ? 1 : 0;
   out.push(
     `INSERT IGNORE INTO labbok_products ` +
-    `(id, legacy_id, category_id, name, slug, description, ingredients, size, price, old_price, is_on_offer) VALUES (` +
+    `(id, legacy_id, category_id, name, slug, description, ingredients, size, price, old_price, is_on_offer, stock_qty) VALUES (` +
     `UUID(), ${p.id}, (SELECT id FROM labbok_categories WHERE slug=${q(slug(p.cat))}), ` +
     `${q(p.name)}, ${q(s)}, ${q(p.desc)}, ${q(p.ingredients)}, ${q(p.size)}, ` +
-    `${Number(p.price)}, ${p.compareAt == null ? 'NULL' : Number(p.compareAt)}, ${onOffer});`
+    `${Number(p.price)}, ${p.compareAt == null ? 'NULL' : Number(p.compareAt)}, ${onOffer}, 100);`
   );
   if (p.img) {
     out.push(
