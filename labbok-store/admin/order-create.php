@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ' (id,order_number,customer_id,created_by,status,subtotal,shipping,total,currency) VALUES (?,?,?,?,?,?,?,?,?)'
         )->execute([
             $orderId, order_number(), $_POST['customer_id'] ?: null, current_user()['id'],
-            'pending', $subtotal, $shipping, $total, 'ALL',
+            'pending', $subtotal, $shipping, $total, 'EUR',
         ]);
         $insItem = db()->prepare('INSERT INTO ' . tbl('order_items') . ' (id,order_id,product_id,name_snapshot,unit_price_snapshot,qty) VALUES (?,?,?,?,?,?)');
         foreach ($lines as $ln) {
@@ -87,7 +87,7 @@ require __DIR__ . '/_nav.php';
     </div>
 
     <div>
-      <label class="block text-sm mb-1">Shipping (ALL)</label>
+      <label class="block text-sm mb-1">Shipping (EUR)</label>
       <input name="shipping" type="number" step="1" value="0" class="w-40 px-3 py-2.5 rounded-lg border border-line">
     </div>
 

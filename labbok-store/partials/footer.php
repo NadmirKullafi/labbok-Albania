@@ -3,7 +3,7 @@
   <div class="max-w-6xl mx-auto px-5 py-14 grid grid-cols-2 md:grid-cols-4 gap-8 text-sm">
     <div>
       <div class="font-serif text-xl tracking-[0.2em] uppercase mb-3">LABBOK</div>
-      <p class="text-ink/55">Organic cosmetics, formulated by nature. Made in Albania.</p>
+      <p class="text-ink/55">Award-winning organic cosmetics, handmade in Cyprus.</p>
     </div>
     <div>
       <h4 class="uppercase tracking-wider text-xs text-ink/40 mb-3">Shop</h4>

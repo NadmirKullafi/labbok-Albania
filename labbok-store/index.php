@@ -38,10 +38,10 @@ require __DIR__ . '/partials/header.php';
 <!-- Hero -->
 <section class="bg-ink text-white">
   <div class="max-w-6xl mx-auto px-5 py-24 md:py-32 text-center">
-    <p class="tracking-[0.35em] text-xs uppercase text-white/60 mb-5">Organic Cosmetics · Albania</p>
-    <h1 class="font-serif text-4xl md:text-6xl font-light leading-tight mb-6">Bespoke skincare,<br>formulated by nature</h1>
-    <p class="max-w-xl mx-auto text-white/70 mb-9">A methodology of pure botanical formulations — precise, considered, and tailored to your skin's needs.</p>
-    <a href="<?= url('/shop.php') ?>" class="inline-block px-8 py-3 border border-white/70 hover:bg-white hover:text-ink transition text-sm uppercase tracking-wider">Discover the collection</a>
+    <p class="tracking-[0.35em] text-xs uppercase text-white/60 mb-5">Organic Cosmetics · Cyprus</p>
+    <h1 class="font-serif text-4xl md:text-6xl font-light leading-tight mb-6">Pure Organic Formulas<br>100% Visible Results</h1>
+    <p class="max-w-xl mx-auto text-white/70 mb-9">Award-winning, handmade skincare — clinically inspired and naturally formulated, in zero-waste packaging.</p>
+    <a href="<?= url('/shop.php') ?>" class="inline-block px-8 py-3 border border-white/70 hover:bg-white hover:text-ink transition text-sm uppercase tracking-wider">Shop now</a>
   </div>
 </section>
 
@@ -56,7 +56,7 @@ require __DIR__ . '/partials/header.php';
     <?php foreach ($icons as $p): ?>
       <article class="group text-center">
         <a href="<?= url('/product.php?id=' . urlencode($p['id'])) ?>" class="block aspect-[4/5] bg-mist overflow-hidden">
-          <?php if ($p['img']): ?><img src="<?= h($p['img']) ?>" alt="<?= h($p['name']) ?>" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"><?php endif; ?>
+          <?php if ($p['img']): ?><img src="<?= h(img_url($p['img'])) ?>" alt="<?= h($p['name']) ?>" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"><?php endif; ?>
         </a>
         <h3 class="font-serif text-lg mt-4"><a href="<?= url('/product.php?id=' . urlencode($p['id'])) ?>" class="hover:text-goldink"><?= h($p['name']) ?></a></h3>
         <p class="text-sm mt-1">
@@ -95,7 +95,7 @@ require __DIR__ . '/partials/header.php';
   <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
     <?php foreach ($categories as $c): ?>
       <a href="<?= url('/shop.php?cat=' . urlencode($c['slug'])) ?>" class="group relative block aspect-square bg-mist overflow-hidden">
-        <?php if ($c['img']): ?><img src="<?= h($c['img']) ?>" alt="<?= h($c['name']) ?>" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"><?php endif; ?>
+        <?php if ($c['img']): ?><img src="<?= h(img_url($c['img'])) ?>" alt="<?= h($c['name']) ?>" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"><?php endif; ?>
         <span class="absolute inset-0 bg-ink/30 group-hover:bg-ink/40 transition flex items-center justify-center">
           <span class="text-white font-serif text-xl uppercase tracking-wider text-center px-2"><?= h($c['name']) ?></span>
         </span>
@@ -109,8 +109,9 @@ require __DIR__ . '/partials/header.php';
 <section class="bg-ink text-white">
   <div class="max-w-4xl mx-auto px-5 py-20 text-center">
     <p class="tracking-[0.35em] text-xs uppercase text-white/60 mb-4">La Maison</p>
-    <h2 class="font-serif text-3xl md:text-4xl font-light mb-5">A considered approach to beauty</h2>
-    <p class="text-white/70 max-w-2xl mx-auto mb-8">Every LABBOK formulation is built around naturally derived actives and an honest, results-led philosophy — clean, gentle, and beautifully made in Albania.</p>
+    <h2 class="font-serif text-3xl md:text-4xl font-light mb-5">Award-winning, naturally formulated</h2>
+    <p class="text-white/70 max-w-2xl mx-auto mb-6">Handmade in Cyprus with naturally derived actives and zero-waste wooden packaging — clean, effective and cruelty-free.</p>
+    <p class="text-white/50 text-xs uppercase tracking-wider max-w-2xl mx-auto mb-8">Free From Skincare Awards 2024 · Pure Beauty Global Awards 2019 · European Enterprise Awards 2024 · Cruelty-Free</p>
     <a href="<?= url('/about.php') ?>" class="inline-block px-8 py-3 border border-white/70 hover:bg-white hover:text-ink transition text-sm uppercase tracking-wider">Our story</a>
   </div>
 </section>

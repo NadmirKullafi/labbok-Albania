@@ -45,7 +45,7 @@ require __DIR__ . '/partials/header.php';
       <?php foreach ($rows as $r): ?>
         <div class="flex items-center gap-4 py-3 border-b border-line/60">
           <div class="w-16 h-16 rounded-lg bg-paper overflow-hidden shrink-0">
-            <?php if ($r['img']): ?><img src="<?= h($r['img']) ?>" class="w-full h-full object-cover" alt=""><?php endif; ?>
+            <?php if ($r['img']): ?><img src="<?= h(img_url($r['img'])) ?>" class="w-full h-full object-cover" alt=""><?php endif; ?>
           </div>
           <div class="flex-1">
             <div class="font-medium"><?= h($r['name']) ?></div>

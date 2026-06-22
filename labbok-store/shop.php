@@ -40,7 +40,7 @@ require __DIR__ . '/partials/header.php';
     <?php foreach ($products as $p): ?>
       <article class="bg-white rounded-2xl border border-line overflow-hidden flex flex-col">
         <a href="<?= url('/product.php?id=' . urlencode($p['id'])) ?>" class="block aspect-square bg-paper">
-          <?php if ($p['img']): ?><img src="<?= h($p['img']) ?>" alt="<?= h($p['name']) ?>" class="w-full h-full object-cover"><?php endif; ?>
+          <?php if ($p['img']): ?><img src="<?= h(img_url($p['img'])) ?>" alt="<?= h($p['name']) ?>" class="w-full h-full object-cover"><?php endif; ?>
         </a>
         <div class="p-4 flex flex-col flex-1">
           <h3 class="font-serif text-lg leading-tight"><a href="<?= url('/product.php?id=' . urlencode($p['id'])) ?>" class="hover:text-goldink"><?= h($p['name']) ?></a></h3>

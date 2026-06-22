@@ -25,7 +25,7 @@ require __DIR__ . '/partials/header.php';
 ?>
 <div class="max-w-5xl mx-auto px-5 py-10 grid md:grid-cols-2 gap-10">
   <div class="aspect-square bg-white rounded-2xl border border-line overflow-hidden">
-    <?php if ($p['img']): ?><img src="<?= h($p['img']) ?>" alt="<?= h($p['name']) ?>" class="w-full h-full object-cover"><?php endif; ?>
+    <?php if ($p['img']): ?><img src="<?= h(img_url($p['img'])) ?>" alt="<?= h($p['name']) ?>" class="w-full h-full object-cover"><?php endif; ?>
   </div>
   <div>
     <?php if ($p['category']): ?><p class="text-goldink tracking-[0.2em] text-xs uppercase mb-2"><?= h($p['category']) ?></p><?php endif; ?>

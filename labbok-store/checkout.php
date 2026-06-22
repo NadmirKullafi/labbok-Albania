@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'place
             db()->prepare(
                 'INSERT INTO ' . tbl('orders') .
                 ' (id,order_number,customer_id,status,subtotal,shipping,total,currency,shipping_address) VALUES (?,?,?,?,?,?,?,?,?)'
-            )->execute([$orderId, order_number(), $u['id'] ?? null, 'pending', $subtotal, $shipping, $total, 'ALL', $addr]);
+            )->execute([$orderId, order_number(), $u['id'] ?? null, 'pending', $subtotal, $shipping, $total, 'EUR', $addr]);
 
             $insItem = db()->prepare('INSERT INTO ' . tbl('order_items') . ' (id,order_id,product_id,name_snapshot,unit_price_snapshot,qty) VALUES (?,?,?,?,?,?)');
             foreach ($lines as $ln) {
@@ -94,7 +94,7 @@ if (isset($_GET['done'])):
     <div class="grid grid-cols-3 gap-4">
       <div><label class="block text-sm mb-1">City</label><input name="city" required class="w-full px-3 py-2.5 rounded-lg border border-line"></div>
       <div><label class="block text-sm mb-1">Postcode</label><input name="postcode" class="w-full px-3 py-2.5 rounded-lg border border-line"></div>
-      <div><label class="block text-sm mb-1">Country</label><input name="country" value="Albania" class="w-full px-3 py-2.5 rounded-lg border border-line"></div>
+      <div><label class="block text-sm mb-1">Country</label><input name="country" value="Cyprus" class="w-full px-3 py-2.5 rounded-lg border border-line"></div>
     </div>
     <button class="w-full py-3 rounded-full bg-ink text-paper hover:bg-goldink transition">Place order</button>
     <p class="text-xs text-ink/40 text-center">Payment on delivery. Card payments coming soon.</p>

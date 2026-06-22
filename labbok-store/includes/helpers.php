@@ -73,9 +73,24 @@ function slugify(string $s): string
 }
 
 /** Format a price in the store currency. */
-function money($amount, string $currency = 'ALL'): string
+function money($amount, string $currency = 'EUR'): string
 {
-    return number_format((float) $amount, 0, '.', ',') . ' ' . $currency;
+    if ($currency === 'EUR') {
+        return '€' . number_format((float) $amount, 2, '.', ',');
+    }
+    return number_format((float) $amount, 2, '.', ',') . ' ' . $currency;
+}
+
+/**
+ * Resolve an image src. Absolute http(s) URLs pass through; anything else is
+ * treated as a path inside the app and prefixed with BASE_URL.
+ */
+function img_url(?string $path): string
+{
+    $path = (string) $path;
+    if ($path === '') return '';
+    if (preg_match('#^https?://#i', $path)) return $path;
+    return BASE_URL . '/' . ltrim($path, '/');
 }
 
 /**
