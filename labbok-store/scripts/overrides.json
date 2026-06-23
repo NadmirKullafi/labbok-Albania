@@ -16,9 +16,12 @@
     "description": "Anti-blemish cream: Labbok's anti-blemish cream targets dark spots, marks and uneven tone with two natural brightening agents and is rich in vitamin C. Twice as strong as arbutin, it delivers visible improvement in 3 weeks — safe and free from chemically processed ingredients. A complete combo for brighter, more even-toned skin."
   },
   "tinted-mineral-sunscreen-spf-30-cleansing-foam-with-uv-filters": {
+    "category": "Sets & Bundles",
     "description": "The ultimate summer protection duo for skin exposed daily to sun, pollution, free radicals, heavy metals, UV and blue light from screens. Pairing the Labbok Mineral Sunscreen SPF 30 (Color) with the Labbok Cleansing Foam with UV & Anti-Pollution Filters creates a complete dual-protection routine — cleansing, preparing and reinforcing the skin's defences while shielding it through the day."
   },
   "labbok": {
+    "slug": "labbok-lightening-cream-tinted-sunscreen-spf-30",
+    "category": "Sets & Bundles",
     "description": "New treatment set | Glow & Protect — the smartest combination for radiant, even skin without blemishes or discolouration. The Lightening Cream with Alpaflor Gigawhite, a unique complex of 7 Swiss alpine plants, works deep down to fade dark spots and even out tone, paired with the Tinted Mineral Sunscreen SPF 30 for daily protection and a luminous finish."
   }
 }

@@ -20,14 +20,14 @@ const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-
 
 function bucket(slug) {
   const s = slug.toLowerCase();
-  if (/(set|bundle|kit)/.test(s)) return 'Sets & Bundles';
+  if (/(set|bundle|kit|combo|box)/.test(s)) return 'Sets & Bundles';
+  if (s.includes('eye')) return 'Eye Care';            // eye creams/serums/patches together
   if (s.includes('essential-oil')) return 'Essential Oils';
   if (s.includes('serum')) return 'Serums & Treatments';
   if (s.includes('mist')) return 'Mists & Tonics';
   if (/(cleansing|foam|exfoliating|micellar|cleanser)/.test(s)) return 'Cleansers';
   if (/(sunscreen|spf|\bsun\b)/.test(s)) return 'Sun Care';
   if (/(shampoo|hair|conditioner)/.test(s)) return 'Hair Care';
-  if (s.includes('eye')) return 'Eye Care';
   if (/(mask|masque)/.test(s)) return 'Masks';
   if (/(body|arnica|hand)/.test(s)) return 'Body Care';
   return 'Face Care';
@@ -128,7 +128,7 @@ for (const file of files.sort()) {
   if (!name) continue;
   // normalise: ''Quoted'' → "Quoted"; stray Greek capital Omicron inside Latin words (Οil → Oil)
   name = name.replace(/'{2,}/g, '"').replace(/Ο(?=[A-Za-z])/g, 'O').replace(/\s+/g, ' ').trim();
-  const slug = slugify(file.replace(/\.html$/, ''));
+  let slug = slugify(file.replace(/\.html$/, ''));
   if (seenSlug.has(slug)) continue; seenSlug.add(slug);
 
   const price = Number(meta(html, 'og:price:amount').replace(/\./g, '').replace(',', '.')) || 0;
@@ -139,7 +139,9 @@ for (const file of files.sort()) {
     if (ov.description) desc = ov.description;
     if (ov.ingredients !== undefined) ing = ov.ingredients;
   }
-  const cat = bucket(slug); cats.add(cat);
+  const cat = (ov && ov.category) ? ov.category : bucket(slug);
+  cats.add(cat);
+  if (ov && ov.slug) slug = ov.slug;   // cleaner URL slug (after lookup/category)
   const sizeM = name.match(/(\d+\s?ml|\d+\s?g)\b/i);
   const size = sizeM ? sizeM[1].replace(/\s+/g, '') : '';
 
