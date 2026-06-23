@@ -38,8 +38,10 @@ Built so far:
    **Import** → choose `database/labbok_schema.sql` → **Go**.
    This creates the `labbok` database and every `labbok_` table.
 
-4. **Load the catalogue** (96 products, 7 categories). Import
-   `database/labbok_seed_catalog.sql` the same way.
+4. **Load the catalogue.** Import these two the same way, in order:
+   - `database/labbok_seed_catalog.sql` — core Labbok Cyprus products
+   - `database/labbok_gr_seed.sql` — extra Labbok Greece lines (body care,
+     aromatherapy, lip care, masks). Together: **58 products, 12 categories**.
 
 5. **Check the DB credentials** in `config/config.php` match your MySQL
    (XAMPP default is user `root`, empty password — already set).
