@@ -50,23 +50,29 @@ require __DIR__ . '/partials/header.php';
       <span class="<?= $p['is_on_offer'] ? 'text-goldink' : '' ?>"><?= money($p['price']) ?></span>
       <?php if ($p['is_on_offer'] && $p['old_price']): ?><span class="text-ink/40 line-through text-lg ml-2"><?= money($p['old_price']) ?></span><?php endif; ?>
     </p>
-    <?php if ($p['size']): ?><p class="text-sm text-ink/50 mb-4"><?= h($p['size']) ?></p><?php endif; ?>
-    <?php if ($p['description']): ?><div class="text-ink/80 leading-relaxed mb-5 whitespace-pre-line"><?= h($p['description']) ?></div><?php endif; ?>
+    <?php if ($p['size']): ?><p class="text-sm text-ink/50 mb-5"><?= h($p['size']) ?></p><?php endif; ?>
 
-    <form method="post" class="flex items-center gap-3">
+    <!-- buy box (kept near the price, above the long copy) -->
+    <form method="post" class="flex items-center gap-3 mb-2">
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="add">
       <input type="hidden" name="product_id" value="<?= h($p['id']) ?>">
-      <input name="qty" type="number" min="1" value="1" class="w-20 px-3 py-2.5 rounded-lg border border-line">
-      <button class="px-6 py-2.5 rounded-full bg-ink text-paper hover:bg-goldink transition <?= $p['stock_qty'] <= 0 ? 'opacity-40 pointer-events-none' : '' ?>">
+      <input name="qty" type="number" min="1" value="1" class="w-20 px-3 py-3 rounded-lg border border-line">
+      <button class="flex-1 px-6 py-3 rounded-full bg-ink text-paper hover:bg-goldink transition <?= $p['stock_qty'] <= 0 ? 'opacity-40 pointer-events-none' : '' ?>">
         <?= $p['stock_qty'] <= 0 ? 'Sold out' : 'Add to cart' ?>
       </button>
     </form>
-    <p class="text-xs text-ink/40 mt-3"><?= $p['stock_qty'] > 0 ? (int) $p['stock_qty'] . ' in stock' : '' ?></p>
+    <p class="text-xs text-ink/40 mb-6"><?= $p['stock_qty'] > 0 ? '✓ In stock' : 'Currently unavailable' ?></p>
+
+    <?php if ($p['description']):
+      // put each ✔ bullet on its own line for readability
+      $descFmt = trim(preg_replace('/\s*\x{2714}\x{FE0F}?\s*/u', "\n✔️ ", $p['description'])); ?>
+      <div class="border-t border-line pt-5 text-ink/80 leading-relaxed whitespace-pre-line"><?= h($descFmt) ?></div>
+    <?php endif; ?>
 
     <?php if ($p['ingredients']): ?>
-      <details class="mt-6 border-t border-line pt-4">
-        <summary class="cursor-pointer font-medium">Ingredients</summary>
+      <details class="mt-5 border-t border-line pt-4">
+        <summary class="cursor-pointer font-medium select-none">Ingredients</summary>
         <p class="text-sm text-ink/60 mt-2 leading-relaxed"><?= h($p['ingredients']) ?></p>
       </details>
     <?php endif; ?>

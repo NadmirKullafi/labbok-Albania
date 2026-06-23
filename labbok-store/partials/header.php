@@ -24,27 +24,58 @@ $flash = flash();
   </script>
 </head>
 <body class="bg-paper text-ink font-sans antialiased min-h-screen flex flex-col">
+<?php $cc = cart_count(); ?>
 <header class="border-b border-line bg-white/90 backdrop-blur sticky top-0 z-30">
-  <div class="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
-    <a href="<?= url('/index.php') ?>" class="font-serif text-2xl font-medium tracking-[0.2em] uppercase">LABBOK</a>
-    <nav class="flex items-center gap-5 text-[13px] uppercase tracking-wide">
+  <div class="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between gap-3">
+    <a href="<?= url('/index.php') ?>" class="font-serif text-2xl font-medium tracking-[0.2em] uppercase whitespace-nowrap">LABBOK</a>
+
+    <!-- desktop nav -->
+    <nav class="hidden md:flex items-center gap-5 text-[13px] uppercase tracking-wide">
       <a href="<?= url('/shop.php') ?>" class="hover:text-goldink">Shop</a>
-      <a href="<?= url('/shop.php?cat=face-care') ?>" class="hover:text-goldink hidden md:inline">Face Care</a>
-      <a href="<?= url('/shop.php?cat=body-care') ?>" class="hover:text-goldink hidden md:inline">Body Care</a>
+      <a href="<?= url('/shop.php?cat=face-care') ?>" class="hover:text-goldink">Face Care</a>
+      <a href="<?= url('/shop.php?cat=body-care') ?>" class="hover:text-goldink">Body Care</a>
       <a href="<?= url('/about.php') ?>" class="hover:text-goldink">La Maison</a>
       <a href="<?= url('/contact.php') ?>" class="hover:text-goldink">Contact</a>
-      <a href="<?= url('/cart.php') ?>" class="hover:text-goldink">Cart<?php $cc = cart_count(); if ($cc): ?> <span class="inline-block min-w-[18px] text-center rounded-full bg-gold text-white text-xs px-1 lowercase"><?= $cc ?></span><?php endif; ?></a>
-      <?php if (is_staff()): ?>
-        <a href="<?= url('/admin/index.php') ?>" class="hover:text-goldink">Admin</a>
-      <?php endif; ?>
+      <a href="<?= url('/cart.php') ?>" class="hover:text-goldink">Cart<?php if ($cc): ?> <span class="inline-block min-w-[18px] text-center rounded-full bg-gold text-white text-xs px-1 lowercase"><?= $cc ?></span><?php endif; ?></a>
+      <?php if (is_staff()): ?><a href="<?= url('/admin/index.php') ?>" class="hover:text-goldink">Admin</a><?php endif; ?>
       <?php if ($u): ?>
-        <a href="<?= url('/account/index.php') ?>" class="hover:text-goldink"><?= h($u['full_name'] ?: $u['email']) ?></a>
+        <a href="<?= url('/account/index.php') ?>" class="hover:text-goldink">Account</a>
         <a href="<?= url('/auth/logout.php') ?>" class="px-3 py-1.5 rounded-full border border-line hover:border-gold">Sign out</a>
       <?php else: ?>
         <a href="<?= url('/auth/login.php') ?>" class="px-3 py-1.5 rounded-full border border-line hover:border-gold">Sign in</a>
       <?php endif; ?>
     </nav>
+
+    <!-- mobile: cart + hamburger -->
+    <div class="flex items-center gap-4 md:hidden">
+      <a href="<?= url('/cart.php') ?>" class="relative text-[13px] uppercase tracking-wide">Cart<?php if ($cc): ?> <span class="absolute -top-2 -right-3 min-w-[18px] text-center rounded-full bg-gold text-white text-[10px] px-1"><?= $cc ?></span><?php endif; ?></a>
+      <button id="navToggle" aria-label="Menu" class="w-9 h-9 flex flex-col justify-center items-center gap-[5px]">
+        <span class="block w-5 h-px bg-ink"></span><span class="block w-5 h-px bg-ink"></span><span class="block w-5 h-px bg-ink"></span>
+      </button>
+    </div>
   </div>
+
+  <!-- mobile menu panel -->
+  <nav id="mobileNav" class="hidden md:hidden border-t border-line bg-white">
+    <div class="px-5 py-3 flex flex-col text-sm uppercase tracking-wide">
+      <a href="<?= url('/shop.php') ?>" class="py-2.5 border-b border-line/60">Shop</a>
+      <a href="<?= url('/shop.php?cat=face-care') ?>" class="py-2.5 border-b border-line/60">Face Care</a>
+      <a href="<?= url('/shop.php?cat=body-care') ?>" class="py-2.5 border-b border-line/60">Body Care</a>
+      <a href="<?= url('/about.php') ?>" class="py-2.5 border-b border-line/60">La Maison</a>
+      <a href="<?= url('/contact.php') ?>" class="py-2.5 border-b border-line/60">Contact</a>
+      <?php if (is_staff()): ?><a href="<?= url('/admin/index.php') ?>" class="py-2.5 border-b border-line/60">Admin</a><?php endif; ?>
+      <?php if ($u): ?>
+        <a href="<?= url('/account/index.php') ?>" class="py-2.5 border-b border-line/60">Account</a>
+        <a href="<?= url('/auth/logout.php') ?>" class="py-2.5">Sign out</a>
+      <?php else: ?>
+        <a href="<?= url('/auth/login.php') ?>" class="py-2.5">Sign in</a>
+      <?php endif; ?>
+    </div>
+  </nav>
+  <script>
+    (function(){var b=document.getElementById('navToggle'),m=document.getElementById('mobileNav');
+      if(b&&m)b.addEventListener('click',function(){m.classList.toggle('hidden');});})();
+  </script>
 </header>
 
 <main class="flex-1 w-full">

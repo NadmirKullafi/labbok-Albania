@@ -48,7 +48,7 @@ require __DIR__ . '/partials/header.php';
             <span class="<?= $p['is_on_offer'] ? 'text-goldink font-medium' : '' ?>"><?= money($p['price']) ?></span>
             <?php if ($p['is_on_offer'] && $p['old_price']): ?><span class="text-ink/40 line-through ml-1"><?= money($p['old_price']) ?></span><?php endif; ?>
           </p>
-          <form method="post" class="mt-3">
+          <form method="post" class="mt-auto pt-3">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="add">
             <input type="hidden" name="product_id" value="<?= h($p['id']) ?>">
