@@ -20,7 +20,16 @@ try {
     )->fetchAll();
 } catch (Throwable $e) { $schemaOk = false; }
 
-$concerns = ['Hydration', 'Anti-Ageing', 'Radiance', 'Soothing', 'Purifying', 'Firmness', 'Sensitive Skin', 'Even Tone'];
+$concerns = [
+  ['Hydration', 'assets/products/labbok-day-cream-hydration-and-glow-50ml-1.jpg'],
+  ['Anti-Ageing', 'assets/products/labbok-advance-antiaging-day-cream-50ml-1.jpg'],
+  ['Radiance', 'assets/products/labbok-serum-all-vitamins-with-prebiotics-30ml-1.png'],
+  ['Soothing', 'assets/products/labbok-restorative-calendula-face-and-body-cream-100ml-1.jpg'],
+  ['Purifying', 'assets/products/labbok-cleansing-foam-with-anti-pollution-filters-150-ml-1.jpg'],
+  ['Firmness', 'assets/products/labbok-triple-hyaluronic-acid-serum-15ml-1.jpg'],
+  ['Sensitive Skin', 'assets/products/labbok-24h-il-free-moisturizing-cream-50ml-1.png'],
+  ['Even Tone', 'assets/products/labbok-eventone-peptides-lightening-serum-1.webp'],
+];
 
 $pageTitle = 'Home';
 require __DIR__ . '/partials/header.php';
@@ -77,9 +86,12 @@ require __DIR__ . '/partials/header.php';
       <p class="text-ink/50 text-sm mt-2">Find a ritual for your skin's priority</p>
     </div>
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-      <?php foreach ($concerns as $c): ?>
-        <a href="<?= url('/shop.php') ?>" class="block bg-white border border-line py-8 text-center hover:border-gold transition">
-          <span class="font-serif text-lg"><?= h($c) ?></span>
+      <?php foreach ($concerns as [$cName, $cImg]): ?>
+        <a href="<?= url('/shop.php') ?>" class="group relative block aspect-[4/3] overflow-hidden bg-mist">
+          <img src="<?= h(img_url($cImg)) ?>" alt="<?= h($cName) ?>" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+          <span class="absolute inset-0 bg-ink/35 group-hover:bg-ink/45 transition flex items-center justify-center">
+            <span class="text-white font-serif text-xl tracking-wide"><?= h($cName) ?></span>
+          </span>
         </a>
       <?php endforeach; ?>
     </div>

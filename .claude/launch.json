@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "labbok-store (PHP built-in server)",
+      "runtimeExecutable": "C:/xampp/php/php.exe",
+      "runtimeArgs": ["-S", "127.0.0.1:8080", "-t", "C:/xampp/htdocs"],
+      "port": 8080
+    },
+    {
+      "name": "Apache (XAMPP)",
+      "runtimeExecutable": "C:/xampp/apache/bin/httpd.exe",
+      "runtimeArgs": ["-d", "C:/xampp/apache"],
+      "port": 80
+    },
+    {
+      "name": "MySQL / MariaDB (XAMPP)",
+      "runtimeExecutable": "C:/xampp/mysql/bin/mysqld.exe",
+      "runtimeArgs": ["--defaults-file=C:/xampp/mysql/bin/my.ini"],
+      "port": 3306
+    }
+  ]
+}
