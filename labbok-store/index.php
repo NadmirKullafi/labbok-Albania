@@ -121,22 +121,19 @@ require __DIR__ . '/partials/header.php';
 </section>
 <?php endif; ?>
 
-<!-- La Maison -->
-<section class="bg-ink text-white">
-  <div class="max-w-4xl mx-auto px-5 py-20 text-center">
-    <p class="tracking-[0.35em] text-xs uppercase text-white/60 mb-4">La Maison</p>
-    <h2 class="font-serif text-3xl md:text-4xl font-light mb-5">Award-winning, naturally formulated</h2>
-    <p class="text-white/70 max-w-2xl mx-auto mb-6">Handmade in Cyprus with naturally derived actives and zero-waste wooden packaging — clean, effective and cruelty-free.</p>
-    <p class="text-white/50 text-xs uppercase tracking-wider max-w-2xl mx-auto mb-8">Free From Skincare Awards 2024 · Pure Beauty Global Awards 2019 · European Enterprise Awards 2024 · Cruelty-Free</p>
-    <a href="<?= url('/about.php') ?>" class="inline-block px-8 py-3 border border-white/70 hover:bg-white hover:text-ink transition text-sm uppercase tracking-wider">Our story</a>
-  </div>
-</section>
-
-<!-- Brand film -->
-<section class="bg-ink">
-  <video class="w-full max-h-[80vh] object-cover" autoplay muted loop playsinline preload="auto" poster="<?= url('/assets/videos/hero-poster.jpg') ?>">
+<!-- La Maison (brand film as background) -->
+<section class="relative bg-ink text-white overflow-hidden">
+  <video class="absolute inset-0 w-full h-full object-cover opacity-55" autoplay muted loop playsinline preload="auto" poster="<?= url('/assets/videos/hero-poster.jpg') ?>">
     <source src="<?= url('/assets/videos/la-maison.mp4') ?>" type="video/mp4">
   </video>
+  <div class="absolute inset-0 bg-ink/60"></div>
+  <div class="relative max-w-4xl mx-auto px-5 py-28 md:py-40 text-center">
+    <p class="tracking-[0.35em] text-xs uppercase text-white/70 mb-4">La Maison</p>
+    <h2 class="font-serif text-3xl md:text-4xl font-light mb-5 drop-shadow">Award-winning, naturally formulated</h2>
+    <p class="text-white/80 max-w-2xl mx-auto mb-6">Handmade in Cyprus with naturally derived actives and zero-waste wooden packaging — clean, effective and cruelty-free.</p>
+    <p class="text-white/60 text-xs uppercase tracking-wider max-w-2xl mx-auto mb-8">Free From Skincare Awards 2024 · Pure Beauty Global Awards 2019 · European Enterprise Awards 2024 · Cruelty-Free</p>
+    <a href="<?= url('/about.php') ?>" class="inline-block px-8 py-3 border border-white/80 hover:bg-white hover:text-ink transition text-sm uppercase tracking-wider">Our story</a>
+  </div>
 </section>
 
 <?php endif; ?>
