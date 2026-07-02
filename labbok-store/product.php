@@ -6,7 +6,7 @@ $id = $_GET['id'] ?? ($_POST['product_id'] ?? '');
 
 if (($_POST['action'] ?? '') === 'add') {
     cart_add($id, (int) ($_POST['qty'] ?? 1));
-    flash('Added to cart.');
+    flash('U shtua në shportë.');
     redirect('/cart.php');
 }
 
@@ -19,9 +19,9 @@ $stmt->execute([$id]);
 $p = $stmt->fetch();
 if (!$p) {
     http_response_code(404);
-    $pageTitle = 'Not found';
+    $pageTitle = 'Nuk u gjet';
     require __DIR__ . '/partials/header.php';
-    echo '<div class="max-w-[1400px] mx-auto px-6 py-20 text-center text-ink/60 text-[14px]">Product not found.</div>';
+    echo '<div class="max-w-[1400px] mx-auto px-6 py-20 text-center text-ink/60 text-[14px]">Produkti nuk u gjet.</div>';
     require __DIR__ . '/partials/footer.php';
     exit;
 }
@@ -37,9 +37,9 @@ require __DIR__ . '/partials/header.php';
 <!-- Breadcrumb -->
 <div class="border-b border-line bg-white">
   <div class="max-w-[1400px] mx-auto px-6 py-3 text-[11px] text-ink/40 flex items-center gap-2 uppercase tracking-[0.08em]">
-    <a href="<?= url('/index.php') ?>" class="hover:text-ink transition-colors">Home</a>
+    <a href="<?= url('/index.php') ?>" class="hover:text-ink transition-colors">Ballina</a>
     <span>/</span>
-    <a href="<?= url('/shop.php') ?>" class="hover:text-ink transition-colors">Shop</a>
+    <a href="<?= url('/shop.php') ?>" class="hover:text-ink transition-colors">Dyqani</a>
     <?php if ($p['category']): ?>
       <span>/</span>
       <a href="<?= url('/shop.php?cat=' . urlencode(strtolower(str_replace(' ', '-', $p['category'])))) ?>" class="hover:text-ink transition-colors"><?= h($p['category']) ?></a>
@@ -99,7 +99,7 @@ require __DIR__ . '/partials/header.php';
 
       <!-- Stock status -->
       <p class="text-[12px] mb-5 <?= $p['stock_qty'] > 0 ? 'text-green-700' : 'text-sale' ?>">
-        <?= $p['stock_qty'] > 0 ? '✓ In stock' : '✗ Currently unavailable' ?>
+        <?= $p['stock_qty'] > 0 ? '✓ Në stok' : '✗ Aktualisht i padisponueshëm' ?>
       </p>
 
       <!-- Add to cart form -->
@@ -114,7 +114,7 @@ require __DIR__ . '/partials/header.php';
         </div>
         <button class="flex-1 py-3.5 text-[12px] uppercase tracking-[0.12em] font-semibold transition-colors <?= $p['stock_qty'] <= 0 ? 'bg-mist text-ink/30 cursor-default border border-line' : 'bg-ink text-white hover:bg-ink/80' ?>"
           <?= $p['stock_qty'] <= 0 ? 'disabled' : '' ?>>
-          <?= $p['stock_qty'] <= 0 ? 'Sold out' : 'Add to cart' ?>
+          <?= $p['stock_qty'] <= 0 ? 'Shitur' : 'Shto në shportë' ?>
         </button>
       </form>
 
@@ -132,7 +132,7 @@ require __DIR__ . '/partials/header.php';
       <?php if ($p['ingredients']): ?>
         <details class="border-t border-line mt-6 group">
           <summary class="flex items-center justify-between py-4 cursor-pointer select-none text-[12px] uppercase tracking-[0.1em] font-semibold text-ink list-none">
-            <span>Ingredients</span>
+            <span>Përbërësit</span>
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 transition-transform group-open:rotate-180">
               <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
             </svg>
@@ -144,13 +144,13 @@ require __DIR__ . '/partials/header.php';
       <!-- Trust badges -->
       <div class="border-t border-line mt-6 pt-6 grid grid-cols-3 gap-4 text-center">
         <div class="text-[10px] uppercase tracking-[0.08em] text-ink/50 leading-snug">
-          <div class="text-[18px] mb-1">🌿</div>Organic Formula
+          <div class="text-[18px] mb-1">🌿</div>Formulë Organike
         </div>
         <div class="text-[10px] uppercase tracking-[0.08em] text-ink/50 leading-snug">
-          <div class="text-[18px] mb-1">🐇</div>Cruelty-Free
+          <div class="text-[18px] mb-1">🐇</div>Pa Mizori
         </div>
         <div class="text-[10px] uppercase tracking-[0.08em] text-ink/50 leading-snug">
-          <div class="text-[18px] mb-1">📦</div>Zero Waste Pack
+          <div class="text-[18px] mb-1">📦</div>Paketim Pa Mbetje
         </div>
       </div>
     </div>

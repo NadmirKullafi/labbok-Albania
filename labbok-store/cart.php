@@ -5,10 +5,10 @@ require_csrf();
 $action = $_POST['action'] ?? '';
 if ($action === 'update') {
     foreach (($_POST['qty'] ?? []) as $pid => $q) { cart_set((string) $pid, (int) $q); }
-    flash('Cart updated.');
+    flash('Shporta u përditësua.');
     redirect('/cart.php');
 }
-if ($action === 'remove') { cart_remove($_POST['product_id'] ?? ''); flash('Item removed.'); redirect('/cart.php'); }
+if ($action === 'remove') { cart_remove($_POST['product_id'] ?? ''); flash('Artikulli u hoq.'); redirect('/cart.php'); }
 
 $items = cart_items();
 $rows = [];
@@ -30,23 +30,23 @@ if ($items) {
     }
 }
 
-$pageTitle = 'Cart';
+$pageTitle = 'Shporta';
 require __DIR__ . '/partials/header.php';
 ?>
 
 <!-- Page header -->
 <div class="border-b border-line bg-white">
   <div class="max-w-[1400px] mx-auto px-6 py-8">
-    <h1 class="font-sans font-light text-[2rem] text-ink">Your cart</h1>
+    <h1 class="font-sans font-light text-[2rem] text-ink">Shporta juaj</h1>
   </div>
 </div>
 
 <div class="max-w-[1400px] mx-auto px-6 py-12">
   <?php if (!$rows): ?>
     <div class="text-center py-20">
-      <p class="text-[15px] text-ink/50 mb-6">Your cart is empty.</p>
+      <p class="text-[15px] text-ink/50 mb-6">Shporta juaj është bosh.</p>
       <a href="<?= url('/shop.php') ?>" class="inline-block px-8 py-3.5 border border-ink text-[11px] uppercase tracking-[0.12em] font-semibold hover:bg-ink hover:text-white transition-colors">
-        Browse the shop
+        Shfleto dyqanin
       </a>
     </div>
   <?php else: ?>
@@ -72,7 +72,7 @@ require __DIR__ . '/partials/header.php';
                   <h3 class="text-[14px] font-medium text-ink leading-snug mb-1">
                     <a href="<?= url('/product.php?id=' . urlencode($r['id'])) ?>" class="hover:opacity-60 transition-opacity"><?= h($r['name']) ?></a>
                   </h3>
-                  <p class="text-[13px] text-ink/50 mb-4"><?= money($r['price']) ?> each</p>
+                  <p class="text-[13px] text-ink/50 mb-4"><?= money($r['price']) ?> secila</p>
                   <div class="flex items-center gap-3">
                     <div class="flex border border-line">
                       <button type="button" onclick="var i=this.nextElementSibling;if(+i.value>1){i.value=+i.value-1}" class="w-8 text-ink/50 hover:text-ink text-base">−</button>
@@ -83,7 +83,7 @@ require __DIR__ . '/partials/header.php';
                       <?= csrf_field() ?>
                       <input type="hidden" name="action" value="remove">
                       <input type="hidden" name="product_id" value="<?= h($r['id']) ?>">
-                      <button class="text-[11px] uppercase tracking-[0.08em] text-ink/40 hover:text-sale transition-colors">Remove</button>
+                      <button class="text-[11px] uppercase tracking-[0.08em] text-ink/40 hover:text-sale transition-colors">Hiq</button>
                     </form>
                   </div>
                 </div>
@@ -94,7 +94,7 @@ require __DIR__ . '/partials/header.php';
           </div>
 
           <div class="pt-4">
-            <button type="submit" class="text-[11px] uppercase tracking-[0.08em] text-ink/50 underline hover:text-ink transition-colors">Update cart</button>
+            <button type="submit" class="text-[11px] uppercase tracking-[0.08em] text-ink/50 underline hover:text-ink transition-colors">Përditëso shportën</button>
           </div>
         </form>
       </div>
@@ -102,20 +102,20 @@ require __DIR__ . '/partials/header.php';
       <!-- Summary -->
       <div>
         <div class="border border-line p-6 sticky top-24">
-          <h2 class="text-[12px] uppercase tracking-[0.1em] font-semibold text-ink mb-6">Order summary</h2>
+          <h2 class="text-[12px] uppercase tracking-[0.1em] font-semibold text-ink mb-6">Përmbledhja e porosisë</h2>
           <div class="space-y-3 text-[14px] mb-6">
             <div class="flex justify-between text-ink/60">
-              <span>Subtotal</span><span><?= money($subtotal) ?></span>
+              <span>Nëntotali</span><span><?= money($subtotal) ?></span>
             </div>
             <div class="flex justify-between text-ink/60">
-              <span>Shipping</span><span class="text-[12px]">Calculated at checkout</span>
+              <span>Transporti</span><span class="text-[12px]">Llogaritet në arkëtim</span>
             </div>
           </div>
           <div class="border-t border-line pt-4 flex justify-between text-[15px] font-semibold text-ink mb-6">
-            <span>Total</span><span><?= money($subtotal) ?></span>
+            <span>Totali</span><span><?= money($subtotal) ?></span>
           </div>
           <a href="<?= url('/checkout.php') ?>" class="block w-full py-4 bg-ink text-white text-center text-[12px] uppercase tracking-[0.12em] font-semibold hover:bg-ink/80 transition-colors">
-            Proceed to checkout
+            Vazhdo në arkëtim
           </a>
         </div>
       </div>

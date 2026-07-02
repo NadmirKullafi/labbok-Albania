@@ -25,15 +25,15 @@ foreach ($found as $p) {
     $qty = min($requestedQty, $availableQty);
     if ($qty < $requestedQty) {
         $notices[] = $availableQty > 0
-            ? $p['name'] . ' — only ' . $availableQty . ' left in stock, quantity was reduced.'
-            : $p['name'] . ' is no longer in stock and was removed from your order.';
+            ? $p['name'] . ' — vetëm ' . $availableQty . ' mbetën në stok, sasia u ul.'
+            : $p['name'] . ' nuk është më në stok dhe u hoq nga porosia juaj.';
     }
     if ($qty <= 0) { continue; }
     $lines[] = ['product_id' => $p['id'], 'name' => $p['name'], 'price' => (float) $p['price'], 'qty' => $qty];
     $subtotal += (float) $p['price'] * $qty;
 }
 foreach (array_diff($ids, $foundIds) as $missingId) {
-    $notices[] = 'An item in your cart is no longer available and was removed.';
+    $notices[] = 'Një artikull në shportën tuaj nuk është më i disponueshëm dhe u hoq.';
 }
 
 $shipping = 0.0; // flat — adjust to your rates later
@@ -44,16 +44,16 @@ $error = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'place') {
     if ($notices) {
-        $error = 'Your cart changed since you loaded this page — please review the updated order below and try again.';
+        $error = 'Shporta juaj ndryshoi që kur e ngarkuat këtë faqe — ju lutemi rishikoni porosinë e përditësuar më poshtë dhe provoni përsëri.';
     } elseif (!$lines) {
-        $error = 'Your cart is empty.';
+        $error = 'Shporta juaj është bosh.';
     } elseif (!recaptcha_verify($_POST['recaptcha_token'] ?? null, 'checkout')) {
-        $error = 'Verification failed. Please try again.';
+        $error = 'Verifikimi dështoi. Ju lutemi provoni përsëri.';
     } else {
         $name = trim($_POST['name'] ?? '');
         $email = trim($_POST['email'] ?? '');
         if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $error = 'Please enter your name and a valid email.';
+            $error = 'Ju lutemi shkruani emrin tuaj dhe një email të vlefshëm.';
         } else {
             $orderId = uuid();
             $addr = json_encode([
@@ -89,7 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'place
                     $insItem->execute([uuid(), $orderId, $ln['product_id'], $ln['name'], $ln['price'], $ln['qty']]);
                 }
                 db()->prepare('INSERT INTO ' . tbl('order_tracking') . ' (id,order_id,status,note) VALUES (?,?,?,?)')
-                    ->execute([uuid(), $orderId, 'pending', 'Order placed']);
+                    ->execute([uuid(), $orderId, 'pending', 'Porosia u vendos']);
 
                 db()->commit();
 
@@ -100,25 +100,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'place
                 redirect('/checkout.php?done=' . urlencode($orderNo));
             } catch (RuntimeException $e) {
                 db()->rollBack();
-                $error = 'One or more items sold out while you were checking out. Please review your cart.';
+                $error = 'Një ose më shumë produkte u shitën ndërkohë që po kryenit porosinë. Ju lutemi rishikoni shportën tuaj.';
             }
         }
     }
 }
 
-$pageTitle = 'Checkout';
+$pageTitle = 'Arkëtimi';
 require __DIR__ . '/partials/header.php';
 echo recaptcha_script();
 
 if (isset($_GET['done'])):
 ?>
 <div class="max-w-xl mx-auto px-5 py-16 text-center">
-  <div class="text-goldink tracking-[0.3em] text-xs uppercase mb-3">Thank you</div>
-  <h1 class="font-serif text-4xl mb-3">Order placed</h1>
-  <p class="text-ink/70">Your order <span class="font-mono font-medium"><?= h($_GET['done']) ?></span> has been received. We'll be in touch by email.</p>
+  <div class="text-goldink tracking-[0.3em] text-xs uppercase mb-3">Faleminderit</div>
+  <h1 class="font-serif text-4xl mb-3">Porosia u vendos</h1>
+  <p class="text-ink/70">Porosia juaj <span class="font-mono font-medium"><?= h($_GET['done']) ?></span> u pranua. Do t'ju kontaktojmë me email.</p>
   <div class="mt-6 flex gap-3 justify-center">
-    <a href="<?= url('/track.php?order=' . urlencode($_GET['done'])) ?>" class="px-5 py-2.5 rounded-full border border-line">Track order</a>
-    <a href="<?= url('/shop.php') ?>" class="px-5 py-2.5 rounded-full bg-ink text-paper">Continue shopping</a>
+    <a href="<?= url('/track.php?order=' . urlencode($_GET['done'])) ?>" class="px-5 py-2.5 rounded-full border border-line">Gjurmo porosinë</a>
+    <a href="<?= url('/shop.php') ?>" class="px-5 py-2.5 rounded-full bg-ink text-paper">Vazhdo blerjet</a>
   </div>
 </div>
 <?php else: ?>
@@ -134,34 +134,34 @@ if (isset($_GET['done'])):
   <form id="checkoutForm" method="post" class="md:col-span-3 bg-white border border-line rounded-2xl p-6 space-y-4">
     <?= csrf_field() ?>
     <input type="hidden" name="action" value="place">
-    <h1 class="font-serif text-2xl mb-2">Shipping details</h1>
+    <h1 class="font-serif text-2xl mb-2">Detajet e transportit</h1>
     <?php if ($error): ?><div class="rounded-lg px-4 py-3 text-sm bg-red-50 text-red-800 border border-red-200"><?= h($error) ?></div><?php endif; ?>
     <div class="grid grid-cols-2 gap-4">
-      <div><label class="block text-sm mb-1">Full name</label><input name="name" required value="<?= h($u['full_name'] ?? '') ?>" class="w-full px-3 py-2.5 rounded-lg border border-line"></div>
+      <div><label class="block text-sm mb-1">Emri i plotë</label><input name="name" required value="<?= h($u['full_name'] ?? '') ?>" class="w-full px-3 py-2.5 rounded-lg border border-line"></div>
       <div><label class="block text-sm mb-1">Email</label><input name="email" type="email" required value="<?= h($u['email'] ?? '') ?>" class="w-full px-3 py-2.5 rounded-lg border border-line"></div>
     </div>
-    <div><label class="block text-sm mb-1">Phone</label><input name="phone" value="<?= h($u['phone'] ?? '') ?>" class="w-full px-3 py-2.5 rounded-lg border border-line"></div>
-    <div><label class="block text-sm mb-1">Address</label><input name="address" required class="w-full px-3 py-2.5 rounded-lg border border-line"></div>
+    <div><label class="block text-sm mb-1">Telefoni</label><input name="phone" value="<?= h($u['phone'] ?? '') ?>" class="w-full px-3 py-2.5 rounded-lg border border-line"></div>
+    <div><label class="block text-sm mb-1">Adresa</label><input name="address" required class="w-full px-3 py-2.5 rounded-lg border border-line"></div>
     <div class="grid grid-cols-3 gap-4">
-      <div><label class="block text-sm mb-1">City</label><input name="city" required class="w-full px-3 py-2.5 rounded-lg border border-line"></div>
-      <div><label class="block text-sm mb-1">Postcode</label><input name="postcode" class="w-full px-3 py-2.5 rounded-lg border border-line"></div>
-      <div><label class="block text-sm mb-1">Country</label><input name="country" value="Cyprus" class="w-full px-3 py-2.5 rounded-lg border border-line"></div>
+      <div><label class="block text-sm mb-1">Qyteti</label><input name="city" required class="w-full px-3 py-2.5 rounded-lg border border-line"></div>
+      <div><label class="block text-sm mb-1">Kodi postar</label><input name="postcode" class="w-full px-3 py-2.5 rounded-lg border border-line"></div>
+      <div><label class="block text-sm mb-1">Shteti</label><input name="country" value="Shqipëri" class="w-full px-3 py-2.5 rounded-lg border border-line"></div>
     </div>
-    <button class="w-full py-3 rounded-full bg-ink text-paper hover:bg-goldink transition">Place order</button>
-    <p class="text-xs text-ink/40 text-center">Payment on delivery. Card payments coming soon.</p>
+    <button class="w-full py-3 rounded-full bg-ink text-paper hover:bg-goldink transition">Vendos porosinë</button>
+    <p class="text-xs text-ink/40 text-center">Pagesa në dorëzim. Pagesat me kartë së shpejti.</p>
   </form>
 
   <aside class="md:col-span-2 bg-white border border-line rounded-2xl p-6 h-fit">
-    <h2 class="font-serif text-xl mb-4">Order summary</h2>
+    <h2 class="font-serif text-xl mb-4">Përmbledhja e porosisë</h2>
     <?php foreach ($lines as $ln): ?>
       <div class="flex justify-between text-sm py-1.5 border-b border-line/60">
         <span><?= h($ln['name']) ?> <span class="text-ink/40">× <?= $ln['qty'] ?></span></span>
         <span><?= money($ln['price'] * $ln['qty']) ?></span>
       </div>
     <?php endforeach; ?>
-    <div class="flex justify-between text-sm mt-3"><span class="text-ink/50">Subtotal</span><span><?= money($subtotal) ?></span></div>
-    <div class="flex justify-between text-sm"><span class="text-ink/50">Shipping</span><span><?= $shipping > 0 ? money($shipping) : 'Free' ?></span></div>
-    <div class="flex justify-between font-medium mt-2 pt-2 border-t border-line"><span>Total</span><span><?= money($total) ?></span></div>
+    <div class="flex justify-between text-sm mt-3"><span class="text-ink/50">Nëntotali</span><span><?= money($subtotal) ?></span></div>
+    <div class="flex justify-between text-sm"><span class="text-ink/50">Transporti</span><span><?= $shipping > 0 ? money($shipping) : 'Falas' ?></span></div>
+    <div class="flex justify-between font-medium mt-2 pt-2 border-t border-line"><span>Totali</span><span><?= money($total) ?></span></div>
   </aside>
 </div>
 </div>
