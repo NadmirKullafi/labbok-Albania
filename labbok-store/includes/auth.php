@@ -49,7 +49,6 @@ function require_role(array $roles): void
 
 // ── Permission matrix (mirrors the approved design) ──────────────
 function can_manage_catalog(): bool { return in_array(user_role(), ['admin', 'superadmin'], true); } // create/delete products & categories
-function can_edit_pricing(): bool   { return is_staff(); }                       // price / offers / stock
 function can_create_order(): bool   { return is_staff(); }
 function can_delete_order(): bool   { return user_role() === 'superadmin'; }     // SA only
 function can_view_audit(): bool     { return in_array(user_role(), ['admin', 'superadmin'], true); }

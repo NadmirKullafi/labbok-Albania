@@ -171,11 +171,6 @@ function cart_count(): int { return array_sum(cart_items()); }
 // ── Session wishlist (favourites): $_SESSION['wishlist'] = [product_id, ...] ──
 function wishlist_items(): array { return $_SESSION['wishlist'] ?? []; }
 
-function wishlist_has(string $productId): bool
-{
-    return in_array($productId, wishlist_items(), true);
-}
-
 /** Toggle a product in/out of the wishlist. Returns the new state (true = now saved). */
 function wishlist_toggle(string $productId): bool
 {
