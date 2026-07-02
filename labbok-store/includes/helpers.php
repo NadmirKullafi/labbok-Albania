@@ -153,3 +153,48 @@ function cart_remove(string $productId): void
 function cart_clear(): void { unset($_SESSION['cart']); }
 
 function cart_count(): int { return array_sum(cart_items()); }
+
+// ── Session wishlist (favourites): $_SESSION['wishlist'] = [product_id, ...] ──
+function wishlist_items(): array { return $_SESSION['wishlist'] ?? []; }
+
+function wishlist_has(string $productId): bool
+{
+    return in_array($productId, wishlist_items(), true);
+}
+
+/** Toggle a product in/out of the wishlist. Returns the new state (true = now saved). */
+function wishlist_toggle(string $productId): bool
+{
+    $list = wishlist_items();
+    if (in_array($productId, $list, true)) {
+        $list = array_values(array_diff($list, [$productId]));
+        $_SESSION['wishlist'] = $list;
+        return false;
+    }
+    $list[] = $productId;
+    $_SESSION['wishlist'] = $list;
+    return true;
+}
+
+function wishlist_count(): int { return count(wishlist_items()); }
+
+// ── Seasonal collections: map a season key to the category slugs that represent it ──
+function season_category_map(): array
+{
+    return [
+        'pranvere' => ['cleansers', 'mists-tonics', 'essential-oils'],
+        'vere'     => ['sun-care', 'mists-tonics', 'body-care'],
+        'vjeshte'  => ['serums-treatments', 'face-care', 'eye-care'],
+        'dimer'    => ['face-care', 'body-care', 'sets-bundles'],
+    ];
+}
+
+function season_meta(): array
+{
+    return [
+        'pranvere' => ['label' => 'Pranverë',  'tag' => 'Çelja e natyrës',           'icon' => 'flower'],
+        'vere'     => ['label' => 'Verë',      'tag' => 'Diell i fortë, mbrojtje',   'icon' => 'sun'],
+        'vjeshte'  => ['label' => 'Vjeshtë',   'tag' => 'Rigjenerim & rikuperim',    'icon' => 'leaf'],
+        'dimer'    => ['label' => 'Dimër',     'tag' => 'Ngrohtësi & ushqim i thellë','icon' => 'snow'],
+    ];
+}
