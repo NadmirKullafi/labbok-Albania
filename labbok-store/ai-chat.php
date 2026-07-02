@@ -83,7 +83,8 @@ $cErr = curl_error($ch);
 curl_close($ch);
 
 if ($resp === false) {
-    echo json_encode(['error' => 'Could not reach the assistant. Please try again.', 'detail' => $cErr]);
+    error_log('ai-chat.php: curl_exec failed: ' . $cErr);
+    echo json_encode(['error' => 'Could not reach the assistant. Please try again.']);
     exit;
 }
 $data = json_decode($resp, true);

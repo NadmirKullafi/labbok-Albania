@@ -74,14 +74,14 @@
 <?php if (ANTHROPIC_API_KEY !== ''): ?>
 <!-- AI shopping assistant -->
 <div id="lab-ai">
-  <button id="lab-ai-btn" aria-label="Ask LABBOK assistant"
+  <button id="lab-ai-btn" aria-label="Pyet asistentin LABBOK"
     style="position:fixed;left:20px;bottom:20px;z-index:60;width:52px;height:52px;border-radius:50%;background:#0e2243;color:#fff;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;letter-spacing:.05em;box-shadow:0 6px 20px rgba(14,34,67,.3);cursor:pointer">AI</button>
   <div id="lab-ai-panel" style="display:none;position:fixed;left:20px;bottom:84px;z-index:60;width:340px;max-width:calc(100vw - 40px);background:#fff;border:1px solid #c4c8ce;box-shadow:0 12px 40px rgba(14,34,67,.15);overflow:hidden;font-family:'DM Sans',sans-serif">
-    <div style="background:#0e2243;color:#fff;padding:14px 16px;font-size:14px;font-weight:600;letter-spacing:.05em">LABBOK Assistant</div>
+    <div style="background:#0e2243;color:#fff;padding:14px 16px;font-size:14px;font-weight:600;letter-spacing:.05em">Asistenti LABBOK</div>
     <div id="lab-ai-log" style="height:300px;overflow-y:auto;padding:14px;font-size:14px;color:#0e2243"></div>
     <form id="lab-ai-form" style="display:flex;border-top:1px solid #c4c8ce">
-      <input id="lab-ai-input" autocomplete="off" placeholder="Ask about our products…" style="flex:1;border:0;padding:12px 14px;font-size:13px;outline:none;font-family:'DM Sans',sans-serif;color:#0e2243">
-      <button style="border:0;background:#0e2243;color:#fff;padding:0 18px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase">Send</button>
+      <input id="lab-ai-input" autocomplete="off" placeholder="Pyet për produktet tona…" style="flex:1;border:0;padding:12px 14px;font-size:13px;outline:none;font-family:'DM Sans',sans-serif;color:#0e2243">
+      <button style="border:0;background:#0e2243;color:#fff;padding:0 18px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase">Dërgo</button>
     </form>
   </div>
 </div>
@@ -93,13 +93,13 @@
   btn.onclick=function(){panel.style.display=panel.style.display==='none'?'block':'none';if(panel.style.display==='block')input.focus();};
   function add(role,text){var d=document.createElement('div');d.style.margin='6px 0';d.style.padding='10px 12px';
     d.style.background=role==='user'?'#edeef0':'#f5f6f7';d.style.whiteSpace='pre-wrap';d.style.fontSize='13px';d.style.lineHeight='1.5';d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d;}
-  add('assistant','Hi! I can help you find the right LABBOK product. What are you looking for?');
+  add('assistant','Përshëndetje! Mund t\'ju ndihmoj të gjeni produktin e duhur LABBOK. Çfarë po kërkoni?');
   form.onsubmit=function(e){e.preventDefault();var msg=input.value.trim();if(!msg)return;input.value='';add('user',msg);
     history.push({role:'user',content:msg});var t=add('assistant','…');
     fetch('<?= url('/ai-chat.php') ?>',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history})})
-      .then(function(r){return r.json();}).then(function(d){t.textContent=d.reply||d.error||'Sorry, something went wrong.';
+      .then(function(r){return r.json();}).then(function(d){t.textContent=d.reply||d.error||'Na vjen keq, ndodhi një gabim.';
         if(d.reply)history.push({role:'assistant',content:d.reply});log.scrollTop=log.scrollHeight;})
-      .catch(function(){t.textContent='Sorry, I could not reach the assistant.';});};
+      .catch(function(){t.textContent='Na vjen keq, nuk mund të kontaktoj asistentin.';});};
 })();
 </script>
 <?php endif; ?>
