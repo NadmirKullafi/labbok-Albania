@@ -363,8 +363,7 @@ require __DIR__ . '/partials/header.php';
 
 <!-- ══ 5) CLINIC / LOCATION — "Na gjeni" ══ -->
 <section id="na-gjeni" class="relative overflow-hidden" style="height:64vh;min-height:440px;">
-  <!-- Placeholder photo — swap for a real storefront/clinic photo when available -->
-  <img src="<?= url('/assets/stock/lifestyle.jpg') ?>" alt="LABBOK" class="absolute inset-0 w-full h-full object-cover" style="object-position:center 35%;">
+  <img src="<?= url('/assets/stock/na-gjeni.jpg') ?>" alt="LABBOK" class="absolute inset-0 w-full h-full object-cover" style="object-position:center 35%;">
   <div class="absolute inset-0 bg-ink/55"></div>
   <div class="relative h-full max-w-[1400px] mx-auto px-6 flex flex-col items-center justify-center text-center text-white">
     <p class="text-[11px] tracking-[0.3em] uppercase text-white/70 mb-4">Na gjeni</p>
