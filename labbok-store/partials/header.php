@@ -62,7 +62,7 @@ $flash = flash();
   Transport falas për porositë mbi 5.000 L · Organike · Pa mizori · E çmuar ndërkombëtarisht
 </div>
 
-<header class="border-b border-line bg-white sticky top-0 z-30">
+<header id="siteHeader" class="border-b border-line bg-white sticky top-0 z-30 transition-transform duration-300">
   <div class="max-w-[1400px] mx-auto px-6 h-[60px] flex items-center justify-between gap-4">
 
     <!-- Left: hamburger (mobile) + desktop nav -->
@@ -201,6 +201,28 @@ $flash = flash();
     (function(){
       var b=document.getElementById('navToggle'),m=document.getElementById('mobileNav');
       if(b&&m)b.addEventListener('click',function(){ m.classList.toggle('hidden'); });
+    })();
+  </script>
+  <script>
+    (function(){
+      var header = document.getElementById('siteHeader');
+      if (!header) return;
+      var lastScroll = window.scrollY;
+      var ticking = false;
+      window.addEventListener('scroll', function(){
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(function(){
+          var current = window.scrollY;
+          if (current > lastScroll && current > header.offsetHeight) {
+            header.classList.add('-translate-y-full');
+          } else {
+            header.classList.remove('-translate-y-full');
+          }
+          lastScroll = current;
+          ticking = false;
+        });
+      }, { passive: true });
     })();
   </script>
 </header>
