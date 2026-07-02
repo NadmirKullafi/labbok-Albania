@@ -30,12 +30,14 @@ if (!$isNew) {
 $error = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Pricing/stock fields — everyone (tracked)
-    $price       = (float) ($_POST['price'] ?? 0);
-    $oldPrice    = $_POST['old_price'] !== '' ? (float) $_POST['old_price'] : null;
+    // Pricing/stock fields — everyone (tracked). Clamped to >= 0: negative
+    // price/stock has no valid meaning and would otherwise flow straight
+    // through to the storefront (e.g. money() rendering "-€100.00").
+    $price       = max(0, (float) ($_POST['price'] ?? 0));
+    $oldPrice    = $_POST['old_price'] !== '' ? max(0, (float) $_POST['old_price']) : null;
     $isOnOffer   = isset($_POST['is_on_offer']) ? 1 : 0;
     $offerLabel  = trim($_POST['offer_label'] ?? '') ?: null;
-    $stockQty    = (int) ($_POST['stock_qty'] ?? 0);
+    $stockQty    = max(0, (int) ($_POST['stock_qty'] ?? 0));
 
     if ($isNew) {
         // admin-only path; all fields present

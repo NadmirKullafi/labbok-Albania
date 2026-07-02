@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $subtotal += (float) $pr['price'] * $qty;
         }
     }
-    $shipping = (float) ($_POST['shipping'] ?? 0);
+    $shipping = max(0, (float) ($_POST['shipping'] ?? 0));
 
     if (!$lines) {
         $error = 'Add at least one product line.';
