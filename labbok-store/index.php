@@ -148,7 +148,7 @@ require __DIR__ . '/partials/header.php';
     <p class="text-white/80 text-[16px] md:text-[18px] max-w-md mx-auto mb-10 font-light">
       Formula organike, punuar me dorë — rezultate që i sheh dhe i ndjen.
     </p>
-    <a href="<?= url('/shop.php') ?>" class="inline-block px-10 py-4 bg-white text-ink text-[11px] uppercase tracking-[0.18em] font-semibold hover:bg-white/90 transition-colors">
+    <a href="<?= url('/shop.php') ?>" class="inline-block px-10 py-4 rounded-full bg-white text-ink text-[11px] uppercase tracking-[0.18em] font-semibold hover:bg-white/90 transition-colors">
       Zbulo koleksionin
     </a>
   </div>
