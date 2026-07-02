@@ -8,7 +8,6 @@ if (($_POST['action'] ?? '') === 'add') {
     redirect('/shop.php' . (!empty($_POST['cat']) ? '?cat=' . urlencode($_POST['cat']) : ''));
 }
 
-// categories with a published-product count each
 $cats = db()->query(
     'SELECT c.id, c.name, c.slug,
             (SELECT COUNT(*) FROM ' . tbl('products') . ' p WHERE p.category_id = c.id AND p.is_published = 1) AS n
@@ -16,6 +15,11 @@ $cats = db()->query(
 )->fetchAll();
 $totalCount = (int) db()->query('SELECT COUNT(*) FROM ' . tbl('products') . ' WHERE is_published = 1')->fetchColumn();
 $catSlug = $_GET['cat'] ?? '';
+$q = trim((string) ($_GET['q'] ?? ''));
+$seasonKey = $_GET['season'] ?? '';
+$seasonMap = season_category_map();
+$seasonMeta = season_meta();
+$seasonSlugs = $seasonMap[$seasonKey] ?? [];
 
 $sql = 'SELECT p.id, p.name, p.price, p.old_price, p.is_on_offer, p.stock_qty,
                (SELECT url FROM ' . tbl('product_images') . ' i WHERE i.product_id = p.id ORDER BY is_primary DESC LIMIT 1) AS img
@@ -24,80 +28,138 @@ $sql = 'SELECT p.id, p.name, p.price, p.old_price, p.is_on_offer, p.stock_qty,
         WHERE p.is_published = 1';
 $params = [];
 if ($catSlug !== '') { $sql .= ' AND c.slug = ?'; $params[] = $catSlug; }
+if ($seasonSlugs) {
+    $in = implode(',', array_fill(0, count($seasonSlugs), '?'));
+    $sql .= " AND c.slug IN ($in)";
+    array_push($params, ...$seasonSlugs);
+}
+if ($q !== '') {
+    $sql .= ' AND (p.name LIKE ? OR p.description LIKE ?)';
+    $params[] = '%' . $q . '%';
+    $params[] = '%' . $q . '%';
+}
 $sql .= ' ORDER BY p.name';
 $stmt = db()->prepare($sql);
 $stmt->execute($params);
 $products = $stmt->fetchAll();
+$wish = wishlist_items();
 
-$activeName = 'All products';
+$activeName = 'Të gjitha produktet';
 foreach ($cats as $c) { if ($c['slug'] === $catSlug) { $activeName = $c['name']; break; } }
+if ($seasonSlugs && isset($seasonMeta[$seasonKey])) { $activeName = 'Koleksioni i ' . $seasonMeta[$seasonKey]['label']; }
+if ($q !== '') { $activeName = 'Rezultate për “' . $q . '”'; }
 
-$pageTitle = 'Shop';
+$pageTitle = 'Dyqani';
 require __DIR__ . '/partials/header.php';
 ?>
-<div class="max-w-7xl mx-auto px-5 py-10">
-  <div class="flex items-end justify-between mb-6 border-b border-line pb-4">
-    <div>
-      <h1 class="font-serif text-4xl"><?= h($activeName) ?></h1>
-    </div>
-    <span class="text-sm text-ink/50"><?= count($products) ?> product<?= count($products) === 1 ? '' : 's' ?></span>
-  </div>
 
-  <!-- mobile: horizontal scrolling filter -->
-  <div class="md:hidden -mx-5 px-5 mb-6 overflow-x-auto">
-    <div class="flex gap-2 w-max pb-1">
-      <a href="<?= url('/shop.php') ?>" class="px-3 py-1.5 rounded-full text-sm whitespace-nowrap <?= $catSlug === '' ? 'bg-ink text-paper' : 'border border-line' ?>">All</a>
+<!-- Page header bar -->
+<div class="border-b border-line bg-white">
+  <div class="max-w-[1400px] mx-auto px-6 py-8 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+    <div>
+      <p class="text-[11px] uppercase tracking-[0.15em] text-ink/40 mb-1">
+        <?= $seasonSlugs ? 'Koleksion sezonal' : ($catSlug ? 'Koleksion' : 'Dyqani') ?>
+      </p>
+      <h1 class="font-sans font-light text-[2rem] text-ink leading-none"><?= h($activeName) ?></h1>
+    </div>
+    <form method="get" class="relative w-full sm:w-72">
+      <input type="text" name="q" value="<?= h($q) ?>" placeholder="Kërko produkte…"
+        class="w-full border border-line px-4 py-2.5 pr-10 text-[13px] text-ink focus:outline-none focus:border-ink transition-colors bg-white">
+      <button aria-label="Kërko" class="absolute right-0 top-0 h-full w-10 flex items-center justify-center text-ink/50 hover:text-ink transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
+        </svg>
+      </button>
+    </form>
+    <span class="text-[12px] text-ink/40 whitespace-nowrap"><?= count($products) ?> produkt<?= count($products) === 1 ? '' : 'e' ?></span>
+  </div>
+</div>
+
+<!-- Mobile filter bar -->
+<div class="md:hidden border-b border-line bg-white">
+  <div class="-mx-0 px-6 py-3 overflow-x-auto">
+    <div class="flex gap-2 w-max">
+      <a href="<?= url('/shop.php') ?>" class="px-4 py-1.5 text-[11px] uppercase tracking-[0.08em] font-semibold whitespace-nowrap border <?= ($catSlug === '' && !$seasonSlugs) ? 'bg-ink text-white border-ink' : 'border-line text-ink/60' ?>">
+        Të gjitha
+      </a>
       <?php foreach ($cats as $c): if (!$c['n']) continue; ?>
-        <a href="<?= url('/shop.php?cat=' . urlencode($c['slug'])) ?>" class="px-3 py-1.5 rounded-full text-sm whitespace-nowrap <?= $catSlug === $c['slug'] ? 'bg-ink text-paper' : 'border border-line' ?>"><?= h($c['name']) ?></a>
+        <a href="<?= url('/shop.php?cat=' . urlencode($c['slug'])) ?>" class="px-4 py-1.5 text-[11px] uppercase tracking-[0.08em] font-semibold whitespace-nowrap border <?= $catSlug === $c['slug'] ? 'bg-ink text-white border-ink' : 'border-line text-ink/60' ?>">
+          <?= h($c['name']) ?>
+        </a>
       <?php endforeach; ?>
     </div>
   </div>
+</div>
 
-  <div class="md:grid md:grid-cols-[210px_1fr] md:gap-10">
-    <!-- desktop: vertical sidebar -->
+<div class="max-w-[1400px] mx-auto px-6 py-10">
+  <div class="md:grid md:grid-cols-[200px_1fr] md:gap-12">
+
+    <!-- Desktop sidebar -->
     <aside class="hidden md:block">
       <div class="sticky top-24">
-        <h2 class="text-xs uppercase tracking-[0.2em] text-ink/40 mb-3">Categories</h2>
-        <nav class="flex flex-col text-sm">
-          <a href="<?= url('/shop.php') ?>" class="group flex items-center justify-between py-2.5 border-b border-line/60 <?= $catSlug === '' ? 'text-goldink font-medium' : 'text-ink/70 hover:text-ink' ?>">
-            <span>All products</span><span class="text-xs text-ink/35"><?= $totalCount ?></span>
+        <h2 class="text-[11px] uppercase tracking-[0.12em] font-semibold text-ink/40 mb-4">Filtro</h2>
+        <nav class="flex flex-col">
+          <a href="<?= url('/shop.php') ?>" class="flex items-center justify-between py-3 border-b border-line text-[13px] <?= ($catSlug === '' && !$seasonSlugs) ? 'text-ink font-semibold' : 'text-ink/55 hover:text-ink' ?> transition-colors">
+            <span>Të gjitha produktet</span><span class="text-[11px] text-ink/30"><?= $totalCount ?></span>
           </a>
           <?php foreach ($cats as $c): if (!$c['n']) continue; ?>
-            <a href="<?= url('/shop.php?cat=' . urlencode($c['slug'])) ?>" class="group flex items-center justify-between py-2.5 border-b border-line/60 <?= $catSlug === $c['slug'] ? 'text-goldink font-medium' : 'text-ink/70 hover:text-ink' ?>">
-              <span><?= h($c['name']) ?></span><span class="text-xs text-ink/35"><?= (int) $c['n'] ?></span>
+            <a href="<?= url('/shop.php?cat=' . urlencode($c['slug'])) ?>" class="flex items-center justify-between py-3 border-b border-line text-[13px] <?= $catSlug === $c['slug'] ? 'text-ink font-semibold' : 'text-ink/55 hover:text-ink' ?> transition-colors">
+              <span><?= h($c['name']) ?></span><span class="text-[11px] text-ink/30"><?= (int) $c['n'] ?></span>
             </a>
           <?php endforeach; ?>
         </nav>
       </div>
     </aside>
 
-    <!-- product grid -->
-    <div class="grid grid-cols-2 lg:grid-cols-3 gap-5">
-      <?php foreach ($products as $p): ?>
-        <article class="bg-white rounded-2xl border border-line overflow-hidden flex flex-col">
-          <a href="<?= url('/product.php?id=' . urlencode($p['id'])) ?>" class="block aspect-square bg-paper">
-            <?php if ($p['img']): ?><img src="<?= h(img_url($p['img'])) ?>" alt="<?= h($p['name']) ?>" class="w-full h-full object-cover"><?php endif; ?>
+    <!-- Product grid -->
+    <div class="grid grid-cols-2 lg:grid-cols-3 gap-x-1 gap-y-10">
+      <?php foreach ($products as $p): $saved = in_array($p['id'], $wish, true); ?>
+        <article class="product-card group">
+          <a href="<?= url('/product.php?id=' . urlencode($p['id'])) ?>" class="relative block overflow-hidden bg-mist" style="aspect-ratio:4/5;">
+            <?php if ($p['img']): ?>
+              <img src="<?= h(img_url($p['img'])) ?>" alt="<?= h($p['name']) ?>" class="w-full h-full object-cover">
+            <?php endif; ?>
           </a>
-          <div class="p-4 flex flex-col flex-1">
-            <h3 class="font-serif text-lg leading-tight"><a href="<?= url('/product.php?id=' . urlencode($p['id'])) ?>" class="hover:text-goldink"><?= h($p['name']) ?></a></h3>
-            <p class="mt-1 text-sm">
-              <span class="<?= $p['is_on_offer'] ? 'text-goldink font-medium' : '' ?>"><?= money($p['price']) ?></span>
-              <?php if ($p['is_on_offer'] && $p['old_price']): ?><span class="text-ink/40 line-through ml-1"><?= money($p['old_price']) ?></span><?php endif; ?>
+          <div class="pt-4">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-[14px] font-medium text-ink leading-snug">
+                <a href="<?= url('/product.php?id=' . urlencode($p['id'])) ?>" class="hover:opacity-60 transition-opacity"><?= h($p['name']) ?></a>
+              </h3>
+              <form method="post" action="<?= url('/wishlist.php') ?>" class="shrink-0">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="toggle">
+                <input type="hidden" name="product_id" value="<?= h($p['id']) ?>">
+                <input type="hidden" name="back" value="<?= h($_SERVER['REQUEST_URI'] ?? '/shop.php') ?>">
+                <button aria-label="Të preferuarat" class="text-[15px] leading-none <?= $saved ? 'text-gold' : 'text-ink/25 hover:text-gold' ?> transition-colors">★</button>
+              </form>
+            </div>
+            <p class="text-[13px] mt-1 text-ink/70">
+              <?php if ($p['is_on_offer'] && $p['old_price']): ?>
+                <span class="text-sale font-medium"><?= money($p['price']) ?></span>
+                <span class="line-through ml-2 text-ink/40"><?= money($p['old_price']) ?></span>
+              <?php else: ?>
+                <span><?= money($p['price']) ?></span>
+              <?php endif; ?>
             </p>
-            <form method="post" class="mt-auto pt-3">
+            <form method="post" class="mt-3">
               <?= csrf_field() ?>
               <input type="hidden" name="action" value="add">
               <input type="hidden" name="product_id" value="<?= h($p['id']) ?>">
               <input type="hidden" name="cat" value="<?= h($catSlug) ?>">
-              <button class="w-full py-2 rounded-full bg-ink text-paper text-sm hover:bg-goldink transition <?= $p['stock_qty'] <= 0 ? 'opacity-40 pointer-events-none' : '' ?>">
-                <?= $p['stock_qty'] <= 0 ? 'Sold out' : 'Add to cart' ?>
+              <button class="w-full py-2.5 border text-[11px] uppercase tracking-[0.1em] font-semibold transition-colors <?= $p['stock_qty'] <= 0 ? 'border-line text-ink/30 cursor-default' : 'border-ink text-ink hover:bg-ink hover:text-white' ?>"
+                <?= $p['stock_qty'] <= 0 ? 'disabled' : '' ?>>
+                <?= $p['stock_qty'] <= 0 ? 'Shitur' : 'Shto në shportë' ?>
               </button>
             </form>
           </div>
         </article>
       <?php endforeach; ?>
-      <?php if (!$products): ?><p class="text-ink/50 col-span-full py-10 text-center">No products found.</p><?php endif; ?>
+      <?php if (!$products): ?>
+        <p class="text-ink/50 col-span-full py-16 text-center text-[14px]">Asnjë produkt nuk u gjet.</p>
+      <?php endif; ?>
     </div>
+
   </div>
 </div>
+
 <?php require __DIR__ . '/partials/footer.php';
