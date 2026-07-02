@@ -19,6 +19,14 @@ if (!$isNew) {
 }
 
 $categories = db()->query('SELECT id, name FROM ' . tbl('categories') . ' ORDER BY name')->fetchAll();
+
+$allConcerns = db()->query('SELECT id, name FROM ' . tbl('concerns') . ' WHERE is_active = 1 ORDER BY sort_order')->fetchAll();
+$productConcernIds = [];
+if (!$isNew) {
+    $pcStmt = db()->prepare('SELECT concern_id FROM ' . tbl('product_concerns') . ' WHERE product_id = ?');
+    $pcStmt->execute([$id]);
+    $productConcernIds = $pcStmt->fetchAll(PDO::FETCH_COLUMN);
+}
 $error = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -54,6 +62,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!empty($_POST['image_url'])) {
                 db()->prepare('INSERT INTO ' . tbl('product_images') . ' (id,product_id,url,alt,is_primary) VALUES (?,?,?,?,1)')
                     ->execute([uuid(), $newId, trim($_POST['image_url']), $name]);
+            }
+            if ($canFull && !empty($_POST['concern_ids'])) {
+                $insC = db()->prepare('INSERT IGNORE INTO ' . tbl('product_concerns') . ' (product_id, concern_id) VALUES (?, ?)');
+                foreach ((array) $_POST['concern_ids'] as $cid) {
+                    $insC->execute([$newId, $cid]);
+                }
             }
             audit_log('insert', 'product', $newId, ['name' => ['old' => null, 'new' => $name]]);
             flash('Product created.');
@@ -96,6 +110,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } elseif ($url !== '') {
                 db()->prepare('INSERT INTO ' . tbl('product_images') . ' (id,product_id,url,alt,is_primary) VALUES (?,?,?,?,1)')
                     ->execute([uuid(), $id, $url, $new['name'] ?? $product['name']]);
+            }
+        }
+
+        if ($canFull) {
+            $before = $productConcernIds;
+            $after = array_values(array_map('strval', (array) ($_POST['concern_ids'] ?? [])));
+            sort($before); sort($after);
+            if ($before !== $after) {
+                db()->prepare('DELETE FROM ' . tbl('product_concerns') . ' WHERE product_id = ?')->execute([$id]);
+                $insC = db()->prepare('INSERT IGNORE INTO ' . tbl('product_concerns') . ' (product_id, concern_id) VALUES (?, ?)');
+                foreach ($after as $cid) { $insC->execute([$id, $cid]); }
+                audit_log('update', 'product', $id, ['concern_ids' => ['old' => $before, 'new' => $after]]);
             }
         }
 
@@ -149,6 +175,19 @@ require __DIR__ . '/_nav.php';
         <input name="size" value="<?= $v('size') ?>" <?= $disabled ?> class="w-full px-3 py-2.5 rounded-lg border border-line focus:border-gold focus:outline-none disabled:bg-paper disabled:text-ink/50">
       </div>
     </div>
+    <?php if ($canFull): ?>
+    <div>
+      <label class="block text-sm mb-1">Skin concerns</label>
+      <div class="grid grid-cols-2 gap-2">
+        <?php foreach ($allConcerns as $con): ?>
+          <label class="flex items-center gap-2 text-sm">
+            <input type="checkbox" name="concern_ids[]" value="<?= h($con['id']) ?>" <?= in_array($con['id'], $productConcernIds, true) ? 'checked' : '' ?>>
+            <?= h($con['name']) ?>
+          </label>
+        <?php endforeach; ?>
+      </div>
+    </div>
+    <?php endif; ?>
     <div>
       <label class="block text-sm mb-1">Description</label>
       <textarea name="description" rows="3" <?= $disabled ?> class="w-full px-3 py-2.5 rounded-lg border border-line focus:border-gold focus:outline-none disabled:bg-paper disabled:text-ink/50"><?= $v('description') ?></textarea>
