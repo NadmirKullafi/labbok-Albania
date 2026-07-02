@@ -283,7 +283,7 @@ require __DIR__ . '/partials/header.php';
           <p class="text-[9px] uppercase tracking-[0.2em] mb-1" style="color:#d8c39a">Online Exclusive</p>
           <p class="font-serif text-[1.05rem] leading-snug mb-3"><?= h($essentials['name'] ?? 'Essentials Set') ?></p>
           <?php if (!empty($essentials['id'])): ?>
-            <a href="<?= url('/product.php?id=' . urlencode($essentials['id'])) ?>" class="inline-block px-4 py-2 bg-white text-ink text-[9px] uppercase tracking-[0.14em] font-semibold">Shiko produktin</a>
+            <a href="<?= url('/product.php?id=' . urlencode($essentials['id'])) ?>" class="inline-block px-4 py-2 rounded-full bg-white text-ink text-[9px] uppercase tracking-[0.14em] font-semibold">Shiko produktin</a>
           <?php endif; ?>
         </div>
       </div>
@@ -299,11 +299,11 @@ require __DIR__ . '/partials/header.php';
         Kushtet e stinës: transport ekskluziv, pako "Essentials Set" me ulje, dhe oferta që dalin vetëm online — për një kohë të kufizuar.
       </p>
       <div class="flex flex-wrap gap-3 mb-10">
-        <span class="px-4 py-2 border border-white/30 text-[11px] uppercase tracking-[0.12em]">Transport falas</span>
-        <span class="px-4 py-2 border border-white/30 text-[11px] uppercase tracking-[0.12em]">Ulje e veçantë</span>
-        <span class="px-4 py-2 border border-white/30 text-[11px] uppercase tracking-[0.12em]">Vetëm online</span>
+        <span class="px-4 py-2 rounded-full border border-white/30 text-[11px] uppercase tracking-[0.12em]">Transport falas</span>
+        <span class="px-4 py-2 rounded-full border border-white/30 text-[11px] uppercase tracking-[0.12em]">Ulje e veçantë</span>
+        <span class="px-4 py-2 rounded-full border border-white/30 text-[11px] uppercase tracking-[0.12em]">Vetëm online</span>
       </div>
-      <a href="<?= url('/shop.php') ?>" class="inline-block px-9 py-3.5 bg-white text-ink text-[11px] uppercase tracking-[0.16em] font-semibold hover:bg-white/90 transition-colors">
+      <a href="<?= url('/shop.php') ?>" class="inline-block px-9 py-3.5 rounded-full bg-white text-ink text-[11px] uppercase tracking-[0.16em] font-semibold hover:bg-white/90 transition-colors">
         Shiko ofertën
       </a>
     </div>
@@ -370,10 +370,10 @@ require __DIR__ . '/partials/header.php';
     <h2 class="font-serif font-light text-[clamp(1.9rem,4vw,2.8rem)] leading-snug mb-4"><?= h(CONTACT_ADDRESS) ?></h2>
     <p class="text-white/80 text-[14px] mb-8"><?= h(CONTACT_PHONE) ?> · <?= h(CONTACT_EMAIL) ?></p>
     <div class="flex flex-wrap items-center justify-center gap-4">
-      <a href="<?= h(CONTACT_MAPS_URL) ?>" class="inline-block px-8 py-3.5 bg-white text-ink text-[11px] uppercase tracking-[0.14em] font-semibold hover:bg-white/90 transition-colors">
+      <a href="<?= h(CONTACT_MAPS_URL) ?>" class="inline-block px-8 py-3.5 rounded-full bg-white text-ink text-[11px] uppercase tracking-[0.14em] font-semibold hover:bg-white/90 transition-colors">
         Shiko hartën
       </a>
-      <a href="<?= url('/shop.php') ?>" class="inline-block px-8 py-3.5 border border-white/70 text-[11px] uppercase tracking-[0.14em] font-semibold hover:bg-white hover:text-ink transition-colors">
+      <a href="<?= url('/shop.php') ?>" class="inline-block px-8 py-3.5 rounded-full border border-white/70 text-[11px] uppercase tracking-[0.14em] font-semibold hover:bg-white hover:text-ink transition-colors">
         Blej online
       </a>
     </div>
