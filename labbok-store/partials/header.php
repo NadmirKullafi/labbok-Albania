@@ -94,11 +94,11 @@ $flash = flash();
 
     <!-- Right: search + wishlist + cart + more -->
     <div class="flex items-center gap-5">
-      <a href="<?= url('/shop.php') ?>" aria-label="Kërko" class="nav-link hidden sm:flex items-center">
+      <button type="button" id="searchToggle" aria-label="Kërko" aria-expanded="false" class="nav-link hidden sm:flex items-center">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
           <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
         </svg>
-      </a>
+      </button>
       <?php if ($u): ?>
         <a href="<?= url('/account/index.php') ?>" class="nav-link hidden md:block">Llogaria</a>
         <a href="<?= url('/auth/logout.php') ?>" class="nav-link hidden md:block">Dil</a>
@@ -128,6 +128,96 @@ $flash = flash();
       </button>
     </div>
   </div>
+
+  <!-- Search dropdown (opens on the magnifier icon) -->
+  <div id="searchPanel" class="hidden border-t border-line bg-white">
+    <div class="max-w-[1400px] mx-auto px-6 py-6">
+      <div class="relative max-w-xl mx-auto">
+        <input type="text" id="searchInput" placeholder="Çfarë po kërkon?" autocomplete="off"
+          class="w-full border border-line px-4 py-3 pr-11 text-[13px] text-ink focus:outline-none focus:border-ink transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 absolute right-4 top-1/2 -translate-y-1/2 text-ink/40 pointer-events-none">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
+        </svg>
+      </div>
+      <div id="searchResults" class="max-w-xl mx-auto mt-3 hidden divide-y divide-line border border-line"></div>
+    </div>
+  </div>
+  <script>
+    (function(){
+      var toggle = document.getElementById('searchToggle'),
+          panel  = document.getElementById('searchPanel'),
+          input  = document.getElementById('searchInput'),
+          results = document.getElementById('searchResults'),
+          base   = <?= json_encode(BASE_URL) ?>,
+          debounceTimer = null,
+          activeRequest = null;
+      if (!toggle || !panel || !input || !results) return;
+
+      function open(){
+        panel.classList.remove('hidden');
+        toggle.setAttribute('aria-expanded', 'true');
+        input.focus();
+      }
+      function close(){
+        panel.classList.add('hidden');
+        toggle.setAttribute('aria-expanded', 'false');
+        results.classList.add('hidden');
+        results.innerHTML = '';
+        input.value = '';
+      }
+      toggle.addEventListener('click', function(){
+        panel.classList.contains('hidden') ? open() : close();
+      });
+      document.addEventListener('keydown', function(e){
+        if (e.key === 'Escape') close();
+      });
+
+      function render(items, query){
+        if (!items.length){
+          results.innerHTML = '<p class="px-4 py-3 text-[13px] text-ink/50">Asnjë produkt nuk u gjet.</p>';
+          results.classList.remove('hidden');
+          return;
+        }
+        var html = items.map(function(p){
+          var img = p.img
+            ? '<img src="' + p.img + '" alt="" class="w-10 h-10 object-cover shrink-0">'
+            : '<span class="w-10 h-10 shrink-0 bg-mist"></span>';
+          return '<a href="' + p.url + '" class="flex items-center gap-3 px-4 py-2.5 hover:bg-mist transition-colors">' +
+            img +
+            '<span class="text-[13px] text-ink flex-1">' + p.name + '</span>' +
+            '<span class="text-[12px] text-ink/50">' + p.price + '</span>' +
+          '</a>';
+        }).join('');
+        html += '<a href="' + base + '/shop.php?q=' + encodeURIComponent(query) + '" class="block px-4 py-2.5 text-[11px] uppercase tracking-[0.1em] text-center text-ink/60 hover:text-ink transition-colors">Shiko të gjitha rezultatet →</a>';
+        results.innerHTML = html;
+        results.classList.remove('hidden');
+      }
+
+      input.addEventListener('input', function(){
+        var query = input.value.trim();
+        clearTimeout(debounceTimer);
+        if (query.length < 2){
+          results.classList.add('hidden');
+          results.innerHTML = '';
+          return;
+        }
+        debounceTimer = setTimeout(function(){
+          if (activeRequest) activeRequest.abort();
+          activeRequest = new AbortController();
+          fetch(base + '/search-suggest.php?q=' + encodeURIComponent(query), { signal: activeRequest.signal })
+            .then(function(r){ return r.json(); })
+            .then(function(items){ render(items, query); })
+            .catch(function(err){ if (err.name !== 'AbortError') results.classList.add('hidden'); });
+        }, 250);
+      });
+
+      input.addEventListener('keydown', function(e){
+        if (e.key === 'Enter') {
+          window.location.href = base + '/shop.php?q=' + encodeURIComponent(input.value.trim());
+        }
+      });
+    })();
+  </script>
 
   <!-- Quick-access utility panel (opens on the two-dot trigger) -->
   <div id="quickPanel" class="hidden border-t border-line bg-white">
