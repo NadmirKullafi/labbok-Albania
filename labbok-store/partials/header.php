@@ -88,8 +88,8 @@ $flash = flash();
     </div>
 
     <!-- Centre: Logo -->
-    <a href="<?= url('/index.php') ?>" class="absolute left-1/2 -translate-x-1/2 font-sans font-semibold text-[18px] tracking-[0.25em] uppercase text-ink whitespace-nowrap">
-      LABBOK
+    <a href="<?= url('/index.php') ?>" class="absolute left-1/2 -translate-x-1/2 whitespace-nowrap">
+      <img src="<?= url('/assets/logo.webp') ?>" alt="LABBOK" class="h-8 w-auto">
     </a>
 
     <!-- Right: search + wishlist + cart + more -->
