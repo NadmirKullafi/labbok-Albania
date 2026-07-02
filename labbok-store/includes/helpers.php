@@ -128,18 +128,32 @@ function order_number(): string
 // ── Session cart: $_SESSION['cart'] = [product_id => qty] ──
 function cart_items(): array { return $_SESSION['cart'] ?? []; }
 
+/** Available stock for a published product, or null if it doesn't exist / isn't published. */
+function product_stock(string $productId): ?int
+{
+    $stmt = db()->prepare('SELECT stock_qty FROM ' . tbl('products') . ' WHERE id = ? AND is_published = 1');
+    $stmt->execute([$productId]);
+    $stock = $stmt->fetchColumn();
+    return $stock === false ? null : (int) $stock;
+}
+
 function cart_add(string $productId, int $qty = 1): void
 {
+    $stock = product_stock($productId);
+    if ($stock === null) { return; }
     $cart = cart_items();
-    $cart[$productId] = ($cart[$productId] ?? 0) + max(1, $qty);
+    $qty = min(($cart[$productId] ?? 0) + max(1, $qty), $stock);
+    if ($qty <= 0) { unset($cart[$productId]); } else { $cart[$productId] = $qty; }
     $_SESSION['cart'] = $cart;
 }
 
 function cart_set(string $productId, int $qty): void
 {
     $cart = cart_items();
-    if ($qty <= 0) { unset($cart[$productId]); }
-    else { $cart[$productId] = $qty; }
+    if ($qty <= 0) { unset($cart[$productId]); $_SESSION['cart'] = $cart; return; }
+    $stock = product_stock($productId);
+    $qty = $stock === null ? 0 : min($qty, $stock);
+    if ($qty <= 0) { unset($cart[$productId]); } else { $cart[$productId] = $qty; }
     $_SESSION['cart'] = $cart;
 }
 
