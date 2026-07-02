@@ -20,6 +20,14 @@ function tbl(string $name): string { return TBL_PREFIX . $name; }
 // Site
 define('SITE_NAME', 'LABBOK');
 
+// ── Contact / physical location ──
+define('CONTACT_PHONE', '+355 69 2750 364');
+define('CONTACT_EMAIL', 'hello@labbok.al');
+define('CONTACT_ADDRESS', 'Liqeni i Thatë, Tiranë, Shqipëri');
+define('CONTACT_MAPS_URL', 'https://maps.google.com/?q=' . rawurlencode('Liqeni i Thatë, Tiranë, Shqipëri'));
+define('INSTAGRAM_HANDLE', '@labbok.al');
+define('INSTAGRAM_URL', 'https://instagram.com/labbok.al');
+
 // ── Integrations (leave blank to disable that feature gracefully) ──
 // tawk.to live chat: from your tawk.to dashboard → Administration → Channels →
 // Chat Widget → "Direct Chat Link" (the two IDs in the embed src).
