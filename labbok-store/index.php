@@ -104,17 +104,10 @@ try {
     }
 } catch (Throwable $e) { $schemaOk = false; }
 
-// Skin-concern tiles — Albanian label + royalty-free stock texture (see assets/stock/ATTRIBUTIONS.md)
-$concerns = [
-  ['Hidratim',              'assets/stock/concern-hidratim.jpg'],
-  ['Anti-Age',              'assets/stock/concern-antiage.jpg'],
-  ['Shkëlqim',              'assets/stock/concern-shkelqim.jpg'],
-  ['Qetësues',              'assets/stock/concern-qetesues.jpg'],
-  ['Pastrim',               'assets/stock/concern-pastrim.jpg'],
-  ['Fortësim',              'assets/stock/concern-fortesim.jpg'],
-  ['Lëkurë e ndjeshme',     'assets/stock/concern-ndjeshme.jpg'],
-  ['Ton i njëtrajtshëm',    'assets/stock/concern-ton.jpg'],
-];
+// Skin-concern tiles — real data from labbok_concerns (see database/labbok_concerns_seed.sql)
+$concerns = db()->query(
+    'SELECT name, slug, image FROM ' . tbl('concerns') . ' WHERE is_active = 1 ORDER BY sort_order'
+)->fetchAll();
 
 $sMeta = season_meta();
 
@@ -331,11 +324,11 @@ require __DIR__ . '/partials/header.php';
       <a href="<?= url('/shop.php') ?>" class="text-[11px] uppercase tracking-[0.14em] text-ink/50 hover:text-ink border-b border-ink/30 pb-0.5 transition-colors">Shiko të gjitha</a>
     </div>
     <div class="grid grid-cols-2 md:grid-cols-4 gap-1.5">
-      <?php foreach ($concerns as [$cName, $cImg]): ?>
-        <a href="<?= url('/shop.php') ?>" class="group relative block overflow-hidden" style="aspect-ratio:1;">
-          <img src="<?= url('/' . ltrim($cImg, '/')) ?>" alt="<?= h($cName) ?>" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+      <?php foreach ($concerns as $concern): ?>
+        <a href="<?= url('/shop.php?concern=' . urlencode($concern['slug'])) ?>" class="group relative block overflow-hidden" style="aspect-ratio:1;">
+          <img src="<?= url('/' . ltrim($concern['image'], '/')) ?>" alt="<?= h($concern['name']) ?>" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
           <div class="absolute inset-0 bg-ink/35 group-hover:bg-ink/50 transition-colors flex items-center justify-center text-center px-3">
-            <span class="text-white text-[12px] md:text-[13px] font-semibold uppercase tracking-[0.12em]"><?= h($cName) ?></span>
+            <span class="text-white text-[12px] md:text-[13px] font-semibold uppercase tracking-[0.12em]"><?= h($concern['name']) ?></span>
           </div>
         </a>
       <?php endforeach; ?>
