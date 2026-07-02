@@ -38,18 +38,25 @@ try {
         ['label' => 'Lips',       'tag' => 'Buzë',           'slug' => null, 'like' => '%labbokiss%'],
         ['label' => 'Eye',        'tag' => 'Sy',             'slug' => 'eye-care'],
     ];
+
+    // One query for all slug-based tiles (was one query per tile).
+    $catSlugs = array_values(array_filter(array_column($catDefs, 'slug')));
+    $in = implode(',', array_fill(0, count($catSlugs), '?'));
+    $catStmt = db()->prepare(
+        'SELECT c.slug, COUNT(p.id) AS n,
+                (SELECT i.url FROM ' . tbl('products') . ' p2 JOIN ' . tbl('product_images') . ' i ON i.product_id = p2.id
+                  WHERE p2.category_id = c.id ORDER BY i.is_primary DESC LIMIT 1) AS img
+         FROM ' . tbl('categories') . " c
+         LEFT JOIN " . tbl('products') . " p ON p.category_id = c.id AND p.is_published = 1
+         WHERE c.slug IN ($in) GROUP BY c.id"
+    );
+    $catStmt->execute($catSlugs);
+    $catRowsBySlug = [];
+    foreach ($catStmt->fetchAll() as $row) { $catRowsBySlug[$row['slug']] = $row; }
+
     foreach ($catDefs as $def) {
         if ($def['slug']) {
-            $stmt = db()->prepare(
-                'SELECT c.slug, COUNT(p.id) AS n,
-                        (SELECT i.url FROM ' . tbl('products') . ' p2 JOIN ' . tbl('product_images') . ' i ON i.product_id = p2.id
-                          WHERE p2.category_id = c.id ORDER BY i.is_primary DESC LIMIT 1) AS img
-                 FROM ' . tbl('categories') . ' c
-                 LEFT JOIN ' . tbl('products') . ' p ON p.category_id = c.id AND p.is_published = 1
-                 WHERE c.slug = ? GROUP BY c.id'
-            );
-            $stmt->execute([$def['slug']]);
-            $row = $stmt->fetch() ?: ['n' => 0, 'img' => null];
+            $row = $catRowsBySlug[$def['slug']] ?? ['n' => 0, 'img' => null];
         } else {
             // Virtual "Lips" tile — no dedicated category, match by slug/name instead.
             // Two plain queries (not one aggregate) to stay safe under ONLY_FULL_GROUP_BY.
@@ -68,23 +75,26 @@ try {
     }
 
     // ── Seasonal collections — auto-selected from mapped categories ──
+    // One query per season (was two: thumbnails + count) — a window function gets both.
+    // Categories overlap between seasons (e.g. "mists-tonics" is in both Pranverë and
+    // Verë), so this can't be batched further into a single cross-season query.
     foreach (season_category_map() as $key => $slugs) {
         $in = implode(',', array_fill(0, count($slugs), '?'));
         $stmt = db()->prepare(
-            "SELECT p.id, p.name,
-                    (SELECT i.url FROM " . tbl('product_images') . ' i WHERE i.product_id = p.id ORDER BY i.is_primary DESC LIMIT 1) AS img
-             FROM ' . tbl('products') . ' p
-             LEFT JOIN ' . tbl('categories') . " c ON c.id = p.category_id
-             WHERE p.is_published = 1 AND c.slug IN ($in) ORDER BY p.is_on_offer DESC, p.created_at DESC LIMIT 3"
+            "SELECT id, name, img, total FROM (
+                SELECT p.id, p.name,
+                       (SELECT i.url FROM " . tbl('product_images') . ' i WHERE i.product_id = p.id ORDER BY i.is_primary DESC LIMIT 1) AS img,
+                       ROW_NUMBER() OVER (ORDER BY p.is_on_offer DESC, p.created_at DESC) AS rn,
+                       COUNT(*) OVER () AS total
+                FROM ' . tbl('products') . ' p
+                LEFT JOIN ' . tbl('categories') . " c ON c.id = p.category_id
+                WHERE p.is_published = 1 AND c.slug IN ($in)
+             ) ranked WHERE rn <= 3"
         );
         $stmt->execute($slugs);
         $rows = $stmt->fetchAll();
-        $countStmt = db()->prepare(
-            "SELECT COUNT(*) FROM " . tbl('products') . ' p LEFT JOIN ' . tbl('categories') . " c ON c.id = p.category_id
-             WHERE p.is_published = 1 AND c.slug IN ($in)"
-        );
-        $countStmt->execute($slugs);
-        $seasons[$key] = ['thumbs' => $rows, 'count' => (int) $countStmt->fetchColumn()];
+        $count = $rows ? (int) $rows[0]['total'] : 0;
+        $seasons[$key] = ['thumbs' => $rows, 'count' => $count];
     }
 
     // ── Essentials / seasonal offer bundle for the dark promo band ──
