@@ -2,7 +2,7 @@
 require __DIR__ . '/app.php';
 
 $schemaOk = true;
-$icons = $shopByCategory = $seasons = $essentials = [];
+$icons = $shopByCategory = $seasons = $essentials = $concerns = [];
 $wish = wishlist_items();
 
 // Seasonal collection metadata (labels/gradients/icons) — products are auto-selected
@@ -102,12 +102,12 @@ try {
              FROM ' . tbl('products') . ' p WHERE p.is_published = 1 ORDER BY p.is_on_offer DESC, p.created_at DESC LIMIT 1'
         )->fetch();
     }
-} catch (Throwable $e) { $schemaOk = false; }
 
-// Skin-concern tiles — real data from labbok_concerns (see database/labbok_concerns_seed.sql)
-$concerns = db()->query(
-    'SELECT name, slug, image FROM ' . tbl('concerns') . ' WHERE is_active = 1 ORDER BY sort_order'
-)->fetchAll();
+    // Skin-concern tiles — real data from labbok_concerns (see database/labbok_concerns_seed.sql)
+    $concerns = db()->query(
+        'SELECT name, slug, image FROM ' . tbl('concerns') . ' WHERE is_active = 1 ORDER BY sort_order'
+    )->fetchAll();
+} catch (Throwable $e) { $schemaOk = false; }
 
 $sMeta = season_meta();
 
