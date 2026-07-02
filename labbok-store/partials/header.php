@@ -173,23 +173,54 @@ $flash = flash();
       });
 
       function render(items, query){
+        // Built via DOM APIs (not innerHTML string-concat) so product names —
+        // which come from the DB and could contain arbitrary text — are always
+        // inserted as text, never parsed as HTML.
+        results.innerHTML = '';
         if (!items.length){
-          results.innerHTML = '<p class="px-4 py-3 text-[13px] text-ink/50">Asnjë produkt nuk u gjet.</p>';
+          var empty = document.createElement('p');
+          empty.className = 'px-4 py-3 text-[13px] text-ink/50';
+          empty.textContent = 'Asnjë produkt nuk u gjet.';
+          results.appendChild(empty);
           results.classList.remove('hidden');
           return;
         }
-        var html = items.map(function(p){
-          var img = p.img
-            ? '<img src="' + p.img + '" alt="" class="w-10 h-10 object-cover shrink-0">'
-            : '<span class="w-10 h-10 shrink-0 bg-mist"></span>';
-          return '<a href="' + p.url + '" class="flex items-center gap-3 px-4 py-2.5 hover:bg-mist transition-colors">' +
-            img +
-            '<span class="text-[13px] text-ink flex-1">' + p.name + '</span>' +
-            '<span class="text-[12px] text-ink/50">' + p.price + '</span>' +
-          '</a>';
-        }).join('');
-        html += '<a href="' + base + '/shop.php?q=' + encodeURIComponent(query) + '" class="block px-4 py-2.5 text-[11px] uppercase tracking-[0.1em] text-center text-ink/60 hover:text-ink transition-colors">Shiko të gjitha rezultatet →</a>';
-        results.innerHTML = html;
+        items.forEach(function(p){
+          var a = document.createElement('a');
+          a.href = p.url;
+          a.className = 'flex items-center gap-3 px-4 py-2.5 hover:bg-mist transition-colors';
+
+          if (p.img) {
+            var img = document.createElement('img');
+            img.src = p.img;
+            img.alt = '';
+            img.className = 'w-10 h-10 object-cover shrink-0';
+            a.appendChild(img);
+          } else {
+            var ph = document.createElement('span');
+            ph.className = 'w-10 h-10 shrink-0 bg-mist';
+            a.appendChild(ph);
+          }
+
+          var name = document.createElement('span');
+          name.className = 'text-[13px] text-ink flex-1';
+          name.textContent = p.name;
+          a.appendChild(name);
+
+          var price = document.createElement('span');
+          price.className = 'text-[12px] text-ink/50';
+          price.textContent = p.price;
+          a.appendChild(price);
+
+          results.appendChild(a);
+        });
+
+        var seeAll = document.createElement('a');
+        seeAll.href = base + '/shop.php?q=' + encodeURIComponent(query);
+        seeAll.className = 'block px-4 py-2.5 text-[11px] uppercase tracking-[0.1em] text-center text-ink/60 hover:text-ink transition-colors';
+        seeAll.textContent = 'Shiko të gjitha rezultatet →';
+        results.appendChild(seeAll);
+
         results.classList.remove('hidden');
       }
 
