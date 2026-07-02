@@ -33,37 +33,95 @@ if ($items) {
 $pageTitle = 'Cart';
 require __DIR__ . '/partials/header.php';
 ?>
-<div class="max-w-3xl mx-auto px-5 py-10">
-  <h1 class="font-serif text-4xl mb-6">Your cart</h1>
 
+<!-- Page header -->
+<div class="border-b border-line bg-white">
+  <div class="max-w-[1400px] mx-auto px-6 py-8">
+    <h1 class="font-sans font-light text-[2rem] text-ink">Your cart</h1>
+  </div>
+</div>
+
+<div class="max-w-[1400px] mx-auto px-6 py-12">
   <?php if (!$rows): ?>
-    <p class="text-ink/60">Your cart is empty. <a href="<?= url('/shop.php') ?>" class="text-goldink underline">Browse the shop</a>.</p>
+    <div class="text-center py-20">
+      <p class="text-[15px] text-ink/50 mb-6">Your cart is empty.</p>
+      <a href="<?= url('/shop.php') ?>" class="inline-block px-8 py-3.5 border border-ink text-[11px] uppercase tracking-[0.12em] font-semibold hover:bg-ink hover:text-white transition-colors">
+        Browse the shop
+      </a>
+    </div>
   <?php else: ?>
-    <form method="post" class="bg-white border border-line rounded-2xl p-5">
-      <?= csrf_field() ?>
-      <input type="hidden" name="action" value="update">
-      <?php foreach ($rows as $r): ?>
-        <div class="flex items-center gap-4 py-3 border-b border-line/60">
-          <div class="w-16 h-16 rounded-lg bg-paper overflow-hidden shrink-0">
-            <?php if ($r['img']): ?><img src="<?= h(img_url($r['img'])) ?>" class="w-full h-full object-cover" alt=""><?php endif; ?>
-          </div>
-          <div class="flex-1">
-            <div class="font-medium"><?= h($r['name']) ?></div>
-            <div class="text-sm text-ink/50"><?= money($r['price']) ?></div>
-          </div>
-          <input name="qty[<?= h($r['id']) ?>]" type="number" min="0" value="<?= $r['qty'] ?>" class="w-16 px-2 py-1.5 rounded-lg border border-line">
-          <div class="w-28 text-right"><?= money($r['line']) ?></div>
-        </div>
-      <?php endforeach; ?>
-      <div class="flex items-center justify-between mt-4">
-        <button class="text-goldink underline text-sm">Update cart</button>
-        <div class="text-lg">Subtotal: <span class="font-medium"><?= money($subtotal) ?></span></div>
-      </div>
-    </form>
+    <div class="grid md:grid-cols-[1fr_320px] gap-12">
 
-    <div class="flex justify-end mt-6">
-      <a href="<?= url('/checkout.php') ?>" class="px-6 py-3 rounded-full bg-ink text-paper hover:bg-goldink transition">Proceed to checkout →</a>
+      <!-- Items -->
+      <div>
+        <form method="post" id="cartForm">
+          <?= csrf_field() ?>
+          <input type="hidden" name="action" value="update">
+
+          <div class="divide-y divide-line">
+            <?php foreach ($rows as $r): ?>
+              <div class="flex items-start gap-5 py-6">
+                <!-- Image -->
+                <a href="<?= url('/product.php?id=' . urlencode($r['id'])) ?>" class="shrink-0 w-24 aspect-square bg-mist overflow-hidden">
+                  <?php if ($r['img']): ?>
+                    <img src="<?= h(img_url($r['img'])) ?>" class="w-full h-full object-cover" alt="<?= h($r['name']) ?>">
+                  <?php endif; ?>
+                </a>
+                <!-- Details -->
+                <div class="flex-1 min-w-0">
+                  <h3 class="text-[14px] font-medium text-ink leading-snug mb-1">
+                    <a href="<?= url('/product.php?id=' . urlencode($r['id'])) ?>" class="hover:opacity-60 transition-opacity"><?= h($r['name']) ?></a>
+                  </h3>
+                  <p class="text-[13px] text-ink/50 mb-4"><?= money($r['price']) ?> each</p>
+                  <div class="flex items-center gap-3">
+                    <div class="flex border border-line">
+                      <button type="button" onclick="var i=this.nextElementSibling;if(+i.value>1){i.value=+i.value-1}" class="w-8 text-ink/50 hover:text-ink text-base">−</button>
+                      <input name="qty[<?= h($r['id']) ?>]" type="number" min="0" value="<?= $r['qty'] ?>" class="w-10 text-center text-[13px] text-ink border-0 focus:outline-none">
+                      <button type="button" onclick="var i=this.previousElementSibling;i.value=+i.value+1" class="w-8 text-ink/50 hover:text-ink text-base">+</button>
+                    </div>
+                    <form method="post" class="inline">
+                      <?= csrf_field() ?>
+                      <input type="hidden" name="action" value="remove">
+                      <input type="hidden" name="product_id" value="<?= h($r['id']) ?>">
+                      <button class="text-[11px] uppercase tracking-[0.08em] text-ink/40 hover:text-sale transition-colors">Remove</button>
+                    </form>
+                  </div>
+                </div>
+                <!-- Line total -->
+                <div class="shrink-0 text-[14px] font-medium text-ink"><?= money($r['line']) ?></div>
+              </div>
+            <?php endforeach; ?>
+          </div>
+
+          <div class="pt-4">
+            <button type="submit" class="text-[11px] uppercase tracking-[0.08em] text-ink/50 underline hover:text-ink transition-colors">Update cart</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Summary -->
+      <div>
+        <div class="border border-line p-6 sticky top-24">
+          <h2 class="text-[12px] uppercase tracking-[0.1em] font-semibold text-ink mb-6">Order summary</h2>
+          <div class="space-y-3 text-[14px] mb-6">
+            <div class="flex justify-between text-ink/60">
+              <span>Subtotal</span><span><?= money($subtotal) ?></span>
+            </div>
+            <div class="flex justify-between text-ink/60">
+              <span>Shipping</span><span class="text-[12px]">Calculated at checkout</span>
+            </div>
+          </div>
+          <div class="border-t border-line pt-4 flex justify-between text-[15px] font-semibold text-ink mb-6">
+            <span>Total</span><span><?= money($subtotal) ?></span>
+          </div>
+          <a href="<?= url('/checkout.php') ?>" class="block w-full py-4 bg-ink text-white text-center text-[12px] uppercase tracking-[0.12em] font-semibold hover:bg-ink/80 transition-colors">
+            Proceed to checkout
+          </a>
+        </div>
+      </div>
+
     </div>
   <?php endif; ?>
 </div>
+
 <?php require __DIR__ . '/partials/footer.php';
