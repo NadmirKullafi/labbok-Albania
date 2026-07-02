@@ -5,7 +5,16 @@ require_csrf();
 if (($_POST['action'] ?? '') === 'add') {
     cart_add($_POST['product_id'] ?? '', (int) ($_POST['qty'] ?? 1));
     flash('Added to cart.');
-    redirect('/shop.php' . (!empty($_POST['cat']) ? '?cat=' . urlencode($_POST['cat']) : ''));
+    $refPath = '/shop.php';
+    if (!empty($_SERVER['HTTP_REFERER'])) {
+        $parts = parse_url($_SERVER['HTTP_REFERER']);
+        $p = ($parts['path'] ?? '/shop.php') . (isset($parts['query']) ? '?' . $parts['query'] : '');
+        if (BASE_URL !== '' && str_starts_with($p, BASE_URL)) {
+            $p = substr($p, strlen(BASE_URL));
+        }
+        if ($p !== '') { $refPath = $p; }
+    }
+    redirect($refPath);
 }
 
 $cats = db()->query(
@@ -21,12 +30,24 @@ $seasonMap = season_category_map();
 $seasonMeta = season_meta();
 $seasonSlugs = $seasonMap[$seasonKey] ?? [];
 
+$concernSlug = $_GET['concern'] ?? '';
+$activeConcern = null;
+if ($concernSlug !== '') {
+    $cs = db()->prepare('SELECT id, name, slug FROM ' . tbl('concerns') . ' WHERE slug = ? AND is_active = 1 LIMIT 1');
+    $cs->execute([$concernSlug]);
+    $activeConcern = $cs->fetch() ?: null;
+}
+
 $sql = 'SELECT p.id, p.name, p.price, p.old_price, p.is_on_offer, p.stock_qty,
                (SELECT url FROM ' . tbl('product_images') . ' i WHERE i.product_id = p.id ORDER BY is_primary DESC LIMIT 1) AS img
         FROM ' . tbl('products') . ' p
-        LEFT JOIN ' . tbl('categories') . ' c ON c.id = p.category_id
-        WHERE p.is_published = 1';
+        LEFT JOIN ' . tbl('categories') . ' c ON c.id = p.category_id';
+if ($activeConcern) {
+    $sql .= ' JOIN ' . tbl('product_concerns') . ' pc ON pc.product_id = p.id AND pc.concern_id = ?';
+}
+$sql .= ' WHERE p.is_published = 1';
 $params = [];
+if ($activeConcern) { $params[] = $activeConcern['id']; }
 if ($catSlug !== '') { $sql .= ' AND c.slug = ?'; $params[] = $catSlug; }
 if ($seasonSlugs) {
     $in = implode(',', array_fill(0, count($seasonSlugs), '?'));
@@ -47,6 +68,7 @@ $wish = wishlist_items();
 $activeName = 'Të gjitha produktet';
 foreach ($cats as $c) { if ($c['slug'] === $catSlug) { $activeName = $c['name']; break; } }
 if ($seasonSlugs && isset($seasonMeta[$seasonKey])) { $activeName = 'Koleksioni i ' . $seasonMeta[$seasonKey]['label']; }
+if ($activeConcern) { $activeName = $activeConcern['name']; }
 if ($q !== '') { $activeName = 'Rezultate për “' . $q . '”'; }
 
 $pageTitle = 'Dyqani';
@@ -145,7 +167,6 @@ require __DIR__ . '/partials/header.php';
               <?= csrf_field() ?>
               <input type="hidden" name="action" value="add">
               <input type="hidden" name="product_id" value="<?= h($p['id']) ?>">
-              <input type="hidden" name="cat" value="<?= h($catSlug) ?>">
               <button class="w-full py-2.5 border text-[11px] uppercase tracking-[0.1em] font-semibold transition-colors <?= $p['stock_qty'] <= 0 ? 'border-line text-ink/30 cursor-default' : 'border-ink text-ink hover:bg-ink hover:text-white' ?>"
                 <?= $p['stock_qty'] <= 0 ? 'disabled' : '' ?>>
                 <?= $p['stock_qty'] <= 0 ? 'Shitur' : 'Shto në shportë' ?>
