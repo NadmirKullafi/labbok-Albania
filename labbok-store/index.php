@@ -107,7 +107,13 @@ try {
     $concerns = db()->query(
         'SELECT name, slug, image FROM ' . tbl('concerns') . ' WHERE is_active = 1 ORDER BY sort_order'
     )->fetchAll();
-} catch (Throwable $e) { $schemaOk = false; }
+} catch (Throwable $e) {
+    // Degrade gracefully for the visitor (likely cause: schema not imported yet),
+    // but don't let a real production error (e.g. a lock timeout) go unlogged —
+    // that would otherwise be indistinguishable from "database not ready".
+    error_log('index.php homepage query failed: ' . $e->getMessage());
+    $schemaOk = false;
+}
 
 $sMeta = season_meta();
 
