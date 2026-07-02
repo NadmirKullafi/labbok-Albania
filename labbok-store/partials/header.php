@@ -196,7 +196,7 @@ $flash = flash();
       input.addEventListener('input', function(){
         var query = input.value.trim();
         clearTimeout(debounceTimer);
-        if (query.length < 2){
+        if (query.length < 1){
           results.classList.add('hidden');
           results.innerHTML = '';
           return;

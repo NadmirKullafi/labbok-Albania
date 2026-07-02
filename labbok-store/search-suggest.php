@@ -3,7 +3,7 @@ require __DIR__ . '/app.php';
 header('Content-Type: application/json; charset=utf-8');
 
 $q = trim((string) ($_GET['q'] ?? ''));
-if (mb_strlen($q) < 2) {
+if ($q === '') {
     echo json_encode([]);
     exit;
 }
