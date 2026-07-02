@@ -23,7 +23,7 @@
       </ul>
     </div>
     <div>
-      <h4 class="text-[11px] uppercase tracking-[0.14em] font-semibold text-white mb-5">La Maison</h4>
+      <h4 class="text-[11px] uppercase tracking-[0.14em] font-semibold text-white mb-5">Labbok</h4>
       <ul class="space-y-3 text-[13px] text-white/55">
         <li><a href="<?= url('/about.php') ?>" class="hover:text-white transition-colors">Historia jonë</a></li>
         <li><a href="<?= url('/contact.php') ?>" class="hover:text-white transition-colors">Na kontaktoni</a></li>
