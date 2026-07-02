@@ -2,137 +2,392 @@
 require __DIR__ . '/app.php';
 
 $schemaOk = true;
-$icons = $categories = [];
+$icons = $shopByCategory = $seasons = $essentials = [];
+$wish = wishlist_items();
+
+// Seasonal collection metadata (labels/gradients/icons) — products are auto-selected
+// from the matching categories via season_category_map() in includes/helpers.php.
+$seasonGradients = [
+    'pranvere' => 'linear-gradient(160deg,#7c8f6b,#3f4f38)',
+    'vere'     => 'linear-gradient(160deg,#cf9a5c,#8a4f2a)',
+    'vjeshte'  => 'linear-gradient(160deg,#9a6a3f,#5a3a20)',
+    'dimer'    => 'linear-gradient(160deg,#7a8b9c,#33424f)',
+];
+$seasonIcons = [
+    'flower' => '<svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="2"><circle cx="50" cy="50" r="9"/><circle cx="50" cy="24" r="14"/><circle cx="50" cy="76" r="14"/><circle cx="24" cy="50" r="14"/><circle cx="76" cy="50" r="14"/></svg>',
+    'sun'     => '<svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="2"><circle cx="50" cy="50" r="18"/><g stroke-linecap="round"><path d="M50 8v14M50 78v14M8 50h14M78 50h14M20 20l10 10M70 70l10 10M80 20 70 30M30 70l-10 10"/></g></svg>',
+    'leaf'    => '<svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="2"><path d="M20 80C20 40 45 15 85 15 85 55 60 80 20 80Z"/><path d="M22 78 70 30"/></svg>',
+    'snow'    => '<svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M50 8v84M15 27l70 46M85 27 15 73"/><path d="M50 22 40 15M50 22l10-7M50 78l-10 7M50 78l10 7M25 39l3-11M25 39l-11-3M75 39l-3-11M75 39l11-3M25 61l3 11M25 61l-11 3M75 61l-3 11M75 61l11 3"/></svg>',
+];
+
 try {
-    // "Our Icons" — featured products (prefer on-offer, then newest), with image
     $icons = db()->query(
-        'SELECT p.id, p.name, p.price, p.old_price, p.is_on_offer,
+        'SELECT p.id, p.name, p.price, p.old_price, p.is_on_offer, p.size, p.description,
                 (SELECT url FROM ' . tbl('product_images') . ' i WHERE i.product_id = p.id ORDER BY is_primary DESC LIMIT 1) AS img
          FROM ' . tbl('products') . ' p
          WHERE p.is_published = 1
-         ORDER BY p.is_on_offer DESC, p.created_at DESC LIMIT 4'
+         ORDER BY p.is_on_offer DESC, p.created_at DESC LIMIT 8'
     )->fetchAll();
-    $categories = db()->query(
-        'SELECT c.name, c.slug,
-                (SELECT i.url FROM ' . tbl('products') . ' p JOIN ' . tbl('product_images') . ' i ON i.product_id = p.id
-                  WHERE p.category_id = c.id ORDER BY i.is_primary DESC LIMIT 1) AS img
-         FROM ' . tbl('categories') . ' c WHERE c.is_active = 1 ORDER BY c.sort_order, c.name LIMIT 8'
-    )->fetchAll();
+
+    // ── Shop by category — curated six tiles (Pastrues/Locionist/Serum/Krem/Buzë/Sy) ──
+    $catDefs = [
+        ['label' => 'Pastrues',   'tag' => 'Cleanser',       'slug' => 'cleansers'],
+        ['label' => 'Locionist',  'tag' => 'Lotion & Tonic', 'slug' => 'mists-tonics'],
+        ['label' => 'Face Serum', 'tag' => 'Serum',          'slug' => 'serums-treatments'],
+        ['label' => 'Face Cream', 'tag' => 'Cream',          'slug' => 'face-care'],
+        ['label' => 'Lips',       'tag' => 'Buzë',           'slug' => null, 'like' => '%labbokiss%'],
+        ['label' => 'Eye',        'tag' => 'Sy',             'slug' => 'eye-care'],
+    ];
+    foreach ($catDefs as $def) {
+        if ($def['slug']) {
+            $stmt = db()->prepare(
+                'SELECT c.slug, COUNT(p.id) AS n,
+                        (SELECT i.url FROM ' . tbl('products') . ' p2 JOIN ' . tbl('product_images') . ' i ON i.product_id = p2.id
+                          WHERE p2.category_id = c.id ORDER BY i.is_primary DESC LIMIT 1) AS img
+                 FROM ' . tbl('categories') . ' c
+                 LEFT JOIN ' . tbl('products') . ' p ON p.category_id = c.id AND p.is_published = 1
+                 WHERE c.slug = ? GROUP BY c.id'
+            );
+            $stmt->execute([$def['slug']]);
+            $row = $stmt->fetch() ?: ['n' => 0, 'img' => null];
+        } else {
+            // Virtual "Lips" tile — no dedicated category, match by slug/name instead.
+            // Two plain queries (not one aggregate) to stay safe under ONLY_FULL_GROUP_BY.
+            $cntStmt = db()->prepare(
+                'SELECT COUNT(*) FROM ' . tbl('products') . ' WHERE is_published = 1 AND (slug LIKE ? OR name LIKE ?)'
+            );
+            $cntStmt->execute([$def['like'], '%Lip%']);
+            $imgStmt = db()->prepare(
+                'SELECT i.url FROM ' . tbl('products') . ' p JOIN ' . tbl('product_images') . ' i ON i.product_id = p.id
+                 WHERE p.is_published = 1 AND (p.slug LIKE ? OR p.name LIKE ?) ORDER BY i.is_primary DESC LIMIT 1'
+            );
+            $imgStmt->execute([$def['like'], '%Lip%']);
+            $row = ['n' => (int) $cntStmt->fetchColumn(), 'img' => $imgStmt->fetchColumn() ?: null];
+        }
+        $shopByCategory[] = $def + ['n' => (int) $row['n'], 'img' => $row['img']];
+    }
+
+    // ── Seasonal collections — auto-selected from mapped categories ──
+    foreach (season_category_map() as $key => $slugs) {
+        $in = implode(',', array_fill(0, count($slugs), '?'));
+        $stmt = db()->prepare(
+            "SELECT p.id, p.name,
+                    (SELECT i.url FROM " . tbl('product_images') . ' i WHERE i.product_id = p.id ORDER BY i.is_primary DESC LIMIT 1) AS img
+             FROM ' . tbl('products') . ' p
+             LEFT JOIN ' . tbl('categories') . " c ON c.id = p.category_id
+             WHERE p.is_published = 1 AND c.slug IN ($in) ORDER BY p.is_on_offer DESC, p.created_at DESC LIMIT 3"
+        );
+        $stmt->execute($slugs);
+        $rows = $stmt->fetchAll();
+        $countStmt = db()->prepare(
+            "SELECT COUNT(*) FROM " . tbl('products') . ' p LEFT JOIN ' . tbl('categories') . " c ON c.id = p.category_id
+             WHERE p.is_published = 1 AND c.slug IN ($in)"
+        );
+        $countStmt->execute($slugs);
+        $seasons[$key] = ['thumbs' => $rows, 'count' => (int) $countStmt->fetchColumn()];
+    }
+
+    // ── Essentials / seasonal offer bundle for the dark promo band ──
+    $essentials = db()->query(
+        "SELECT p.id, p.name, p.price, p.old_price, p.is_on_offer,
+                (SELECT i.url FROM " . tbl('product_images') . ' i WHERE i.product_id = p.id ORDER BY i.is_primary DESC LIMIT 1) AS img
+         FROM ' . tbl('products') . " p
+         WHERE p.is_published = 1 AND (p.slug LIKE '%essentials-set%' OR p.slug LIKE '%glow-set%')
+         ORDER BY p.is_on_offer DESC LIMIT 1"
+    )->fetch();
+    if (!$essentials) {
+        $essentials = db()->query(
+            'SELECT p.id, p.name, p.price, p.old_price, p.is_on_offer,
+                    (SELECT i.url FROM ' . tbl('product_images') . ' i WHERE i.product_id = p.id ORDER BY i.is_primary DESC LIMIT 1) AS img
+             FROM ' . tbl('products') . ' p WHERE p.is_published = 1 ORDER BY p.is_on_offer DESC, p.created_at DESC LIMIT 1'
+        )->fetch();
+    }
 } catch (Throwable $e) { $schemaOk = false; }
 
+// Skin-concern tiles — Albanian label + royalty-free stock texture (see assets/stock/ATTRIBUTIONS.md)
 $concerns = [
-  ['Hydration', 'assets/products/labbok-day-cream-hydration-and-glow-50ml-1.jpg'],
-  ['Anti-Ageing', 'assets/products/labbok-advance-antiaging-day-cream-50ml-1.jpg'],
-  ['Radiance', 'assets/products/labbok-serum-all-vitamins-with-prebiotics-30ml-1.png'],
-  ['Soothing', 'assets/products/labbok-restorative-calendula-face-and-body-cream-100ml-1.jpg'],
-  ['Purifying', 'assets/products/labbok-cleansing-foam-with-anti-pollution-filters-150-ml-1.jpg'],
-  ['Firmness', 'assets/products/labbok-triple-hyaluronic-acid-serum-15ml-1.jpg'],
-  ['Sensitive Skin', 'assets/products/labbok-24h-il-free-moisturizing-cream-50ml-1.png'],
-  ['Even Tone', 'assets/products/labbok-eventone-peptides-lightening-serum-1.webp'],
+  ['Hidratim',              'assets/stock/concern-hidratim.jpg'],
+  ['Anti-Age',              'assets/stock/concern-antiage.jpg'],
+  ['Shkëlqim',              'assets/stock/concern-shkelqim.jpg'],
+  ['Qetësues',              'assets/stock/concern-qetesues.jpg'],
+  ['Pastrim',               'assets/stock/concern-pastrim.jpg'],
+  ['Fortësim',              'assets/stock/concern-fortesim.jpg'],
+  ['Lëkurë e ndjeshme',     'assets/stock/concern-ndjeshme.jpg'],
+  ['Ton i njëtrajtshëm',    'assets/stock/concern-ton.jpg'],
 ];
 
-$pageTitle = 'Home';
+$sMeta = season_meta();
+
+// Real seasonal photography (optional): drop a file at assets/stock/season-<key>.jpg
+// and it's picked up automatically — no code change needed. Falls back to the
+// gradient + line-icon treatment below until a photo is present.
+$seasonPhotos = [];
+foreach (array_keys($sMeta) as $seasonKey) {
+    $rel = 'assets/stock/season-' . $seasonKey . '.jpg';
+    $seasonPhotos[$seasonKey] = is_file(__DIR__ . '/' . $rel) ? $rel : null;
+}
+
+$pageTitle = 'Ballina';
 require __DIR__ . '/partials/header.php';
 ?>
+
 <?php if (!$schemaOk): ?>
-<section class="max-w-2xl mx-auto px-5 py-20">
-  <div class="rounded-xl border border-line bg-mist p-6 text-sm text-ink/70">
-    Database not set up yet. Import <code>database/labbok_schema.sql</code> and
-    <code>database/labbok_seed_catalog.sql</code> in phpMyAdmin, then create your admin at
-    <a class="text-goldink underline" href="<?= url('/install.php') ?>">install.php</a>.
+<section class="max-w-2xl mx-auto px-6 py-20">
+  <div class="border border-line p-6 text-sm text-ink/70">
+    Baza e të dhënave s'është gati. Importo <code>database/labbok_schema.sql</code> dhe
+    <code>database/labbok_seed_catalog.sql</code> në phpMyAdmin, pastaj krijo adminin te
+    <a class="text-ink underline" href="<?= url('/install.php') ?>">install.php</a>.
   </div>
 </section>
 <?php else: ?>
 
-<!-- Hero -->
-<section class="relative bg-ink text-white overflow-hidden">
-  <video class="absolute inset-0 w-full h-full object-cover opacity-60" autoplay muted loop playsinline preload="auto" poster="<?= url('/assets/videos/hero-poster.jpg') ?>">
+<!-- ══ 1) HERO — Apple-style: video background, minimal thin type, one CTA ══ -->
+<section class="relative bg-ink overflow-hidden" style="height:94vh;min-height:620px;">
+  <video class="absolute inset-0 w-full h-full object-cover" autoplay muted loop playsinline preload="auto"
+    poster="<?= url('/assets/videos/hero-poster.jpg') ?>">
     <source src="<?= url('/assets/videos/hero.mp4') ?>" type="video/mp4">
   </video>
-  <div class="absolute inset-0 bg-ink/50"></div>
-  <div class="relative max-w-6xl mx-auto px-5 py-28 md:py-44 text-center">
-    <p class="tracking-[0.35em] text-xs uppercase text-white/70 mb-5">Organic Cosmetics · Cyprus</p>
-    <h1 class="font-serif text-4xl md:text-6xl font-light leading-tight mb-6 drop-shadow">Pure Organic Formulas<br>100% Visible Results</h1>
-    <p class="max-w-xl mx-auto text-white/80 mb-9">Award-winning, handmade skincare — clinically inspired and naturally formulated, in zero-waste packaging.</p>
-    <a href="<?= url('/shop.php') ?>" class="inline-block px-8 py-3 border border-white/80 hover:bg-white hover:text-ink transition text-sm uppercase tracking-wider">Shop now</a>
+  <div class="absolute inset-0" style="background:linear-gradient(180deg,rgba(0,0,0,.18) 0%,rgba(0,0,0,.05) 40%,rgba(0,0,0,.35) 100%);"></div>
+  <div class="relative h-full max-w-[1000px] mx-auto px-6 flex flex-col items-center justify-center text-center text-white">
+    <h1 class="font-serif font-light text-[clamp(2.6rem,6.4vw,5.2rem)] leading-[1.05] tracking-[-0.01em] mb-6">
+      Lëkurë e pastër.<br><em class="italic">Natyrshëm e bukur.</em>
+    </h1>
+    <p class="text-white/80 text-[16px] md:text-[18px] max-w-md mx-auto mb-10 font-light">
+      Formula organike, punuar me dorë — rezultate që i sheh dhe i ndjen.
+    </p>
+    <a href="<?= url('/shop.php') ?>" class="inline-block px-10 py-4 bg-white text-ink text-[11px] uppercase tracking-[0.18em] font-semibold hover:bg-white/90 transition-colors">
+      Zbulo koleksionin
+    </a>
+  </div>
+  <div class="absolute bottom-7 left-1/2 -translate-x-1/2 text-white/70 animate-bounce">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.3" stroke="currentColor" class="w-5 h-5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="m19 9-7 7-7-7"/>
+    </svg>
   </div>
 </section>
 
-<!-- Our Icons -->
-<?php if ($icons): ?>
-<section class="max-w-6xl mx-auto px-5 py-16">
-  <div class="text-center mb-10">
-    <h2 class="font-serif text-3xl font-light">Our Icons</h2>
-    <p class="text-ink/50 text-sm mt-2">The formulations our community returns to</p>
-  </div>
-  <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
-    <?php foreach ($icons as $p): ?>
-      <article class="group text-center">
-        <a href="<?= url('/product.php?id=' . urlencode($p['id'])) ?>" class="block aspect-[4/5] bg-mist overflow-hidden">
-          <?php if ($p['img']): ?><img src="<?= h(img_url($p['img'])) ?>" alt="<?= h($p['name']) ?>" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"><?php endif; ?>
-        </a>
-        <h3 class="font-serif text-lg mt-4"><a href="<?= url('/product.php?id=' . urlencode($p['id'])) ?>" class="hover:text-goldink"><?= h($p['name']) ?></a></h3>
-        <p class="text-sm mt-1">
-          <span class="<?= $p['is_on_offer'] ? 'text-goldink' : 'text-ink/70' ?>"><?= money($p['price']) ?></span>
-          <?php if ($p['is_on_offer'] && $p['old_price']): ?><span class="text-ink/40 line-through ml-1"><?= money($p['old_price']) ?></span><?php endif; ?>
-        </p>
-      </article>
-    <?php endforeach; ?>
+<!-- ══ White utility strip — bounded by two rules: search (left) / store locator (right) ══ -->
+<section class="bg-white border-t border-b border-line">
+  <div class="max-w-[1400px] mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-ink/70">
+    <form action="<?= url('/shop.php') ?>" method="get" class="flex items-center gap-2 w-full sm:w-auto">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 shrink-0">
+        <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
+      </svg>
+      <input type="text" name="q" placeholder="Kërko produkte…" class="flex-1 sm:w-64 text-[13px] border-0 focus:outline-none bg-transparent placeholder:text-ink/40">
+    </form>
+    <a href="#na-gjeni" class="flex items-center gap-2 text-[12px] uppercase tracking-[0.12em] hover:text-ink transition-colors whitespace-nowrap">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/>
+      </svg>
+      Gjej dyqanin më të afërt
+    </a>
   </div>
 </section>
-<?php endif; ?>
 
-<!-- By Concern -->
-<section class="bg-mist">
-  <div class="max-w-6xl mx-auto px-5 py-16">
-    <div class="text-center mb-10">
-      <h2 class="font-serif text-3xl font-light">By Concern</h2>
-      <p class="text-ink/50 text-sm mt-2">Find a ritual for your skin's priority</p>
-    </div>
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-      <?php foreach ($concerns as [$cName, $cImg]): ?>
-        <a href="<?= url('/shop.php') ?>" class="group relative block aspect-[4/3] overflow-hidden bg-mist">
-          <img src="<?= h(img_url($cImg)) ?>" alt="<?= h($cName) ?>" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-          <span class="absolute inset-0 bg-ink/35 group-hover:bg-ink/45 transition flex items-center justify-center">
-            <span class="text-white font-serif text-xl tracking-wide"><?= h($cName) ?></span>
-          </span>
+<!-- ══ 2) SEASONAL COLLECTIONS ══ -->
+<section class="bg-sand py-20">
+  <div class="max-w-[1400px] mx-auto px-6">
+    <p class="text-center text-[11px] uppercase tracking-[0.3em] text-ink/40 mb-3">Koleksionet</p>
+    <h2 class="text-center font-serif font-light text-[clamp(1.8rem,3.5vw,2.6rem)] text-ink mb-14">Bli sipas stinës</h2>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
+      <?php foreach ($sMeta as $key => $meta): $s = $seasons[$key] ?? ['thumbs' => [], 'count' => 0]; $photo = $seasonPhotos[$key] ?? null; ?>
+        <a href="<?= url('/shop.php?season=' . urlencode($key)) ?>" class="group relative block overflow-hidden" style="aspect-ratio:3/4;<?= $photo ? 'background:#000;' : 'background:' . h($seasonGradients[$key]) . ';' ?>">
+          <?php if ($photo): ?>
+            <img src="<?= h(img_url($photo)) ?>" alt="<?= h($meta['label']) ?>" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+            <div class="absolute inset-0" style="background:linear-gradient(180deg,rgba(0,0,0,.12) 0%,rgba(0,0,0,.15) 40%,rgba(0,0,0,.6) 100%);"></div>
+          <?php else: ?>
+            <div class="absolute inset-0 flex items-center justify-center opacity-[0.16] group-hover:opacity-25 transition-opacity duration-500 scale-125">
+              <div class="w-28 h-28"><?= $seasonIcons[$meta['icon']] ?></div>
+            </div>
+          <?php endif; ?>
+          <div class="absolute inset-0 p-5 flex flex-col justify-between">
+            <div>
+              <p class="text-[10px] uppercase tracking-[0.2em] text-white/70 mb-1"><?= h($meta['tag']) ?></p>
+              <h3 class="font-serif font-light text-[1.5rem] text-white leading-none"><?= h($meta['label']) ?></h3>
+            </div>
+            <div>
+              <?php if ($s['thumbs']): ?>
+                <div class="flex -space-x-3 mb-4">
+                  <?php foreach ($s['thumbs'] as $t): ?>
+                    <div class="w-10 h-10 rounded-full bg-white border-2 border-white overflow-hidden shadow">
+                      <?php if ($t['img']): ?><img src="<?= h(img_url($t['img'])) ?>" alt="<?= h($t['name']) ?>" class="w-full h-full object-contain p-1"><?php endif; ?>
+                    </div>
+                  <?php endforeach; ?>
+                </div>
+              <?php endif; ?>
+              <span class="inline-flex items-center gap-1 text-white text-[10px] uppercase tracking-[0.14em] font-semibold border-b border-white/60 pb-0.5 group-hover:border-white transition-colors">
+                <?= $s['count'] ?> produkte →
+              </span>
+            </div>
+          </div>
         </a>
       <?php endforeach; ?>
     </div>
   </div>
 </section>
 
-<!-- Shop by Category -->
-<?php if ($categories): ?>
-<section class="max-w-6xl mx-auto px-5 py-16">
-  <div class="text-center mb-10">
-    <h2 class="font-serif text-3xl font-light">Shop by Category</h2>
+<!-- ══ NEW ARRIVALS / ONLINE EXCLUSIVE ══ -->
+<?php if ($icons): ?>
+<section class="max-w-[1400px] mx-auto px-6 py-20">
+  <h2 class="text-center text-[15px] md:text-[16px] uppercase tracking-[0.28em] font-medium text-ink mb-14">Të rejat tona</h2>
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
+    <?php foreach ($icons as $p):
+      $desc = trim((string)($p['size'] ?? ''));
+      if ($desc === '') { $desc = trim(preg_replace('/\s+/', ' ', strip_tags((string)($p['description'] ?? '')))); }
+      if (function_exists('mb_strimwidth') && $desc !== '') { $desc = mb_strimwidth($desc, 0, 42, '…', 'UTF-8'); }
+      $saved = in_array($p['id'], $wish, true);
+    ?>
+      <article class="product-card group text-center">
+        <a href="<?= url('/product.php?id=' . urlencode($p['id'])) ?>" class="relative block aspect-square bg-white border border-line/60 overflow-hidden">
+          <span class="absolute top-3 left-3 z-10 text-ink text-[10px] uppercase tracking-[0.16em] font-semibold">I ri</span>
+          <span class="absolute top-3 right-3 z-10 text-gold text-[9px] uppercase tracking-[0.14em] font-semibold">Online Exclusive</span>
+          <?php if ($p['img']): ?>
+            <img src="<?= h(img_url($p['img'])) ?>" alt="<?= h($p['name']) ?>" class="w-full h-full object-contain p-7">
+          <?php endif; ?>
+        </a>
+        <div class="pt-5 pb-2 px-1">
+          <div class="flex items-center justify-center gap-2">
+            <h3 class="text-[12px] font-semibold uppercase tracking-[0.12em] text-ink leading-snug">
+              <a href="<?= url('/product.php?id=' . urlencode($p['id'])) ?>" class="hover:opacity-60 transition-opacity"><?= h($p['name']) ?></a>
+            </h3>
+            <form method="post" action="<?= url('/wishlist.php') ?>">
+              <?= csrf_field() ?>
+              <input type="hidden" name="action" value="toggle">
+              <input type="hidden" name="product_id" value="<?= h($p['id']) ?>">
+              <input type="hidden" name="back" value="/index.php">
+              <button aria-label="Të preferuarat" class="text-[13px] leading-none <?= $saved ? 'text-gold' : 'text-ink/25 hover:text-gold' ?> transition-colors">★</button>
+            </form>
+          </div>
+          <?php if ($desc !== ''): ?>
+            <p class="text-[10px] mt-2 text-ink/45 uppercase tracking-[0.14em] leading-relaxed"><?= h($desc) ?></p>
+          <?php endif; ?>
+        </div>
+      </article>
+    <?php endforeach; ?>
   </div>
-  <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-    <?php foreach ($categories as $c): ?>
-      <a href="<?= url('/shop.php?cat=' . urlencode($c['slug'])) ?>" class="group relative block aspect-square bg-mist overflow-hidden">
-        <?php if ($c['img']): ?><img src="<?= h(img_url($c['img'])) ?>" alt="<?= h($c['name']) ?>" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"><?php endif; ?>
-        <span class="absolute inset-0 bg-ink/30 group-hover:bg-ink/40 transition flex items-center justify-center">
-          <span class="text-white font-serif text-xl uppercase tracking-wider text-center px-2"><?= h($c['name']) ?></span>
-        </span>
+  <div class="text-center mt-14">
+    <a href="<?= url('/shop.php') ?>" class="inline-block px-9 py-3 border border-ink/70 text-[11px] uppercase tracking-[0.18em] font-medium text-ink hover:bg-ink hover:text-white transition-colors rounded-full">
+      Shiko të gjitha
+    </a>
+  </div>
+</section>
+<?php endif; ?>
+
+<!-- ══ 3) DARK "APP" PROMO BAND — seasonal offer, exclusive shipping, essentials set ══ -->
+<section class="bg-clay py-20 overflow-hidden">
+  <div class="max-w-[1400px] mx-auto px-6 grid md:grid-cols-2 gap-16 items-center">
+
+    <!-- Phone-in-hand mockup (CSS-drawn — no stock photo needed) -->
+    <div class="relative flex justify-center order-2 md:order-1">
+      <div class="relative w-[250px] h-[520px] rounded-[2.4rem] border-[6px] border-white/15 bg-ink shadow-2xl overflow-hidden">
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-5 bg-black/70 rounded-b-2xl z-10"></div>
+        <?php if (!empty($essentials['img'])): ?>
+          <img src="<?= h(img_url($essentials['img'])) ?>" alt="<?= h($essentials['name'] ?? 'Essentials Set') ?>" class="w-full h-full object-cover opacity-95">
+        <?php endif; ?>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent"></div>
+        <div class="absolute bottom-6 left-5 right-5 text-white">
+          <p class="text-[9px] uppercase tracking-[0.2em] mb-1" style="color:#d8c39a">Online Exclusive</p>
+          <p class="font-serif text-[1.05rem] leading-snug mb-3"><?= h($essentials['name'] ?? 'Essentials Set') ?></p>
+          <?php if (!empty($essentials['id'])): ?>
+            <a href="<?= url('/product.php?id=' . urlencode($essentials['id'])) ?>" class="inline-block px-4 py-2 bg-white text-ink text-[9px] uppercase tracking-[0.14em] font-semibold">Shiko produktin</a>
+          <?php endif; ?>
+        </div>
+      </div>
+    </div>
+
+    <!-- Copy + offer badges -->
+    <div class="text-white order-1 md:order-2">
+      <p class="text-[11px] uppercase tracking-[0.3em] text-white/50 mb-4">Ofertë sezonale</p>
+      <h2 class="font-serif font-light text-[clamp(1.9rem,3.5vw,2.8rem)] leading-snug mb-5">
+        Transport ekskluziv<br>+ ofertë e veçantë
+      </h2>
+      <p class="text-white/70 text-[14px] max-w-md mb-8 leading-relaxed">
+        Kushtet e stinës: transport ekskluziv, pako "Essentials Set" me ulje, dhe oferta që dalin vetëm online — për një kohë të kufizuar.
+      </p>
+      <div class="flex flex-wrap gap-3 mb-10">
+        <span class="px-4 py-2 border border-white/30 text-[11px] uppercase tracking-[0.12em]">Transport falas</span>
+        <span class="px-4 py-2 border border-white/30 text-[11px] uppercase tracking-[0.12em]">Ulje e veçantë</span>
+        <span class="px-4 py-2 border border-white/30 text-[11px] uppercase tracking-[0.12em]">Vetëm online</span>
+      </div>
+      <a href="<?= url('/shop.php') ?>" class="inline-block px-9 py-3.5 bg-white text-ink text-[11px] uppercase tracking-[0.16em] font-semibold hover:bg-white/90 transition-colors">
+        Shiko ofertën
+      </a>
+    </div>
+  </div>
+
+  <!-- Divider + "all new products" continuation -->
+  <div class="max-w-[1400px] mx-auto px-6 mt-20 pt-14 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
+    <h3 class="text-white text-[13px] uppercase tracking-[0.2em]">Të gjitha produktet e reja</h3>
+    <a href="<?= url('/shop.php') ?>" class="text-white/70 hover:text-white text-[11px] uppercase tracking-[0.14em] border-b border-white/30 pb-0.5 transition-colors">Shiko të gjitha →</a>
+  </div>
+</section>
+
+<!-- ══ SHOP BY SKIN CONCERN ══ -->
+<section class="bg-sand py-20">
+  <div class="max-w-[1400px] mx-auto px-6">
+    <div class="flex items-end justify-between mb-12">
+      <h2 class="text-[15px] md:text-[16px] uppercase tracking-[0.28em] font-medium text-ink">Bli sipas shqetësimit</h2>
+      <a href="<?= url('/shop.php') ?>" class="text-[11px] uppercase tracking-[0.14em] text-ink/50 hover:text-ink border-b border-ink/30 pb-0.5 transition-colors">Shiko të gjitha</a>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-1.5">
+      <?php foreach ($concerns as [$cName, $cImg]): ?>
+        <a href="<?= url('/shop.php') ?>" class="group relative block overflow-hidden" style="aspect-ratio:1;">
+          <img src="<?= url('/' . ltrim($cImg, '/')) ?>" alt="<?= h($cName) ?>" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+          <div class="absolute inset-0 bg-ink/35 group-hover:bg-ink/50 transition-colors flex items-center justify-center text-center px-3">
+            <span class="text-white text-[12px] md:text-[13px] font-semibold uppercase tracking-[0.12em]"><?= h($cName) ?></span>
+          </div>
+        </a>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 4) SHOP BY CATEGORY — Pastrues / Locionist / Face Serum / Face Cream / Lips / Eye ══ -->
+<?php if ($shopByCategory): ?>
+<section class="max-w-[1400px] mx-auto px-6 py-20">
+  <div class="border-t border-line pt-14 flex items-end justify-between mb-14">
+    <h2 class="text-[15px] md:text-[16px] uppercase tracking-[0.28em] font-medium text-ink">Bli sipas kategorisë</h2>
+    <a href="<?= url('/shop.php') ?>" class="text-[11px] uppercase tracking-[0.14em] text-ink/50 hover:text-ink border-b border-ink/30 pb-0.5 transition-colors">Shiko të gjitha</a>
+  </div>
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+    <?php foreach ($shopByCategory as $c):
+      $href = $c['slug'] ? url('/shop.php?cat=' . urlencode($c['slug'])) : url('/shop.php?q=lip');
+    ?>
+      <a href="<?= $href ?>" class="group block">
+        <div class="relative aspect-square bg-sand overflow-hidden mb-3">
+          <?php if ($c['img']): ?>
+            <img src="<?= h(img_url($c['img'])) ?>" alt="<?= h($c['label']) ?>" class="w-full h-full object-contain p-6 transition-transform duration-500 group-hover:scale-105">
+          <?php endif; ?>
+        </div>
+        <p class="text-[12px] uppercase tracking-[0.14em] font-semibold text-ink text-center"><?= h($c['label']) ?></p>
+        <p class="text-[10px] uppercase tracking-[0.1em] text-ink/40 text-center mt-0.5"><?= h($c['tag']) ?></p>
       </a>
     <?php endforeach; ?>
   </div>
 </section>
 <?php endif; ?>
 
-<!-- La Maison (brand film as background) -->
-<section class="relative bg-ink text-white overflow-hidden">
-  <video class="absolute inset-0 w-full h-full object-cover opacity-55" autoplay muted loop playsinline preload="auto" poster="<?= url('/assets/videos/hero-poster.jpg') ?>">
-    <source src="<?= url('/assets/videos/la-maison.mp4') ?>" type="video/mp4">
-  </video>
-  <div class="absolute inset-0 bg-ink/60"></div>
-  <div class="relative max-w-4xl mx-auto px-5 py-28 md:py-40 text-center">
-    <p class="tracking-[0.35em] text-xs uppercase text-white/70 mb-4">La Maison</p>
-    <h2 class="font-serif text-3xl md:text-4xl font-light mb-5 drop-shadow">Award-winning, naturally formulated</h2>
-    <p class="text-white/80 max-w-2xl mx-auto mb-6">Handmade in Cyprus with naturally derived actives and zero-waste wooden packaging — clean, effective and cruelty-free.</p>
-    <p class="text-white/60 text-xs uppercase tracking-wider max-w-2xl mx-auto mb-8">Free From Skincare Awards 2024 · Pure Beauty Global Awards 2019 · European Enterprise Awards 2024 · Cruelty-Free</p>
-    <a href="<?= url('/about.php') ?>" class="inline-block px-8 py-3 border border-white/80 hover:bg-white hover:text-ink transition text-sm uppercase tracking-wider">Our story</a>
+<!-- ══ 5) CLINIC / LOCATION — "Na gjeni" ══ -->
+<section id="na-gjeni" class="relative overflow-hidden" style="height:64vh;min-height:440px;">
+  <!-- Placeholder photo — swap for a real storefront/clinic photo when available -->
+  <img src="<?= url('/assets/stock/lifestyle.jpg') ?>" alt="LABBOK" class="absolute inset-0 w-full h-full object-cover" style="object-position:center 35%;">
+  <div class="absolute inset-0 bg-ink/55"></div>
+  <div class="relative h-full max-w-[1400px] mx-auto px-6 flex flex-col items-center justify-center text-center text-white">
+    <p class="text-[11px] tracking-[0.3em] uppercase text-white/70 mb-4">Na gjeni</p>
+    <h2 class="font-serif font-light text-[clamp(1.9rem,4vw,2.8rem)] leading-snug mb-4"><?= h(CONTACT_ADDRESS) ?></h2>
+    <p class="text-white/80 text-[14px] mb-8"><?= h(CONTACT_PHONE) ?> · <?= h(CONTACT_EMAIL) ?></p>
+    <div class="flex flex-wrap items-center justify-center gap-4">
+      <a href="<?= h(CONTACT_MAPS_URL) ?>" class="inline-block px-8 py-3.5 bg-white text-ink text-[11px] uppercase tracking-[0.14em] font-semibold hover:bg-white/90 transition-colors">
+        Shiko hartën
+      </a>
+      <a href="<?= url('/shop.php') ?>" class="inline-block px-8 py-3.5 border border-white/70 text-[11px] uppercase tracking-[0.14em] font-semibold hover:bg-white hover:text-ink transition-colors">
+        Blej online
+      </a>
+    </div>
+    <p class="text-white/55 text-[11px] uppercase tracking-[0.1em] mt-8">
+      Na gjeni edhe online 24/7, ose në Instagram <?= h(INSTAGRAM_HANDLE) ?>
+    </p>
   </div>
 </section>
 
