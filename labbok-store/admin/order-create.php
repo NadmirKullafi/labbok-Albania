@@ -23,6 +23,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
     $shipping = max(0, (float) ($_POST['shipping'] ?? 0));
+    $customerName  = trim($_POST['customer_name'] ?? '') ?: null;
+    $customerPhone = trim($_POST['customer_phone'] ?? '') ?: null;
+    $methods = ['online', 'walk_in', 'instagram', 'contact', 'phone'];
+    $method  = in_array($_POST['purchase_method'] ?? '', $methods, true) ? $_POST['purchase_method'] : 'walk_in';
 
     if (!$lines) {
         $error = 'Add at least one product line.';
@@ -31,10 +35,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $total = $subtotal + $shipping;
         db()->prepare(
             'INSERT INTO ' . tbl('orders') .
-            ' (id,order_number,customer_id,created_by,status,subtotal,shipping,total,currency) VALUES (?,?,?,?,?,?,?,?,?)'
+            ' (id,order_number,customer_id,customer_name,customer_phone,created_by,purchase_method,status,subtotal,shipping,total,currency)' .
+            ' VALUES (?,?,?,?,?,?,?,?,?,?,?,?)'
         )->execute([
-            $orderId, order_number(), $_POST['customer_id'] ?: null, current_user()['id'],
-            'pending', $subtotal, $shipping, $total, 'EUR',
+            $orderId, order_number(), $_POST['customer_id'] ?: null, $customerName, $customerPhone,
+            current_user()['id'], $method, 'pending', $subtotal, $shipping, $total, store_currency(),
         ]);
         $insItem = db()->prepare('INSERT INTO ' . tbl('order_items') . ' (id,order_id,product_id,name_snapshot,unit_price_snapshot,qty) VALUES (?,?,?,?,?,?)');
         foreach ($lines as $ln) {
@@ -60,14 +65,34 @@ require __DIR__ . '/_nav.php';
 
   <form method="post" class="bg-white border border-line rounded-2xl p-6 space-y-4">
     <?= csrf_field() ?>
-    <div>
-      <label class="block text-sm mb-1">Customer <span class="text-ink/40">(optional — blank = guest)</span></label>
-      <select name="customer_id" class="w-full px-3 py-2.5 rounded-lg border border-line">
-        <option value="">Guest / walk-in</option>
-        <?php foreach ($customers as $c): ?>
-          <option value="<?= h($c['id']) ?>"><?= h($c['email']) ?></option>
-        <?php endforeach; ?>
-      </select>
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm mb-1">Linked account <span class="text-ink/40">(optional)</span></label>
+        <select name="customer_id" class="w-full px-3 py-2.5 rounded-lg border border-line">
+          <option value="">— none / walk-in —</option>
+          <?php foreach ($customers as $c): ?>
+            <option value="<?= h($c['id']) ?>"><?= h($c['email']) ?></option>
+          <?php endforeach; ?>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm mb-1">Method of purchase</label>
+        <select name="purchase_method" class="w-full px-3 py-2.5 rounded-lg border border-line">
+          <?php foreach (['walk_in' => 'Walk-in', 'instagram' => 'Instagram', 'contact' => 'Contact / DM', 'phone' => 'Phone', 'online' => 'Online store'] as $mv => $ml): ?>
+            <option value="<?= $mv ?>"><?= $ml ?></option>
+          <?php endforeach; ?>
+        </select>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm mb-1">Client name</label>
+        <input name="customer_name" placeholder="e.g. Elira K." class="w-full px-3 py-2.5 rounded-lg border border-line">
+      </div>
+      <div>
+        <label class="block text-sm mb-1">Client phone</label>
+        <input name="customer_phone" placeholder="+355 …" class="w-full px-3 py-2.5 rounded-lg border border-line">
+      </div>
     </div>
 
     <div>
@@ -87,8 +112,9 @@ require __DIR__ . '/_nav.php';
     </div>
 
     <div>
-      <label class="block text-sm mb-1">Shipping (EUR)</label>
-      <input name="shipping" type="number" step="1" value="0" class="w-40 px-3 py-2.5 rounded-lg border border-line">
+      <label class="block text-sm mb-1">Shipping (<?= h(store_currency()) ?>)</label>
+      <input name="shipping" type="number" step="1" min="0" value="<?= h((string) (float) setting('shipping_flat', 0)) ?>" class="w-40 px-3 py-2.5 rounded-lg border border-line">
+      <p class="text-xs text-ink/40 mt-1">Default flat rate; set 0 for free / in-store pickup.</p>
     </div>
 
     <button class="px-5 py-2.5 rounded-full bg-ink text-paper hover:bg-goldink transition">Create order</button>

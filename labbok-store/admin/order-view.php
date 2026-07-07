@@ -34,7 +34,7 @@ if (($_POST['action'] ?? '') === 'track') {
 }
 
 $o = db()->prepare(
-    'SELECT o.*, u.email AS customer_email, u.full_name AS customer_name
+    'SELECT o.*, u.email AS customer_email, u.full_name AS account_name, u.phone AS account_phone
      FROM ' . tbl('orders') . ' o LEFT JOIN ' . tbl('users') . ' u ON u.id = o.customer_id
      WHERE o.id = ? LIMIT 1'
 );
@@ -58,7 +58,10 @@ require __DIR__ . '/_nav.php';
   <a href="<?= url('/admin/orders.php') ?>" class="text-sm text-goldink underline">← All orders</a>
   <div class="flex items-center justify-between mt-2 mb-6">
     <h1 class="font-serif text-3xl"><?= h($order['order_number']) ?></h1>
-    <span class="px-3 py-1 rounded-full bg-paper border border-line text-sm"><?= h($order['status']) ?></span>
+    <div class="flex items-center gap-3">
+      <a href="<?= url('/admin/receipt.php?id=' . urlencode($id)) ?>" target="_blank" class="px-3 py-1.5 rounded-full border border-line text-sm hover:border-gold">Print receipt</a>
+      <span class="px-3 py-1 rounded-full bg-paper border border-line text-sm"><?= h($order['status']) ?></span>
+    </div>
   </div>
 
   <div class="grid md:grid-cols-2 gap-6">
@@ -79,7 +82,20 @@ require __DIR__ . '/_nav.php';
           <tr><td class="font-medium pt-1">Total</td><td class="font-medium text-right pt-1"><?= money($order['total'], $order['currency']) ?></td></tr>
         </tfoot>
       </table>
-      <p class="text-sm text-ink/50 mt-4">Customer: <?= h($order['customer_email'] ?: 'guest') ?></p>
+      <?php
+        $methodLabels = ['online' => 'Online store', 'walk_in' => 'Walk-in', 'instagram' => 'Instagram', 'contact' => 'Contact / DM', 'phone' => 'Phone'];
+        $displayName = $order['customer_name'] ?: ($order['account_name'] ?: ($order['customer_email'] ?: 'Guest'));
+      ?>
+      <dl class="text-sm text-ink/60 mt-4 space-y-1">
+        <div class="flex gap-2"><dt class="w-24 text-ink/40">Client</dt><dd><?= h($displayName) ?></dd></div>
+        <?php if ($order['customer_phone'] || $order['account_phone']): ?>
+          <div class="flex gap-2"><dt class="w-24 text-ink/40">Phone</dt><dd><?= h($order['customer_phone'] ?: $order['account_phone']) ?></dd></div>
+        <?php endif; ?>
+        <?php if ($order['customer_email']): ?>
+          <div class="flex gap-2"><dt class="w-24 text-ink/40">Email</dt><dd><?= h($order['customer_email']) ?></dd></div>
+        <?php endif; ?>
+        <div class="flex gap-2"><dt class="w-24 text-ink/40">Purchased via</dt><dd><?= h($methodLabels[$order['purchase_method']] ?? $order['purchase_method']) ?></dd></div>
+      </dl>
     </section>
 
     <section class="bg-white border border-line rounded-2xl p-6">
