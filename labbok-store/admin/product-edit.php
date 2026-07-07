@@ -29,6 +29,99 @@ if (!$isNew) {
 }
 $error = null;
 
+// ── Image management (existing product; catalog managers only) ───────────
+// Handled as discrete POST actions so uploads/removals don't require saving
+// the whole product form. Each redirects back to the editor.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$isNew && can_manage_catalog()
+    && in_array($_POST['action'] ?? '', ['upload_images', 'delete_image', 'set_primary', 'move_image'], true)) {
+
+    $act = $_POST['action'];
+    $dir = __DIR__ . '/../assets/products/';
+    $imgTbl = tbl('product_images');
+
+    $hasPrimary = function () use ($imgTbl, $id): bool {
+        $s = db()->prepare("SELECT 1 FROM $imgTbl WHERE product_id = ? AND is_primary = 1 LIMIT 1");
+        $s->execute([$id]);
+        return (bool) $s->fetchColumn();
+    };
+
+    if ($act === 'upload_images' && !empty($_FILES['images']['name'][0])) {
+        $allowed = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'];
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
+        $nextStmt = db()->prepare("SELECT COALESCE(MAX(sort_order), -1) + 1 FROM $imgTbl WHERE product_id = ?");
+        $ins = db()->prepare("INSERT INTO $imgTbl (id, product_id, url, alt, is_primary, sort_order) VALUES (?,?,?,?,?,?)");
+        $added = 0; $skipped = 0;
+        foreach ($_FILES['images']['tmp_name'] as $i => $tmp) {
+            if (($_FILES['images']['error'][$i] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) { continue; }
+            if (($_FILES['images']['size'][$i] ?? 0) > 8 * 1024 * 1024) { $skipped++; continue; } // 8MB cap
+            $mime = $finfo->file($tmp);
+            if (!isset($allowed[$mime])) { $skipped++; continue; }
+            $fname = $product['slug'] . '-' . bin2hex(random_bytes(4)) . '.' . $allowed[$mime];
+            if (!move_uploaded_file($tmp, $dir . $fname)) { $skipped++; continue; }
+            $nextStmt->execute([$id]); $sort = (int) $nextStmt->fetchColumn();
+            $primary = $hasPrimary() ? 0 : 1;
+            $ins->execute([uuid(), $id, 'assets/products/' . $fname, $product['name'], $primary, $sort]);
+            $added++;
+        }
+        audit_log('update', 'product', $id, ['images_added' => ['old' => null, 'new' => $added]]);
+        flash($added . ' image(s) uploaded.' . ($skipped ? " {$skipped} skipped (type/size)." : ''), $skipped ? 'err' : 'ok');
+
+    } elseif ($act === 'delete_image') {
+        $imgId = $_POST['image_id'] ?? '';
+        $row = db()->prepare("SELECT url, is_primary FROM $imgTbl WHERE id = ? AND product_id = ? LIMIT 1");
+        $row->execute([$imgId, $id]);
+        if ($r = $row->fetch()) {
+            db()->prepare("DELETE FROM $imgTbl WHERE id = ?")->execute([$imgId]);
+            // Remove the underlying file only if it's a local upload no longer referenced.
+            $url = $r['url'];
+            if (!preg_match('#^https?://#i', $url)) {
+                $still = db()->prepare("SELECT 1 FROM $imgTbl WHERE url = ? LIMIT 1");
+                $still->execute([$url]);
+                $abs = realpath(__DIR__ . '/../' . $url);
+                if (!$still->fetchColumn() && $abs && str_starts_with($abs, realpath($dir))) { @unlink($abs); }
+            }
+            // If we removed the primary, promote the next image.
+            if ($r['is_primary']) {
+                $promote = db()->prepare("SELECT id FROM $imgTbl WHERE product_id = ? ORDER BY sort_order LIMIT 1");
+                $promote->execute([$id]);
+                if ($pid = $promote->fetchColumn()) {
+                    db()->prepare("UPDATE $imgTbl SET is_primary = 1 WHERE id = ?")->execute([$pid]);
+                }
+            }
+            audit_log('update', 'product', $id, ['image_removed' => ['old' => $url, 'new' => null]]);
+            flash('Image removed.');
+        }
+
+    } elseif ($act === 'set_primary') {
+        $imgId = $_POST['image_id'] ?? '';
+        $chk = db()->prepare("SELECT 1 FROM $imgTbl WHERE id = ? AND product_id = ?");
+        $chk->execute([$imgId, $id]);
+        if ($chk->fetchColumn()) {
+            db()->prepare("UPDATE $imgTbl SET is_primary = 0 WHERE product_id = ?")->execute([$id]);
+            db()->prepare("UPDATE $imgTbl SET is_primary = 1 WHERE id = ?")->execute([$imgId]);
+            flash('Primary image updated.');
+        }
+
+    } elseif ($act === 'move_image') {
+        // Swap sort_order with the adjacent image in the requested direction.
+        $imgId = $_POST['image_id'] ?? '';
+        $dirn  = $_POST['dir'] === 'up' ? 'up' : 'down';
+        $cur = db()->prepare("SELECT id, sort_order FROM $imgTbl WHERE id = ? AND product_id = ?");
+        $cur->execute([$imgId, $id]);
+        if ($c = $cur->fetch()) {
+            $cmp = $dirn === 'up' ? '<' : '>';
+            $ord = $dirn === 'up' ? 'DESC' : 'ASC';
+            $adj = db()->prepare("SELECT id, sort_order FROM $imgTbl WHERE product_id = ? AND sort_order $cmp ? ORDER BY sort_order $ord LIMIT 1");
+            $adj->execute([$id, $c['sort_order']]);
+            if ($a = $adj->fetch()) {
+                db()->prepare("UPDATE $imgTbl SET sort_order = ? WHERE id = ?")->execute([$a['sort_order'], $c['id']]);
+                db()->prepare("UPDATE $imgTbl SET sort_order = ? WHERE id = ?")->execute([$c['sort_order'], $a['id']]);
+            }
+        }
+    }
+    redirect('/admin/product-edit.php?id=' . urlencode($id));
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Pricing/stock fields — everyone (tracked). Clamped to >= 0: negative
     // price/stock has no valid meaning and would otherwise flow straight
@@ -38,6 +131,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $isOnOffer   = isset($_POST['is_on_offer']) ? 1 : 0;
     $offerLabel  = trim($_POST['offer_label'] ?? '') ?: null;
     $stockQty    = max(0, (int) ($_POST['stock_qty'] ?? 0));
+    $isBundle    = isset($_POST['is_bundle']) ? 1 : 0;
+    $isExclusive = isset($_POST['is_exclusive']) ? 1 : 0;
+    $isNewFlag   = isset($_POST['is_new']) ? 1 : 0;
 
     if ($isNew) {
         // admin-only path; all fields present
@@ -48,8 +144,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $slug  = slugify($_POST['slug'] ?? '') ?: slugify($name);
             db()->prepare(
                 'INSERT INTO ' . tbl('products') .
-                ' (id,category_id,name,slug,description,ingredients,size,price,old_price,is_on_offer,offer_label,stock_qty,is_published)' .
-                ' VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)'
+                ' (id,category_id,name,slug,description,ingredients,size,price,old_price,is_on_offer,offer_label,is_bundle,is_exclusive,is_new,stock_qty,is_published)' .
+                ' VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
             )->execute([
                 $newId,
                 $_POST['category_id'] ?: null,
@@ -57,7 +153,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 trim($_POST['description'] ?? '') ?: null,
                 trim($_POST['ingredients'] ?? '') ?: null,
                 trim($_POST['size'] ?? '') ?: null,
-                $price, $oldPrice, $isOnOffer, $offerLabel, $stockQty,
+                $price, $oldPrice, $isOnOffer, $offerLabel, $isBundle, $isExclusive, $isNewFlag, $stockQty,
                 isset($_POST['is_published']) ? 1 : 0,
             ]);
             // primary image (optional)
@@ -92,8 +188,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'size'        => trim($_POST['size'] ?? '') ?: null,
                 'category_id' => $_POST['category_id'] ?: null,
                 'is_published' => isset($_POST['is_published']) ? 1 : 0,
+                'is_bundle' => $isBundle, 'is_exclusive' => $isExclusive, 'is_new' => $isNewFlag,
             ];
-            $cols = array_merge($cols, ['name', 'slug', 'description', 'ingredients', 'size', 'category_id', 'is_published']);
+            $cols = array_merge($cols, ['name', 'slug', 'description', 'ingredients', 'size', 'category_id', 'is_published', 'is_bundle', 'is_exclusive', 'is_new']);
         }
 
         $set = implode(', ', array_map(fn($c) => "$c = ?", $cols));
@@ -134,12 +231,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// current primary image for the form
+// current primary image + full gallery for the form
 $imgUrl = '';
+$images = [];
 if (!$isNew) {
-    $s = db()->prepare('SELECT url FROM ' . tbl('product_images') . ' WHERE product_id = ? AND is_primary = 1 LIMIT 1');
-    $s->execute([$id]);
-    $imgUrl = (string) ($s->fetchColumn() ?: '');
+    $gi = db()->prepare('SELECT id, url, alt, is_primary, sort_order FROM ' . tbl('product_images') . ' WHERE product_id = ? ORDER BY is_primary DESC, sort_order');
+    $gi->execute([$id]);
+    $images = $gi->fetchAll();
+    foreach ($images as $im) { if ($im['is_primary']) { $imgUrl = $im['url']; break; } }
 }
 $v = fn(string $k, $d = '') => h($product[$k] ?? $d);
 
@@ -198,10 +297,14 @@ require __DIR__ . '/_nav.php';
       <label class="block text-sm mb-1">Ingredients</label>
       <textarea name="ingredients" rows="2" <?= $disabled ?> class="w-full px-3 py-2.5 rounded-lg border border-line focus:border-gold focus:outline-none disabled:bg-paper disabled:text-ink/50"><?= $v('ingredients') ?></textarea>
     </div>
+    <?php if ($isNew): ?>
     <div>
-      <label class="block text-sm mb-1">Primary image URL</label>
-      <input name="image_url" value="<?= h($imgUrl) ?>" <?= $disabled ?> class="w-full px-3 py-2.5 rounded-lg border border-line focus:border-gold focus:outline-none disabled:bg-paper disabled:text-ink/50">
+      <label class="block text-sm mb-1">Primary image URL <span class="text-ink/40">(optional — you can upload files after saving)</span></label>
+      <input name="image_url" value="" class="w-full px-3 py-2.5 rounded-lg border border-line focus:border-gold focus:outline-none">
     </div>
+    <?php elseif ($canFull): ?>
+    <div class="rounded-lg bg-mist px-3 py-2 text-xs text-ink/50">Manage product images (upload, remove, reorder, set primary) in the <strong>Images</strong> panel below.</div>
+    <?php endif; ?>
 
     <hr class="border-line">
     <p class="text-sm text-ink/50">Pricing &amp; stock <?= $canFull ? '' : '(this is what Sales can edit)' ?></p>
@@ -229,9 +332,22 @@ require __DIR__ . '/_nav.php';
       <input type="checkbox" name="is_on_offer" value="1" <?= !empty($product['is_on_offer']) ? 'checked' : '' ?>> On offer
     </label>
     <?php if ($canFull): ?>
-      <label class="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="is_published" value="1" <?= ($isNew || !empty($product['is_published'])) ? 'checked' : '' ?>> Published
-      </label>
+      <hr class="border-line">
+      <p class="text-sm text-ink/50">Collections</p>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="is_bundle" value="1" <?= !empty($product['is_bundle']) ? 'checked' : '' ?>> Bundle / set
+        </label>
+        <label class="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="is_exclusive" value="1" <?= !empty($product['is_exclusive']) ? 'checked' : '' ?>> Online exclusive
+        </label>
+        <label class="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="is_new" value="1" <?= !empty($product['is_new']) ? 'checked' : '' ?>> New arrival
+        </label>
+        <label class="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="is_published" value="1" <?= ($isNew || !empty($product['is_published'])) ? 'checked' : '' ?>> Published
+        </label>
+      </div>
     <?php endif; ?>
 
     <div class="flex gap-3 pt-2">
@@ -239,5 +355,51 @@ require __DIR__ . '/_nav.php';
       <a href="<?= url('/admin/products.php') ?>" class="px-5 py-2.5 rounded-full border border-line">Cancel</a>
     </div>
   </form>
+
+  <?php if (!$isNew && $canFull): ?>
+  <div class="mt-6 bg-white border border-line rounded-2xl p-6">
+    <h2 class="font-serif text-xl mb-4">Images</h2>
+
+    <!-- Upload -->
+    <form method="post" enctype="multipart/form-data" class="mb-6">
+      <?= csrf_field() ?>
+      <input type="hidden" name="id" value="<?= h($id) ?>">
+      <input type="hidden" name="action" value="upload_images">
+      <label class="block text-sm mb-1">Upload images <span class="text-ink/40">(JPG/PNG/WebP/GIF · up to 8 MB each · select several at once)</span></label>
+      <div class="flex items-center gap-3">
+        <input type="file" name="images[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple required
+               class="flex-1 text-sm file:mr-3 file:px-3 file:py-1.5 file:rounded-full file:border-0 file:bg-mist file:text-ink hover:file:bg-line">
+        <button class="px-4 py-2 rounded-full bg-ink text-paper text-sm hover:bg-goldink transition">Upload</button>
+      </div>
+    </form>
+
+    <!-- Gallery -->
+    <?php if (!$images): ?>
+      <p class="text-sm text-ink/50">No images yet — upload the first one above.</p>
+    <?php else: ?>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <?php foreach ($images as $idx => $im): $first = $idx === 0; $last = $idx === count($images) - 1; ?>
+          <div class="border border-line rounded-xl overflow-hidden <?= $im['is_primary'] ? 'ring-2 ring-gold' : '' ?>">
+            <div class="aspect-square bg-mist">
+              <img src="<?= h(img_url($im['url'])) ?>" alt="" class="w-full h-full object-cover" loading="lazy">
+            </div>
+            <div class="p-2 flex items-center justify-between gap-1">
+              <?php if ($im['is_primary']): ?>
+                <span class="text-[10px] uppercase tracking-wider text-gold font-semibold">Primary</span>
+              <?php else: ?>
+                <form method="post" class="inline"><?= csrf_field() ?><input type="hidden" name="id" value="<?= h($id) ?>"><input type="hidden" name="action" value="set_primary"><input type="hidden" name="image_id" value="<?= h($im['id']) ?>"><button class="text-[11px] text-goldink underline hover:opacity-70">Set primary</button></form>
+              <?php endif; ?>
+              <div class="flex items-center gap-1.5 text-ink/50">
+                <?php if (!$first): ?><form method="post" class="inline"><?= csrf_field() ?><input type="hidden" name="id" value="<?= h($id) ?>"><input type="hidden" name="action" value="move_image"><input type="hidden" name="image_id" value="<?= h($im['id']) ?>"><input type="hidden" name="dir" value="up"><button title="Move earlier" class="hover:text-ink">↑</button></form><?php endif; ?>
+                <?php if (!$last): ?><form method="post" class="inline"><?= csrf_field() ?><input type="hidden" name="id" value="<?= h($id) ?>"><input type="hidden" name="action" value="move_image"><input type="hidden" name="image_id" value="<?= h($im['id']) ?>"><input type="hidden" name="dir" value="down"><button title="Move later" class="hover:text-ink">↓</button></form><?php endif; ?>
+                <form method="post" class="inline" onsubmit="return confirm('Remove this image?')"><?= csrf_field() ?><input type="hidden" name="id" value="<?= h($id) ?>"><input type="hidden" name="action" value="delete_image"><input type="hidden" name="image_id" value="<?= h($im['id']) ?>"><button title="Remove" class="text-red-600 hover:opacity-70">✕</button></form>
+              </div>
+            </div>
+          </div>
+        <?php endforeach; ?>
+      </div>
+    <?php endif; ?>
+  </div>
+  <?php endif; ?>
 </div>
 <?php require __DIR__ . '/../partials/footer.php';
