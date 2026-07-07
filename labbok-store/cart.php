@@ -103,16 +103,32 @@ require __DIR__ . '/partials/header.php';
       <div>
         <div class="border border-line p-6 sticky top-24">
           <h2 class="text-[12px] uppercase tracking-[0.1em] font-semibold text-ink mb-6">Përmbledhja e porosisë</h2>
+          <?php
+            $shipCart = shipping_for($subtotal);
+            $freeT    = (float) setting('free_shipping_threshold', 0);
+            $awayCart = ($freeT > 0 && $subtotal > 0 && $subtotal < $freeT) ? $freeT - $subtotal : 0;
+            $pct      = $freeT > 0 ? min(100, (int) round($subtotal / $freeT * 100)) : 0;
+          ?>
+          <?php if ($freeT > 0 && $subtotal > 0): ?>
+            <div class="mb-6">
+              <?php if ($awayCart > 0): ?>
+                <p class="text-[12px] text-ink/60 mb-2">Shto edhe <span class="font-semibold text-ink"><?= money($awayCart) ?></span> për <span class="text-goldink">transport falas</span>.</p>
+              <?php else: ?>
+                <p class="text-[12px] text-goldink mb-2 font-medium">✓ Ke fituar transport falas!</p>
+              <?php endif; ?>
+              <div class="h-1 bg-line overflow-hidden"><div class="h-full bg-gold transition-all duration-500" style="width:<?= $pct ?>%"></div></div>
+            </div>
+          <?php endif; ?>
           <div class="space-y-3 text-[14px] mb-6">
             <div class="flex justify-between text-ink/60">
               <span>Nëntotali</span><span><?= money($subtotal) ?></span>
             </div>
             <div class="flex justify-between text-ink/60">
-              <span>Transporti</span><span class="text-[12px]">Llogaritet në arkëtim</span>
+              <span>Transporti</span><span><?= $shipCart > 0 ? money($shipCart) : 'Falas' ?></span>
             </div>
           </div>
           <div class="border-t border-line pt-4 flex justify-between text-[15px] font-semibold text-ink mb-6">
-            <span>Totali</span><span><?= money($subtotal) ?></span>
+            <span>Totali</span><span><?= money($subtotal + $shipCart) ?></span>
           </div>
           <a href="<?= url('/checkout.php') ?>" class="block w-full py-4 bg-ink text-white text-center text-[12px] uppercase tracking-[0.12em] font-semibold hover:bg-ink/80 transition-colors">
             Vazhdo në arkëtim

@@ -43,7 +43,10 @@ accounts + order tracking, a role-based admin back-office with audit logging, op
 - `includes/audit.php` — `audit_log()`.
 - `install.php` — one-time first-Superadmin setup (self-disables afterward).
 - `admin/` — back-office (products, categories, orders+tracking, users, audit, login activity).
-- `database/` — `labbok_schema.sql` then `labbok_seed_catalog.sql` + `labbok_gr_seed.sql`.
+- `database/` — import in order: `labbok_schema.sql`, `labbok_seed_catalog.sql`,
+  `labbok_gr_seed.sql`, `labbok_concerns_seed.sql`, then **`labbok_migration_2026_07.sql`**
+  (adds the settings table + order/product columns and converts seeded EUR prices to
+  Albanian Lek — the seeds themselves are still in EUR, so this migration is required).
 
 ## Brand / data notes
 - The real brand is **Labbok Cyprus** (labbokcy.com, a Shopify store by Apus Pharm Ltd,
