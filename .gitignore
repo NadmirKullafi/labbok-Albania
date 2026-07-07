@@ -19,3 +19,20 @@ labbok-store.zip
 
 # Saved copy of the live brand site (large)
 labbokcy.com/
+
+# Scraped site mirrors / offline copies (large; biologique-recherche is third-party IP — never commit)
+/labbok.gr/
+/www.biologique-recherche.com/
+/*.htm
+
+# Local scratch at repo root: archives, media, scraped handles, misc downloads
+/*.zip
+/*.mp4
+/Photo 2.png
+/logo_1-removebg-preview_180x.webp
+/gr_handles.txt
+/have_handles.txt
+/ziOzkW20
+
+# Superpowers tooling
+/.superpowers/

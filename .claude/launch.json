@@ -2,6 +2,12 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "labbok-dev (Documents source)",
+      "runtimeExecutable": "C:/xampp/php/php.exe",
+      "runtimeArgs": ["-S", "127.0.0.1:8088", "-t", "C:/Users/User/Documents/Claude/Projects/Labook Albania"],
+      "port": 8088
+    },
+    {
       "name": "labbok-store (PHP built-in server)",
       "runtimeExecutable": "C:/xampp/php/php.exe",
       "runtimeArgs": ["-S", "127.0.0.1:8080", "-t", "C:/xampp/htdocs"],
@@ -11,13 +17,15 @@
       "name": "Apache (XAMPP)",
       "runtimeExecutable": "C:/xampp/apache/bin/httpd.exe",
       "runtimeArgs": ["-d", "C:/xampp/apache"],
-      "port": 80
+      "port": 80,
+      "autoPort": false
     },
     {
       "name": "MySQL / MariaDB (XAMPP)",
       "runtimeExecutable": "C:/xampp/mysql/bin/mysqld.exe",
       "runtimeArgs": ["--defaults-file=C:/xampp/mysql/bin/my.ini"],
-      "port": 3306
+      "port": 3306,
+      "autoPort": false
     }
   ]
 }
