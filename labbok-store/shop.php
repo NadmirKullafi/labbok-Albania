@@ -38,6 +38,16 @@ if ($concernSlug !== '') {
     $activeConcern = $cs->fetch() ?: null;
 }
 
+// Collection filters (mutually exclusive; first matching wins).
+$flags = [
+    'offer'     => ['col' => 'p.is_on_offer',  'label' => 'Oferta'],
+    'bundle'    => ['col' => 'p.is_bundle',     'label' => 'Set & Bundle'],
+    'exclusive' => ['col' => 'p.is_exclusive',  'label' => 'Online Exclusive'],
+    'new'       => ['col' => 'p.is_new',        'label' => 'Të reja'],
+];
+$activeFlag = '';
+foreach ($flags as $fk => $fm) { if (!empty($_GET[$fk])) { $activeFlag = $fk; break; } }
+
 $sql = 'SELECT p.id, p.name, p.price, p.old_price, p.is_on_offer, p.stock_qty,
                (SELECT url FROM ' . tbl('product_images') . ' i WHERE i.product_id = p.id ORDER BY is_primary DESC LIMIT 1) AS img
         FROM ' . tbl('products') . ' p
@@ -59,7 +69,9 @@ if ($q !== '') {
     $params[] = '%' . $q . '%';
     $params[] = '%' . $q . '%';
 }
-$sql .= ' ORDER BY p.name';
+if ($activeFlag) { $sql .= ' AND ' . $flags[$activeFlag]['col'] . ' = 1'; }
+// "New" reads best newest-first; everything else stays alphabetical.
+$sql .= $activeFlag === 'new' ? ' ORDER BY p.created_at DESC, p.name' : ' ORDER BY p.name';
 $stmt = db()->prepare($sql);
 $stmt->execute($params);
 $products = $stmt->fetchAll();
@@ -68,6 +80,7 @@ $wish = wishlist_items();
 $activeName = 'Të gjitha produktet';
 foreach ($cats as $c) { if ($c['slug'] === $catSlug) { $activeName = $c['name']; break; } }
 if ($seasonSlugs && isset($seasonMeta[$seasonKey])) { $activeName = 'Koleksioni i ' . $seasonMeta[$seasonKey]['label']; }
+if ($activeFlag) { $activeName = $flags[$activeFlag]['label']; }
 if ($activeConcern) { $activeName = $activeConcern['name']; }
 if ($q !== '') { $activeName = 'Rezultate për “' . $q . '”'; }
 
@@ -127,6 +140,16 @@ require __DIR__ . '/partials/header.php';
           <?php foreach ($cats as $c): if (!$c['n']) continue; ?>
             <a href="<?= url('/shop.php?cat=' . urlencode($c['slug'])) ?>" class="flex items-center justify-between py-3 border-b border-line text-[13px] <?= $catSlug === $c['slug'] ? 'text-ink font-semibold' : 'text-ink/55 hover:text-ink' ?> transition-colors">
               <span><?= h($c['name']) ?></span><span class="text-[11px] text-ink/30"><?= (int) $c['n'] ?></span>
+            </a>
+          <?php endforeach; ?>
+        </nav>
+
+        <h2 class="text-[11px] uppercase tracking-[0.12em] font-semibold text-ink/40 mt-8 mb-4">Koleksione</h2>
+        <nav class="flex flex-col">
+          <?php foreach ($flags as $fk => $fm): ?>
+            <a href="<?= url('/shop.php?' . $fk . '=1') ?>" class="flex items-center justify-between py-3 border-b border-line text-[13px] <?= $activeFlag === $fk ? 'text-ink font-semibold' : 'text-ink/55 hover:text-ink' ?> transition-colors">
+              <span><?= h($fm['label']) ?></span>
+              <?php if ($fk === 'exclusive'): ?><span class="text-[10px] text-gold">★</span><?php endif; ?>
             </a>
           <?php endforeach; ?>
         </nav>

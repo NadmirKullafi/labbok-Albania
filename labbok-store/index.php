@@ -3,6 +3,7 @@ require __DIR__ . '/app.php';
 
 $schemaOk = true;
 $icons = $shopByCategory = $seasons = $essentials = $concerns = [];
+$offers = $bundles = $exclusives = [];
 $wish = wishlist_items();
 
 // Seasonal collection metadata (labels/gradients/icons) — products are auto-selected
@@ -21,13 +22,20 @@ $seasonIcons = [
 ];
 
 try {
-    $icons = db()->query(
-        'SELECT p.id, p.name, p.price, p.old_price, p.is_on_offer, p.size, p.description,
-                (SELECT url FROM ' . tbl('product_images') . ' i WHERE i.product_id = p.id ORDER BY is_primary DESC LIMIT 1) AS img
-         FROM ' . tbl('products') . ' p
-         WHERE p.is_published = 1
-         ORDER BY p.is_on_offer DESC, p.created_at DESC LIMIT 8'
-    )->fetchAll();
+    // Collection rows for the storefront. $cond/$order/$lim are code-controlled
+    // (never user input), so they're safe to interpolate.
+    $collQuery = function (string $cond, int $lim, string $order) {
+        return db()->query(
+            'SELECT p.id, p.name, p.price, p.old_price, p.is_on_offer, p.is_new, p.is_exclusive, p.is_bundle, p.stock_qty,
+                    (SELECT url FROM ' . tbl('product_images') . ' i WHERE i.product_id = p.id ORDER BY is_primary DESC LIMIT 1) AS img
+             FROM ' . tbl('products') . " p WHERE p.is_published = 1 AND $cond ORDER BY $order LIMIT $lim"
+        )->fetchAll();
+    };
+    $icons = $collQuery('p.is_new = 1', 8, 'p.created_at DESC');
+    if (!$icons) { $icons = $collQuery('1 = 1', 8, 'p.created_at DESC'); }
+    $offers     = $collQuery('p.is_on_offer = 1 AND p.old_price IS NOT NULL', 8, 'p.name');
+    $bundles    = $collQuery('p.is_bundle = 1', 8, 'p.name');
+    $exclusives = $collQuery('p.is_exclusive = 1', 4, 'p.name');
 
     // ── Shop by category — curated six tiles (Pastrues/Locionist/Serum/Krem/Buzë/Sy) ──
     $catDefs = [
@@ -194,7 +202,37 @@ require __DIR__ . '/partials/header.php';
   </div>
 </section>
 
-<!-- ══ 2) SEASONAL COLLECTIONS ══ -->
+<!-- ══ 2) NEW ARRIVALS ══ -->
+<?php if ($icons): ?>
+<section class="max-w-[1400px] mx-auto px-6 py-20">
+  <p class="text-center text-[11px] uppercase tracking-[0.3em] text-ink/40 mb-3">Sapo mbërritën</p>
+  <h2 class="text-center font-serif font-light text-[clamp(1.8rem,3.5vw,2.6rem)] text-ink mb-14">Të rejat tona</h2>
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
+    <?php foreach ($icons as $p) require __DIR__ . '/partials/product_card.php'; ?>
+  </div>
+  <div class="text-center mt-14">
+    <a href="<?= url('/shop.php?new=1') ?>" class="inline-block px-9 py-3 border border-ink/70 text-[11px] uppercase tracking-[0.18em] font-medium text-ink hover:bg-ink hover:text-white transition-colors rounded-full">Shiko të rejat</a>
+  </div>
+</section>
+<?php endif; ?>
+
+<!-- ══ OFFERS ══ -->
+<?php if ($offers): ?>
+<section class="bg-sand py-20">
+  <div class="max-w-[1400px] mx-auto px-6">
+    <p class="text-center text-[11px] uppercase tracking-[0.3em] text-ink/40 mb-3">Çmime të veçanta</p>
+    <h2 class="text-center font-serif font-light text-[clamp(1.8rem,3.5vw,2.6rem)] text-ink mb-14">Oferta</h2>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
+      <?php foreach ($offers as $p) require __DIR__ . '/partials/product_card.php'; ?>
+    </div>
+    <div class="text-center mt-14">
+      <a href="<?= url('/shop.php?offer=1') ?>" class="inline-block px-9 py-3 border border-ink/70 text-[11px] uppercase tracking-[0.18em] font-medium text-ink hover:bg-ink hover:text-white transition-colors rounded-full">Të gjitha ofertat</a>
+    </div>
+  </div>
+</section>
+<?php endif; ?>
+
+<!-- ══ 3) SEASONAL COLLECTIONS ══ -->
 <section class="bg-sand py-20">
   <div class="max-w-[1400px] mx-auto px-6">
     <p class="text-center text-[11px] uppercase tracking-[0.3em] text-ink/40 mb-3">Koleksionet</p>
@@ -236,49 +274,43 @@ require __DIR__ . '/partials/header.php';
   </div>
 </section>
 
-<!-- ══ NEW ARRIVALS / ONLINE EXCLUSIVE ══ -->
-<?php if ($icons): ?>
+<!-- ══ BUNDLES / SETS ══ -->
+<?php if ($bundles): ?>
 <section class="max-w-[1400px] mx-auto px-6 py-20">
-  <h2 class="text-center text-[15px] md:text-[16px] uppercase tracking-[0.28em] font-medium text-ink mb-14">Të rejat tona</h2>
+  <p class="text-center text-[11px] uppercase tracking-[0.3em] text-ink/40 mb-3">Kurse të plota</p>
+  <h2 class="text-center font-serif font-light text-[clamp(1.8rem,3.5vw,2.6rem)] text-ink mb-14">Set &amp; Bundle</h2>
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
-    <?php foreach ($icons as $p):
-      $desc = trim((string)($p['size'] ?? ''));
-      if ($desc === '') { $desc = trim(preg_replace('/\s+/', ' ', strip_tags((string)($p['description'] ?? '')))); }
-      if (function_exists('mb_strimwidth') && $desc !== '') { $desc = mb_strimwidth($desc, 0, 42, '…', 'UTF-8'); }
-      $saved = in_array($p['id'], $wish, true);
-    ?>
-      <article class="product-card group text-center">
-        <a href="<?= url('/product.php?id=' . urlencode($p['id'])) ?>" class="relative block aspect-square bg-white border border-line/60 overflow-hidden">
-          <span class="absolute top-3 left-3 z-10 text-ink text-[10px] uppercase tracking-[0.16em] font-semibold">I ri</span>
-          <span class="absolute top-3 right-3 z-10 text-gold text-[9px] uppercase tracking-[0.14em] font-semibold">Online Exclusive</span>
-          <?php if ($p['img']): ?>
-            <img src="<?= h(img_url($p['img'])) ?>" alt="<?= h($p['name']) ?>" class="w-full h-full object-contain p-7">
-          <?php endif; ?>
-        </a>
-        <div class="pt-5 pb-2 px-1">
-          <div class="flex items-center justify-center gap-2">
-            <h3 class="text-[12px] font-semibold uppercase tracking-[0.12em] text-ink leading-snug">
-              <a href="<?= url('/product.php?id=' . urlencode($p['id'])) ?>" class="hover:opacity-60 transition-opacity"><?= h($p['name']) ?></a>
-            </h3>
-            <form method="post" action="<?= url('/wishlist.php') ?>">
-              <?= csrf_field() ?>
-              <input type="hidden" name="action" value="toggle">
-              <input type="hidden" name="product_id" value="<?= h($p['id']) ?>">
-              <input type="hidden" name="back" value="/index.php">
-              <button aria-label="Të preferuarat" class="text-[13px] leading-none <?= $saved ? 'text-gold' : 'text-ink/25 hover:text-gold' ?> transition-colors">★</button>
-            </form>
-          </div>
-          <?php if ($desc !== ''): ?>
-            <p class="text-[10px] mt-2 text-ink/45 uppercase tracking-[0.14em] leading-relaxed"><?= h($desc) ?></p>
-          <?php endif; ?>
-        </div>
-      </article>
-    <?php endforeach; ?>
+    <?php foreach ($bundles as $p) require __DIR__ . '/partials/product_card.php'; ?>
   </div>
   <div class="text-center mt-14">
-    <a href="<?= url('/shop.php') ?>" class="inline-block px-9 py-3 border border-ink/70 text-[11px] uppercase tracking-[0.18em] font-medium text-ink hover:bg-ink hover:text-white transition-colors rounded-full">
-      Shiko të gjitha
-    </a>
+    <a href="<?= url('/shop.php?bundle=1') ?>" class="inline-block px-9 py-3 border border-ink/70 text-[11px] uppercase tracking-[0.18em] font-medium text-ink hover:bg-ink hover:text-white transition-colors rounded-full">Të gjitha setet</a>
+  </div>
+</section>
+<?php endif; ?>
+
+<!-- ══ ONLINE EXCLUSIVE ══ -->
+<?php if ($exclusives): ?>
+<section class="bg-clay text-white py-20">
+  <div class="max-w-[1400px] mx-auto px-6">
+    <p class="text-center text-[11px] uppercase tracking-[0.3em] text-gold mb-3">Vetëm online</p>
+    <h2 class="text-center font-serif font-light text-[clamp(1.8rem,3.5vw,2.6rem)] mb-14">Online Exclusive</h2>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
+      <?php foreach ($exclusives as $p): ?>
+        <a href="<?= url('/product.php?id=' . urlencode($p['id'])) ?>" class="group block">
+          <div class="relative overflow-hidden bg-white/5" style="aspect-ratio:4/5;">
+            <?php if (!empty($p['img'])): ?>
+              <img src="<?= h(img_url($p['img'])) ?>" alt="<?= h($p['name']) ?>" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+            <?php endif; ?>
+            <span class="absolute top-3 right-3 text-gold text-[9px] uppercase tracking-[0.14em] font-semibold">★ Exclusive</span>
+          </div>
+          <h3 class="mt-4 text-[13px] font-medium leading-snug"><?= h($p['name']) ?></h3>
+          <p class="text-[13px] text-white/60 mt-1"><?= money($p['price']) ?></p>
+        </a>
+      <?php endforeach; ?>
+    </div>
+    <div class="text-center mt-14">
+      <a href="<?= url('/shop.php?exclusive=1') ?>" class="inline-block px-9 py-3 border border-white/50 text-[11px] uppercase tracking-[0.18em] font-medium text-white hover:bg-white hover:text-ink transition-colors rounded-full">Shiko të gjitha</a>
+    </div>
   </div>
 </section>
 <?php endif; ?>
