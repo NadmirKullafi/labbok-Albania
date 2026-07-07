@@ -4,8 +4,9 @@
     {
       "name": "labbok-dev (Documents source)",
       "runtimeExecutable": "C:/xampp/php/php.exe",
-      "runtimeArgs": ["-S", "127.0.0.1:8088", "-t", "C:/Users/User/Documents/Claude/Projects/Labook Albania"],
-      "port": 8088
+      "runtimeArgs": ["-S", "127.0.0.1:5500", "-t", "C:/Users/User/Documents/Claude/Projects/Labook Albania"],
+      "port": 5500,
+      "autoPort": true
     },
     {
       "name": "labbok-store (PHP built-in server)",
