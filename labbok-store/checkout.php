@@ -36,8 +36,10 @@ foreach (array_diff($ids, $foundIds) as $missingId) {
     $notices[] = 'Një artikull në shportën tuaj nuk është më i disponueshëm dhe u hoq.';
 }
 
-$shipping = 0.0; // flat — adjust to your rates later
+$shipping = shipping_for($subtotal); // admin-configured flat rate + free-shipping threshold
 $total = $subtotal + $shipping;
+$freeThreshold = (float) setting('free_shipping_threshold', 0);
+$awayFromFree = ($freeThreshold > 0 && $subtotal > 0 && $subtotal < $freeThreshold) ? $freeThreshold - $subtotal : 0.0;
 
 $u = current_user();
 $error = null;
@@ -82,7 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'place
                 db()->prepare(
                     'INSERT INTO ' . tbl('orders') .
                     ' (id,order_number,customer_id,status,subtotal,shipping,total,currency,shipping_address) VALUES (?,?,?,?,?,?,?,?,?)'
-                )->execute([$orderId, order_number(), $u['id'] ?? null, 'pending', $subtotal, $shipping, $total, 'EUR', $addr]);
+                )->execute([$orderId, order_number(), $u['id'] ?? null, 'pending', $subtotal, $shipping, $total, store_currency(), $addr]);
 
                 $insItem = db()->prepare('INSERT INTO ' . tbl('order_items') . ' (id,order_id,product_id,name_snapshot,unit_price_snapshot,qty) VALUES (?,?,?,?,?,?)');
                 foreach ($lines as $ln) {
@@ -161,6 +163,9 @@ if (isset($_GET['done'])):
     <?php endforeach; ?>
     <div class="flex justify-between text-sm mt-3"><span class="text-ink/50">Nëntotali</span><span><?= money($subtotal) ?></span></div>
     <div class="flex justify-between text-sm"><span class="text-ink/50">Transporti</span><span><?= $shipping > 0 ? money($shipping) : 'Falas' ?></span></div>
+    <?php if ($awayFromFree > 0): ?>
+      <p class="text-[12px] text-goldink mt-1">Shto edhe <?= money($awayFromFree) ?> për transport falas.</p>
+    <?php endif; ?>
     <div class="flex justify-between font-medium mt-2 pt-2 border-t border-line"><span>Totali</span><span><?= money($total) ?></span></div>
   </aside>
 </div>

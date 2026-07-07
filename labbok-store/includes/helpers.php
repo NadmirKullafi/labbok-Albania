@@ -73,12 +73,72 @@ function slugify(string $s): string
 }
 
 /** Format a price in the store currency. */
-function money($amount, string $currency = 'EUR'): string
+function money($amount, ?string $currency = null): string
 {
+    $currency = $currency ?: store_currency();
     if ($currency === 'EUR') {
         return '€' . number_format((float) $amount, 2, '.', ',');
     }
+    if ($currency === 'ALL') {
+        // Albanian Lek: no decimals, dot as thousands separator, trailing "L".
+        return number_format((float) $amount, 0, ',', '.') . ' L';
+    }
     return number_format((float) $amount, 2, '.', ',') . ' ' . $currency;
+}
+
+// ── Operational settings (labbok_settings key/value store) ───────────────
+/** Internal by-reference cache so set_setting() can invalidate within a request. */
+function &_settings_cache()
+{
+    static $cache = null;
+    return $cache;
+}
+
+/** Read a setting, falling back to $default when absent (or on any DB error). */
+function setting(string $key, $default = null)
+{
+    $cache = &_settings_cache();
+    if ($cache === null) {
+        $cache = [];
+        try {
+            foreach (db()->query('SELECT `key`, `value` FROM ' . tbl('settings')) as $row) {
+                $cache[$row['key']] = $row['value'];
+            }
+        } catch (\Throwable $e) {
+            $cache = []; // settings table not migrated yet — callers use defaults
+        }
+    }
+    return array_key_exists($key, $cache) ? $cache[$key] : $default;
+}
+
+/** Upsert a setting and refresh the in-request cache. */
+function set_setting(string $key, $value): void
+{
+    db()->prepare(
+        'INSERT INTO ' . tbl('settings') . ' (`key`, `value`) VALUES (?, ?)' .
+        ' ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)'
+    )->execute([$key, (string) $value]);
+    $cache = &_settings_cache();
+    if (is_array($cache)) $cache[$key] = (string) $value;
+}
+
+/** The store's active display/checkout currency (default Albanian Lek). */
+function store_currency(): string
+{
+    return (string) setting('currency', 'ALL');
+}
+
+/**
+ * Shipping cost for a given subtotal, per the admin-configured flat rate and
+ * free-shipping threshold. Empty cart ships free; at/above the threshold, free.
+ */
+function shipping_for(float $subtotal): float
+{
+    if ($subtotal <= 0) return 0.0;
+    $flat = (float) setting('shipping_flat', 300);
+    $free = (float) setting('free_shipping_threshold', 0);
+    if ($free > 0 && $subtotal >= $free) return 0.0;
+    return max(0.0, $flat);
 }
 
 /**

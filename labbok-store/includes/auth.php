@@ -52,6 +52,7 @@ function can_manage_catalog(): bool { return in_array(user_role(), ['admin', 'su
 function can_create_order(): bool   { return is_staff(); }
 function can_delete_order(): bool   { return user_role() === 'superadmin'; }     // SA only
 function can_view_audit(): bool     { return in_array(user_role(), ['admin', 'superadmin'], true); }
+function can_manage_settings(): bool { return in_array(user_role(), ['admin', 'superadmin'], true); } // shipping/currency config
 function can_view_superadmin_audit(): bool { return user_role() === 'superadmin'; }
 
 /** Whether the current user may assign $targetRole to someone. */
