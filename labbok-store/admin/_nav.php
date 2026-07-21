@@ -12,6 +12,7 @@ $link = function (string $file, string $label) use ($here) {
       $link('index.php', 'Dashboard');
       $link('products.php', 'Products');
       if (can_manage_catalog()) $link('categories.php', 'Categories');
+      if (can_manage_catalog()) $link('locations.php', 'Locations');
       $link('orders.php', 'Orders');
       if (can_create_order()) $link('order-create.php', 'New order');
       $link('messages.php', 'Messages');
