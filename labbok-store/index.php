@@ -2,7 +2,7 @@
 require __DIR__ . '/app.php';
 
 $schemaOk = true;
-$featured = $shopByCategory = $seasons = $essentials = $concerns = [];
+$featured = $shopByCategory = $seasons = $essentials = $concerns = $locations = [];
 $wish = wishlist_items();
 
 // Seasonal collection metadata (labels/gradients/icons) — products are auto-selected
@@ -132,6 +132,13 @@ try {
     // Skin-concern tiles — real data from labbok_concerns (see database/labbok_concerns_seed.sql)
     $concerns = db()->query(
         'SELECT name, slug, image FROM ' . tbl('concerns') . ' WHERE is_active = 1 ORDER BY sort_order'
+    )->fetchAll();
+
+    // Store/pharmacy locations for the "Na gjeni" section — admin-managed (see admin/locations.php)
+    $locations = db()->query(
+        'SELECT name, address, city, hours, phone, maps_url, photo, type
+           FROM ' . tbl('locations') . '
+          WHERE is_active = 1 ORDER BY sort_order, name'
     )->fetchAll();
 } catch (Throwable $e) {
     // Degrade gracefully for the visitor (likely cause: schema not imported yet),
@@ -378,27 +385,98 @@ require __DIR__ . '/partials/header.php';
 </section>
 <?php endif; ?>
 
-<!-- ══ 5) CLINIC / LOCATION — "Na gjeni" ══ -->
-<section id="na-gjeni" class="relative overflow-hidden" style="height:64vh;min-height:440px;">
-  <img src="<?= url('/assets/stock/na-gjeni.jpg') ?>" alt="LABBOK" class="absolute inset-0 w-full h-full object-cover" style="object-position:center 35%;">
-  <div class="absolute inset-0 bg-ink/55"></div>
-  <div class="relative h-full max-w-[1400px] mx-auto px-6 flex flex-col items-center justify-center text-center text-white">
-    <p class="text-[11px] tracking-[0.3em] uppercase text-white/70 mb-4">Na gjeni</p>
-    <h2 class="font-serif font-light text-[clamp(1.9rem,4vw,2.8rem)] leading-snug mb-4"><?= h(CONTACT_ADDRESS) ?></h2>
-    <p class="text-white/80 text-[14px] mb-8"><?= h(CONTACT_PHONE) ?> · <?= h(CONTACT_EMAIL) ?></p>
-    <div class="flex flex-wrap items-center justify-center gap-4">
-      <a href="<?= h(CONTACT_MAPS_URL) ?>" class="inline-block px-8 py-3.5 rounded-full bg-white text-ink text-[11px] uppercase tracking-[0.14em] font-semibold hover:bg-white/90 transition-colors">
-        Shiko hartën
-      </a>
-      <a href="<?= url('/shop.php') ?>" class="inline-block px-8 py-3.5 rounded-full border border-white/70 text-[11px] uppercase tracking-[0.14em] font-semibold hover:bg-white hover:text-ink transition-colors">
-        Blej online
-      </a>
-    </div>
-    <p class="text-white/55 text-[11px] uppercase tracking-[0.1em] mt-8">
+<!-- ══ 5) WHERE TO FIND US — real photos, admin-managed ══ -->
+<?php if ($locations): $single = count($locations) === 1; ?>
+<section id="na-gjeni" class="bg-white py-20">
+  <div class="max-w-[1400px] mx-auto px-6">
+    <p class="text-center text-[11px] uppercase tracking-[0.3em] text-ink/40 mb-3">Na gjeni</p>
+    <h2 class="text-center font-serif font-light text-[clamp(1.8rem,3.5vw,2.6rem)] text-ink mb-14">
+      Ku të na gjeni
+    </h2>
+
+    <?php if ($single): $loc = $locations[0]; ?>
+      <!-- One location: large split panel -->
+      <div class="grid md:grid-cols-[1.15fr,1fr] gap-10 lg:gap-16 items-center">
+        <div class="relative overflow-hidden bg-mist" style="aspect-ratio:4/3;">
+          <?php if ($loc['photo']): ?>
+            <img src="<?= h(img_url($loc['photo'])) ?>" alt="<?= h($loc['name']) ?>"
+                 class="w-full h-full object-cover">
+          <?php else: ?>
+            <div class="absolute inset-0 flex items-center justify-center text-ink/25 font-serif text-2xl">LABBOK</div>
+          <?php endif; ?>
+        </div>
+        <div>
+          <?php if ($loc['type'] === 'pharmacy'): ?>
+            <span class="inline-block mb-3 px-3 py-1 border border-line text-[10px] uppercase tracking-[0.14em] text-ink/50">Farmaci</span>
+          <?php endif; ?>
+          <h3 class="font-serif font-light text-[clamp(1.6rem,3vw,2.2rem)] text-ink mb-4"><?= h($loc['name']) ?></h3>
+          <p class="text-[15px] text-ink/70 leading-relaxed mb-1">
+            <?= h(trim($loc['address'] . ', ' . $loc['city'], ' ,')) ?>
+          </p>
+          <?php if ($loc['hours']): ?>
+            <p class="text-[14px] text-ink/50 mb-1"><?= h($loc['hours']) ?></p>
+          <?php endif; ?>
+          <?php if ($loc['phone']): ?>
+            <p class="text-[14px] text-ink/50 mb-6">
+              <a href="tel:<?= h(preg_replace('/[^0-9+]/', '', $loc['phone'])) ?>" class="hover:text-ink transition-colors"><?= h($loc['phone']) ?></a>
+            </p>
+          <?php endif; ?>
+          <div class="flex flex-wrap gap-3 mt-6">
+            <?php if ($loc['maps_url']): ?>
+              <a href="<?= h($loc['maps_url']) ?>" target="_blank" rel="noopener noreferrer"
+                 class="inline-block px-8 py-3.5 rounded-full bg-ink text-white text-[11px] uppercase tracking-[0.14em] font-semibold hover:bg-goldink transition-colors">
+                Shiko hartën
+              </a>
+            <?php endif; ?>
+            <a href="<?= url('/shop.php') ?>"
+               class="inline-block px-8 py-3.5 rounded-full border border-ink/70 text-ink text-[11px] uppercase tracking-[0.14em] font-semibold hover:bg-ink hover:text-white transition-colors">
+              Blej online
+            </a>
+          </div>
+        </div>
+      </div>
+
+    <?php else: ?>
+      <!-- Two or more: card grid -->
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        <?php foreach ($locations as $loc): ?>
+          <div class="group">
+            <div class="relative overflow-hidden bg-mist mb-5" style="aspect-ratio:4/3;">
+              <?php if ($loc['photo']): ?>
+                <img src="<?= h(img_url($loc['photo'])) ?>" alt="<?= h($loc['name']) ?>"
+                     class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+              <?php else: ?>
+                <div class="absolute inset-0 flex items-center justify-center text-ink/25 font-serif text-2xl">LABBOK</div>
+              <?php endif; ?>
+              <?php if ($loc['type'] === 'pharmacy'): ?>
+                <span class="absolute top-3 left-3 bg-white/90 px-2 py-1 text-ink text-[9px] uppercase tracking-[0.14em] font-semibold">Farmaci</span>
+              <?php endif; ?>
+            </div>
+            <h3 class="text-[15px] font-medium text-ink mb-1"><?= h($loc['name']) ?></h3>
+            <p class="text-[13px] text-ink/60 leading-relaxed"><?= h(trim($loc['address'] . ', ' . $loc['city'], ' ,')) ?></p>
+            <?php if ($loc['hours']): ?><p class="text-[12px] text-ink/40 mt-1"><?= h($loc['hours']) ?></p><?php endif; ?>
+            <?php if ($loc['phone']): ?>
+              <p class="text-[12px] text-ink/40 mt-0.5">
+                <a href="tel:<?= h(preg_replace('/[^0-9+]/', '', $loc['phone'])) ?>" class="hover:text-ink transition-colors"><?= h($loc['phone']) ?></a>
+              </p>
+            <?php endif; ?>
+            <?php if ($loc['maps_url']): ?>
+              <a href="<?= h($loc['maps_url']) ?>" target="_blank" rel="noopener noreferrer"
+                 class="inline-block mt-4 text-[11px] uppercase tracking-[0.14em] text-ink border-b border-ink/30 pb-0.5 hover:border-ink transition-colors">
+                Shiko hartën
+              </a>
+            <?php endif; ?>
+          </div>
+        <?php endforeach; ?>
+      </div>
+    <?php endif; ?>
+
+    <p class="text-center text-ink/45 text-[11px] uppercase tracking-[0.1em] mt-14">
       Na gjeni edhe online 24/7, ose në Instagram <?= h(INSTAGRAM_HANDLE) ?>
     </p>
   </div>
 </section>
+<?php endif; ?>
 
 <?php endif; ?>
 <?php require __DIR__ . '/partials/footer.php';
