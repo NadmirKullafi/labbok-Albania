@@ -33,6 +33,7 @@ $flash = flash();
           dark:    '#f7f3ec',
           clay:    '#3d3024',  // dark-brown footer / bands
           sand:    '#f3ede3',  // warm section background
+          nude:    '#e8ddd0',  // carousel band — one step deeper than sand
         }
       }}
     }
@@ -52,66 +53,112 @@ $flash = flash();
     /* Card hover lift — matches BR subtle scale */
     .product-card img { transition: transform .4s ease; }
     .product-card:hover img { transform: scale(1.03); }
+
+    /* ── Fixed top stack: transparent over a hero, solid otherwise ── */
+    #siteTop { --top-fg: #ffffff; }
+    #siteTop.is-solid,
+    #siteTop.search-open,
+    #siteTop:hover,
+    #siteTop:focus-within { --top-fg: #2a2118; }
+
+    #siteTop .top-bg { opacity: 0; transition: opacity .3s ease; }
+    #siteTop.is-solid .top-bg,
+    #siteTop.search-open .top-bg,
+    #siteTop:hover .top-bg,
+    #siteTop:focus-within .top-bg { opacity: 1; }
+
+    #siteTop .top-fg,
+    #siteTop .nav-link { color: var(--top-fg); transition: color .3s ease; }
+    #siteTop .top-line { background: var(--top-fg); transition: background .3s ease; }
+
+    /* logo.webp is dark artwork; invert it to white while the bar is transparent */
+    #siteTop .logo { filter: brightness(0) invert(1); transition: filter .3s ease; }
+    #siteTop.is-solid .logo,
+    #siteTop.search-open .logo,
+    #siteTop:hover .logo,
+    #siteTop:focus-within .logo { filter: none; }
+
+    /* ── Hero ── */
+    @keyframes heroDrift { from { transform: scale(1); } to { transform: scale(1.06); } }
+    .hero-media { animation: heroDrift 22s ease-in-out infinite alternate; will-change: transform; }
+
+    /* ── Featured carousel ── */
+    #featuredTrack { scrollbar-width: none; -ms-overflow-style: none; scroll-snap-type: x mandatory; }
+    #featuredTrack::-webkit-scrollbar { display: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-media { animation: none; }
+      html { scroll-behavior: auto; }
+    }
   </style>
 </head>
 <body class="bg-white text-ink font-sans antialiased min-h-screen flex flex-col">
 <?php $cc = cart_count(); $wc = wishlist_count(); ?>
 
-<!-- Announcement bar -->
-<div class="bg-clay text-white/90 text-center text-[11px] tracking-[0.16em] uppercase py-2.5 px-4">
-  Transport falas për porositë mbi 5.000 L · Organike · Pa mizori · E çmuar ndërkombëtarisht
-</div>
+<?php $heroHeader = $heroHeader ?? false; ?>
+<header id="siteTop" class="fixed top-0 inset-x-0 z-40<?= $heroHeader ? '' : ' is-solid' ?>">
 
-<header id="siteHeader" class="border-b border-line bg-white sticky top-0 z-30 transition-transform duration-300">
-  <div class="max-w-[1400px] mx-auto px-6 h-[60px] flex items-center justify-between gap-4">
+  <!-- Announcement bar — text stays white in both states; only the clay plate fades in -->
+  <div class="relative h-[38px] flex items-center justify-center px-4">
+    <div class="top-bg absolute inset-0 bg-clay"></div>
+    <p class="relative text-white/90 text-center text-[10px] sm:text-[11px] tracking-[0.16em] uppercase whitespace-nowrap overflow-hidden text-ellipsis">
+      Transport falas për porositë mbi 5.000 L · Organike · Pa mizori · E çmuar ndërkombëtarisht
+    </p>
+  </div>
 
-    <!-- Left: 3-line menu button opens the side drawer -->
-    <div class="flex items-center">
-      <button id="navToggle" aria-label="Menu" aria-controls="navDrawer" aria-expanded="false"
-              class="flex items-center gap-2.5 group">
-        <span class="flex flex-col justify-center gap-[5px] w-5">
-          <span class="block w-5 h-px bg-ink transition-all"></span>
-          <span class="block w-5 h-px bg-ink transition-all"></span>
-          <span class="block w-5 h-px bg-ink transition-all"></span>
-        </span>
-        <span class="hidden sm:inline nav-link">Menu</span>
-      </button>
-    </div>
+  <!-- Nav row -->
+  <div class="relative h-[60px]">
+    <div class="top-bg absolute inset-0 bg-white border-b border-line"></div>
+    <div class="relative max-w-[1400px] mx-auto px-6 h-full flex items-center justify-between gap-4">
 
-    <!-- Centre: Logo -->
-    <a href="<?= url('/index.php') ?>" class="absolute left-1/2 -translate-x-1/2 whitespace-nowrap">
-      <img src="<?= url('/assets/logo.webp') ?>" alt="LABBOK" class="h-8 w-auto">
-    </a>
+      <!-- Left: 3-line menu button opens the side drawer -->
+      <div class="flex items-center">
+        <button id="navToggle" aria-label="Menu" aria-controls="navDrawer" aria-expanded="false"
+                class="flex items-center gap-2.5 group">
+          <span class="flex flex-col justify-center gap-[5px] w-5">
+            <span class="top-line block w-5 h-px transition-all"></span>
+            <span class="top-line block w-5 h-px transition-all"></span>
+            <span class="top-line block w-5 h-px transition-all"></span>
+          </span>
+          <span class="hidden sm:inline nav-link">Menu</span>
+        </button>
+      </div>
 
-    <!-- Right: search + wishlist + cart + more -->
-    <div class="flex items-center gap-5">
-      <button type="button" id="searchToggle" aria-label="Kërko" aria-expanded="false" class="nav-link hidden sm:flex items-center">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
-        </svg>
-      </button>
-      <?php if ($u): ?>
-        <a href="<?= url('/account/index.php') ?>" class="nav-link hidden md:block">Llogaria</a>
-        <a href="<?= url('/auth/logout.php') ?>" class="nav-link hidden md:block">Dil</a>
-      <?php else: ?>
-        <a href="<?= url('/auth/login.php') ?>" class="nav-link hidden md:block">Hyr</a>
-      <?php endif; ?>
-      <a href="<?= url('/wishlist.php') ?>" aria-label="Të preferuarat" class="nav-link flex items-center gap-1">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/>
-        </svg>
-        <?php if ($wc): ?>
-          <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-gold text-white text-[9px] font-semibold"><?= $wc ?></span>
-        <?php endif; ?>
+      <!-- Centre: Logo -->
+      <a href="<?= url('/index.php') ?>" class="absolute left-1/2 -translate-x-1/2 whitespace-nowrap">
+        <img src="<?= url('/assets/logo.webp') ?>" alt="LABBOK" class="logo h-8 w-auto">
       </a>
-      <a href="<?= url('/cart.php') ?>" class="nav-link flex items-center gap-1">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z"/>
-        </svg>
-        <?php if ($cc): ?>
-          <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-ink text-white text-[9px] font-semibold"><?= $cc ?></span>
+
+      <!-- Right: search + account + wishlist + cart -->
+      <div class="flex items-center gap-5">
+        <button type="button" id="searchToggle" aria-label="Kërko" aria-expanded="false" class="nav-link hidden sm:flex items-center">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
+          </svg>
+        </button>
+        <?php if ($u): ?>
+          <a href="<?= url('/account/index.php') ?>" class="nav-link hidden md:block">Llogaria</a>
+          <a href="<?= url('/auth/logout.php') ?>" class="nav-link hidden md:block">Dil</a>
+        <?php else: ?>
+          <a href="<?= url('/auth/login.php') ?>" class="nav-link hidden md:block">Hyr</a>
         <?php endif; ?>
-      </a>
+        <a href="<?= url('/wishlist.php') ?>" aria-label="Të preferuarat" class="nav-link flex items-center gap-1">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/>
+          </svg>
+          <?php if ($wc): ?>
+            <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-gold text-white text-[9px] font-semibold"><?= $wc ?></span>
+          <?php endif; ?>
+        </a>
+        <a href="<?= url('/cart.php') ?>" class="nav-link flex items-center gap-1">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z"/>
+          </svg>
+          <?php if ($cc): ?>
+            <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-ink text-white text-[9px] font-semibold"><?= $cc ?></span>
+          <?php endif; ?>
+        </a>
+      </div>
     </div>
   </div>
 
@@ -142,11 +189,13 @@ $flash = flash();
       function open(){
         panel.classList.remove('hidden');
         toggle.setAttribute('aria-expanded', 'true');
+        document.getElementById('siteTop').classList.add('search-open');
         input.focus();
       }
       function close(){
         panel.classList.add('hidden');
         toggle.setAttribute('aria-expanded', 'false');
+        document.getElementById('siteTop').classList.remove('search-open');
         results.classList.add('hidden');
         results.innerHTML = '';
         input.value = '';
@@ -319,27 +368,26 @@ $flash = flash();
   </script>
   <script>
     (function(){
-      var header = document.getElementById('siteHeader');
-      if (!header) return;
-      var lastScroll = window.scrollY;
+      var top = document.getElementById('siteTop');
+      if (!top || top.classList.contains('is-solid')) return; // non-hero pages are permanently solid
       var ticking = false;
+      function sync(){
+        top.classList.toggle('is-solid', window.scrollY > 60);
+        ticking = false;
+      }
       window.addEventListener('scroll', function(){
         if (ticking) return;
         ticking = true;
-        window.requestAnimationFrame(function(){
-          var current = window.scrollY;
-          if (current > lastScroll && current > header.offsetHeight) {
-            header.classList.add('-translate-y-full');
-          } else {
-            header.classList.remove('-translate-y-full');
-          }
-          lastScroll = current;
-          ticking = false;
-        });
+        window.requestAnimationFrame(sync);
       }, { passive: true });
+      sync(); // handle a reload partway down the page
     })();
   </script>
 </header>
+
+<?php if (!$heroHeader): ?>
+  <div class="h-[98px]" aria-hidden="true"></div>
+<?php endif; ?>
 
 <main class="flex-1 w-full">
 <?php if ($flash): ?>
