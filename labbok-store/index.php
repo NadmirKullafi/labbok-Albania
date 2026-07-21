@@ -135,14 +135,18 @@ try {
 
 $sMeta = season_meta();
 
-// Real seasonal photography (optional): drop a file at assets/stock/season-<key>.jpg
-// and it's picked up automatically — no code change needed. Falls back to the
-// gradient + line-icon treatment below until a photo is present.
+$seasonKey  = current_season();
+$seasonInfo = $sMeta[$seasonKey];
+$heroMedia  = season_hero($seasonKey);
+
+// Season tiles further down still want a photo per season; reuse the same resolver.
 $seasonPhotos = [];
-foreach (array_keys($sMeta) as $seasonKey) {
-    $rel = 'assets/stock/season-' . $seasonKey . '.jpg';
-    $seasonPhotos[$seasonKey] = is_file(__DIR__ . '/' . $rel) ? $rel : null;
+foreach (array_keys($sMeta) as $k) {
+    $seasonPhotos[$k] = season_hero($k)['photo'];
 }
+
+// Tell partials/header.php to render transparent over the hero.
+$heroHeader = true;
 
 $pageTitle = 'Ballina';
 require __DIR__ . '/partials/header.php';
@@ -158,24 +162,47 @@ require __DIR__ . '/partials/header.php';
 </section>
 <?php else: ?>
 
-<!-- ══ 1) HERO — Apple-style: video background, minimal thin type, one CTA ══ -->
-<section class="relative bg-ink overflow-hidden" style="height:94vh;min-height:620px;">
-  <video class="absolute inset-0 w-full h-full object-cover" autoplay muted loop playsinline preload="auto"
-    poster="<?= url('/assets/videos/hero-poster.jpg') ?>">
-    <source src="<?= url('/assets/videos/hero.mp4') ?>" type="video/mp4">
-  </video>
-  <div class="absolute inset-0" style="background:linear-gradient(180deg,rgba(0,0,0,.18) 0%,rgba(0,0,0,.05) 40%,rgba(0,0,0,.35) 100%);"></div>
-  <div class="relative h-full max-w-[1000px] mx-auto px-6 flex flex-col items-center justify-center text-center text-white">
-    <h1 class="font-serif font-light text-[clamp(2.6rem,6.4vw,5.2rem)] leading-[1.05] tracking-[-0.01em] mb-6">
-      Lëkurë e pastër.<br><em class="italic">Natyrshëm e bukur.</em>
-    </h1>
-    <p class="text-white/80 text-[16px] md:text-[18px] max-w-md mx-auto mb-10 font-light">
-      Formula organike, punuar me dorë — rezultate që i sheh dhe i ndjen.
-    </p>
-    <a href="<?= url('/shop.php') ?>" class="inline-block px-10 py-4 rounded-full bg-white text-ink text-[11px] uppercase tracking-[0.18em] font-semibold hover:bg-white/90 transition-colors">
-      Zbulo koleksionin
-    </a>
+<!-- ══ 1) HERO — season-aware background, side-aligned type ══ -->
+<section class="relative bg-ink overflow-hidden" style="height:92vh;min-height:620px;">
+  <?php if ($heroMedia['photo']): ?>
+    <img src="<?= h(img_url($heroMedia['photo'])) ?>" alt=""
+         class="hero-media absolute inset-0 w-full h-full object-cover">
+  <?php elseif ($heroMedia['video']): ?>
+    <video class="hero-media absolute inset-0 w-full h-full object-cover"
+           autoplay muted loop playsinline preload="auto"
+           poster="<?= url('/assets/videos/hero-poster.jpg') ?>">
+      <source src="<?= h(img_url($heroMedia['video'])) ?>" type="video/mp4">
+    </video>
+  <?php endif; ?>
+
+  <!-- Directional scrim: dark under the type, clear over the photography -->
+  <div class="absolute inset-0" style="background:linear-gradient(90deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.25) 45%,rgba(0,0,0,0) 75%);"></div>
+  <div class="absolute inset-0" style="background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,.35) 100%);"></div>
+
+  <div class="relative h-full max-w-[1400px] mx-auto px-6 flex items-center" style="padding-top:98px;">
+    <div class="max-w-xl text-white">
+      <p class="text-[11px] uppercase tracking-[0.3em] text-white/75 mb-5">
+        <?= h($seasonInfo['label']) ?> · <?= h($seasonInfo['tag']) ?>
+      </p>
+      <h1 class="font-serif font-light text-[clamp(2.6rem,6vw,5rem)] leading-[1.05] tracking-[-0.01em] mb-6">
+        Lëkurë e pastër.<br><em class="italic">Natyrshëm e bukur.</em>
+      </h1>
+      <p class="text-white/80 text-[16px] md:text-[18px] max-w-md mb-10 font-light">
+        Formula organike, punuar me dorë — rezultate që i sheh dhe i ndjen.
+      </p>
+      <div class="flex flex-wrap gap-3">
+        <a href="<?= url('/shop.php?season=' . urlencode($seasonKey)) ?>"
+           class="inline-block px-9 py-4 rounded-full bg-white text-ink text-[11px] uppercase tracking-[0.16em] font-semibold hover:bg-white/90 transition-colors">
+          Koleksioni i <?= h($seasonInfo['label']) ?>
+        </a>
+        <a href="<?= url('/shop.php') ?>"
+           class="inline-block px-9 py-4 rounded-full border border-white/70 text-white text-[11px] uppercase tracking-[0.16em] font-semibold hover:bg-white hover:text-ink transition-colors">
+          Të gjitha produktet
+        </a>
+      </div>
+    </div>
   </div>
+
   <div class="absolute bottom-7 left-1/2 -translate-x-1/2 text-white/70 animate-bounce">
     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.3" stroke="currentColor" class="w-5 h-5">
       <path stroke-linecap="round" stroke-linejoin="round" d="m19 9-7 7-7-7"/>
