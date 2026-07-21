@@ -267,3 +267,58 @@ function season_meta(): array
         'dimer'    => ['label' => 'Dimër',     'tag' => 'Ngrohtësi & ushqim i thellë','icon' => 'snow'],
     ];
 }
+
+/**
+ * Map a calendar month (1–12) to a season key. Pure — no DB, no clock — so the
+ * mapping is unit-testable. Out-of-range months clamp rather than throw.
+ */
+function season_for_month(int $month): string
+{
+    $m = max(1, min(12, $month));
+    if ($m >= 3 && $m <= 5)  return 'pranvere';
+    if ($m >= 6 && $m <= 8)  return 'vere';
+    if ($m >= 9 && $m <= 11) return 'vjeshte';
+    return 'dimer';
+}
+
+/**
+ * The season the storefront should currently present.
+ * A `season_override` setting pins it (for campaigns or previews); anything else
+ * — blank, missing, or an unrecognised value — falls back to the server month.
+ */
+function current_season(): string
+{
+    $override = (string) setting('season_override', '');
+    return array_key_exists($override, season_meta())
+        ? $override
+        : season_for_month((int) date('n'));
+}
+
+/**
+ * Resolve the hero background for a season, preferring a dedicated photo and
+ * degrading to the shared video. Returns app-root-relative paths (or nulls).
+ *
+ * $root exists so tests can point at a fixture directory; production callers
+ * omit it. The key is validated against season_meta() before it ever reaches a
+ * path, so a hostile key cannot walk the filesystem.
+ */
+function season_hero(string $key, ?string $root = null): array
+{
+    $none = ['photo' => null, 'video' => null];
+    if (!array_key_exists($key, season_meta())) return $none;
+
+    $root = rtrim($root ?? __DIR__ . '/..', '/');
+
+    foreach (['jpg', 'png', 'webp'] as $ext) {
+        $rel = 'assets/stock/hero-' . $key . '.' . $ext;
+        if (is_file($root . '/' . $rel)) return ['photo' => $rel, 'video' => null];
+    }
+
+    $legacy = 'assets/stock/season-' . $key . '.jpg';
+    if (is_file($root . '/' . $legacy)) return ['photo' => $legacy, 'video' => null];
+
+    $video = 'assets/videos/hero.mp4';
+    return is_file($root . '/' . $video)
+        ? ['photo' => null, 'video' => $video]
+        : $none;
+}
