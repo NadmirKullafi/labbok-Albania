@@ -8,16 +8,31 @@ if (!is_dir($dir)) { @mkdir($dir, 0775, true); }
 
 $TYPES = ['store' => 'Store', 'pharmacy' => 'Pharmacy / stockist'];
 
+/**
+ * Delete a location photo file, but only if it actually lives inside the
+ * uploads directory. Seeded/shared assets (e.g. assets/stock/na-gjeni.jpg)
+ * and remote URLs must never be touched.
+ */
+$deletePhotoFile = function (?string $photo) use ($dir): void {
+    if (!$photo || preg_match('#^https?://#i', $photo)) { return; }
+    $abs = realpath(__DIR__ . '/../' . $photo);
+    $uploadsDir = realpath($dir);
+    if ($abs && $uploadsDir && str_starts_with($abs, $uploadsDir)) {
+        @unlink($abs);
+    }
+};
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $act = $_POST['action'] ?? '';
     $id  = (string) ($_POST['id'] ?? '');
 
     if ($act === 'delete') {
-        $row = db()->prepare('SELECT name FROM ' . tbl('locations') . ' WHERE id = ? LIMIT 1');
+        $row = db()->prepare('SELECT name, photo FROM ' . tbl('locations') . ' WHERE id = ? LIMIT 1');
         $row->execute([$id]);
-        if ($name = $row->fetchColumn()) {
+        if ($r = $row->fetch()) {
             db()->prepare('DELETE FROM ' . tbl('locations') . ' WHERE id = ?')->execute([$id]);
-            audit_log('delete', 'location', $id, ['name' => ['old' => $name, 'new' => null]]);
+            audit_log('delete', 'location', $id, ['name' => ['old' => $r['name'], 'new' => null]]);
+            $deletePhotoFile($r['photo']);
             flash('Location deleted.');
         }
         redirect('/admin/locations.php');
@@ -48,14 +63,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Optional photo upload, validated by real MIME type rather than extension.
     $photo = null;
+    $photoError = null;
     if (!empty($_FILES['photo']['name']) && ($_FILES['photo']['error'] ?? 1) === UPLOAD_ERR_OK) {
         $allowed = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
         $finfo = new finfo(FILEINFO_MIME_TYPE);
         $mime  = $finfo->file($_FILES['photo']['tmp_name']);
         if (!isset($allowed[$mime])) {
-            flash('Photo skipped — only JPG, PNG or WebP are accepted.', 'err');
+            $photoError = 'Photo skipped — only JPG, PNG or WebP are accepted.';
         } elseif (($_FILES['photo']['size'] ?? 0) > 8 * 1024 * 1024) {
-            flash('Photo skipped — 8MB maximum.', 'err');
+            $photoError = 'Photo skipped — 8MB maximum.';
         } else {
             $fname = 'loc-' . bin2hex(random_bytes(5)) . '.' . $allowed[$mime];
             if (move_uploaded_file($_FILES['photo']['tmp_name'], $dir . $fname)) {
@@ -75,12 +91,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $data['maps_url'], $photo, $data['type'], $data['sort_order'], $data['is_active'],
         ]);
         audit_log('create', 'location', $newId, ['name' => ['old' => null, 'new' => $data['name']]]);
-        flash('Location added.');
+        flash($photoError ? 'Location added. ' . $photoError : 'Location added.', $photoError ? 'err' : 'ok');
 
     } elseif ($act === 'update') {
         $cur = db()->prepare('SELECT * FROM ' . tbl('locations') . ' WHERE id = ? LIMIT 1');
         $cur->execute([$id]);
         if ($old = $cur->fetch()) {
+            $newPhoto = $photo; // non-null only when a new upload just succeeded
             $photo = $photo ?? $old['photo']; // keep the existing photo when none was uploaded
             db()->prepare(
                 'UPDATE ' . tbl('locations') .
@@ -90,10 +107,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $data['name'], $data['address'], $data['city'], $data['hours'], $data['phone'],
                 $data['maps_url'], $photo, $data['type'], $data['sort_order'], $data['is_active'], $id,
             ]);
+            // A new photo replaced a different previous one — clean up the orphaned file.
+            if ($newPhoto !== null && $old['photo'] && $old['photo'] !== $newPhoto) {
+                $deletePhotoFile($old['photo']);
+            }
             $changes = diff_changes($old, $data + ['photo' => $photo],
                 ['name','address','city','hours','phone','maps_url','photo','type','sort_order','is_active']);
             if ($changes) audit_log('update', 'location', $id, $changes);
-            flash('Location saved.');
+            flash($photoError ? 'Location saved. ' . $photoError : 'Location saved.', $photoError ? 'err' : 'ok');
         }
     }
     redirect('/admin/locations.php');
