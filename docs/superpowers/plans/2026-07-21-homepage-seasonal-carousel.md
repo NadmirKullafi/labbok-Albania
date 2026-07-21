@@ -562,9 +562,13 @@ foreach (array_keys($sMeta) as $k) {
     $seasonPhotos[$k] = season_hero($k)['photo'];
 }
 
-// Tell partials/header.php to render transparent over the hero.
-$heroHeader = true;
+// Tell partials/header.php to render transparent over the hero — but only when
+// there IS a hero. The !$schemaOk branch renders a plain notice on a white page,
+// where a transparent bar would be white-on-white and effectively invisible.
+$heroHeader = $schemaOk;
 ```
+
+`$schemaOk` is computed further up (initialised at the top, set false in the `catch`), so it is already available here. Do **not** hardcode `true`.
 
 `$sMeta = season_meta();` on line 136 stays as-is and must remain **above** this block.
 

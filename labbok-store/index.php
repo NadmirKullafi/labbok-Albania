@@ -145,8 +145,10 @@ foreach (array_keys($sMeta) as $k) {
     $seasonPhotos[$k] = season_hero($k)['photo'];
 }
 
-// Tell partials/header.php to render transparent over the hero.
-$heroHeader = true;
+// Tell partials/header.php to render transparent over the hero — but only when
+// there IS a hero. The !$schemaOk branch below renders a plain notice on a white
+// page, where a transparent bar would be white-on-white and effectively invisible.
+$heroHeader = $schemaOk;
 
 $pageTitle = 'Ballina';
 require __DIR__ . '/partials/header.php';
