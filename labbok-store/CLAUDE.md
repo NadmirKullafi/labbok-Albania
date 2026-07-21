@@ -27,6 +27,21 @@ accounts + order tracking, a role-based admin back-office with audit logging, op
   `password_hash()` (bcrypt).
 - Config + secrets live in `config/config.php`. Integrations are **feature-flagged and
   off by default** — the site runs fine with blank keys.
+- **The homepage hero is season-aware.** `current_season()` follows the calendar
+  unless the `season_override` setting pins it (Admin → Settings → Homepage season).
+  Hero art is resolved by `season_hero()` from `assets/stock/hero-<season>.jpg`,
+  falling back to `season-<season>.jpg` and finally `assets/videos/hero.mp4`.
+- **`partials/header.php` renders a fixed 98px top stack.** Pages that open with a
+  full-bleed hero set `$heroHeader = true;` *before* requiring it to get the
+  transparent treatment; every other page gets a solid bar plus a 98px spacer.
+  If you change either bar's height, change the spacer to match.
+- **Location photo cleanup is scoped to `assets/stock/locations/`.** Replacing or
+  deleting a location's photo unlinks the old file only when it resolves (via
+  `realpath()`) inside that uploads directory — shared/seeded assets like
+  `assets/stock/na-gjeni.jpg` are protected and never deleted.
+- **Out-of-stock products are hidden on the homepage only.** `index.php` filters to
+  `stock_qty > 0`; `shop.php` still lists sold-out products, with a disabled
+  "Shitur" button in place of "Shto në shportë".
 
 ## Role model
 `customer → sales → admin → superadmin`
@@ -44,9 +59,13 @@ accounts + order tracking, a role-based admin back-office with audit logging, op
 - `install.php` — one-time first-Superadmin setup (self-disables afterward).
 - `admin/` — back-office (products, categories, orders+tracking, users, audit, login activity).
 - `database/` — import in order: `labbok_schema.sql`, `labbok_seed_catalog.sql`,
-  `labbok_gr_seed.sql`, `labbok_concerns_seed.sql`, then **`labbok_migration_2026_07.sql`**
-  (adds the settings table + order/product columns and converts seeded EUR prices to
-  Albanian Lek — the seeds themselves are still in EUR, so this migration is required).
+  `labbok_gr_seed.sql`, `labbok_concerns_seed.sql`, `labbok_migration_2026_07.sql`,
+  then **`labbok_migration_2026_07b_locations.sql`** (store locations for the
+  homepage "Na gjeni" section).
+- `partials/product_carousel.php` — the homepage featured carousel (infinite loop,
+  in-stock only, Online Exclusive bundle pinned first).
+- `admin/locations.php` — physical store locations shown in the homepage footer section.
+- `tests/` — plain-PHP assertion scripts (no phpunit). Run: `php tests/season_test.php`.
 
 ## Brand / data notes
 - The real brand is **Labbok Cyprus** (labbokcy.com, a Shopify store by Apus Pharm Ltd,
