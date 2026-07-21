@@ -217,7 +217,7 @@ New migration `database/labbok_migration_2026_07b_locations.sql` creating
 
 | Column | Type | Notes |
 |---|---|---|
-| `id` | INT PK AI | |
+| `id` | CHAR(36) PK | UUID, matching `labbok_concerns` / `labbok_products` convention |
 | `name` | VARCHAR(120) | e.g. "LABBOK Tiranë" |
 | `address` | VARCHAR(255) | |
 | `city` | VARCHAR(80) | |
