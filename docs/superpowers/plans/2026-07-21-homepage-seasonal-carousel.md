@@ -21,6 +21,9 @@
 - The fixed header stack is **exactly 98px** (38px announcement + 60px nav). Any change to either number must change the spacer to match.
 - Do **not** add Biologique Recherche assets — third-party IP.
 - Run `php -l` on every PHP file you touch before committing.
+- **`php` is not on this machine's PATH.** Use the absolute path `C:/xampp/php/php.exe` in every command — e.g. `C:/xampp/php/php.exe -l index.php`. The MySQL client is at `C:/xampp/mysql/bin/mysql.exe`.
+- **Line numbers in this plan are from the pre-implementation files and drift as tasks land.** Locate every edit site by matching the surrounding code shown in the step, never by jumping to the quoted line number. `index.php` in particular is edited by Tasks 4, 5, and 7.
+- `C:\xampp\htdocs\labbok-store` is a stale **copy** of this repo. Never edit it, and never verify against it. Serve the repo directly: `C:/xampp/php/php.exe -S localhost:5500` from `labbok-store/`.
 
 ---
 
@@ -397,7 +400,7 @@ Replace everything from the `<!-- Announcement bar -->` comment through the open
 
 ```php
 <?php $heroHeader = $heroHeader ?? false; ?>
-<div id="siteTop" class="fixed top-0 inset-x-0 z-40<?= $heroHeader ? '' : ' is-solid' ?>">
+<header id="siteTop" class="fixed top-0 inset-x-0 z-40<?= $heroHeader ? '' : ' is-solid' ?>">
 
   <!-- Announcement bar — text stays white in both states; only the clay plate fades in -->
   <div class="relative h-[38px] flex items-center justify-center px-4">
@@ -468,7 +471,7 @@ The `<?php $cc = cart_count(); $wc = wishlist_count(); ?>` line stays where it i
 
 - [ ] **Step 4: Close the stack and add the spacer**
 
-The search panel, drawer, overlay, and their scripts stay exactly where they are, but the closing `</header>` (line 342) becomes `</div>`. Immediately after it, insert:
+The search panel, drawer, overlay, and their scripts stay exactly where they are, and the closing `</header>` (line 342) stays a `</header>` — the element is renamed from `#siteHeader` to `#siteTop` and now wraps the announcement bar too, but it must remain a `<header>` so the banner landmark survives for screen readers. Immediately after it, insert:
 
 ```php
 <?php if (!$heroHeader): ?>
@@ -731,11 +734,11 @@ In `index.php`, replace the `$collQuery` closure and the four assignments (lines
                      WHEN p.is_bundle = 1    THEN 2
                      WHEN p.is_on_offer = 1 AND p.old_price IS NOT NULL THEN 3
                      WHEN p.is_new = 1       THEN 4
-                     ELSE 5 END AS rank
+                     ELSE 5 END AS sort_rank
            FROM ' . tbl('products') . ' p
            LEFT JOIN ' . tbl('categories') . ' c ON c.id = p.category_id
           WHERE p.is_published = 1 AND p.stock_qty > 0
-          ORDER BY rank, p.created_at DESC
+          ORDER BY sort_rank, p.created_at DESC
           LIMIT 12'
     )->fetchAll();
 ```
@@ -746,7 +749,7 @@ Also update the declaration on line 5 — replace `$icons = $shopByCategory = $s
 $featured = $shopByCategory = $seasons = $essentials = $concerns = [];
 ```
 
-`rank` is a reserved word in MySQL 8 only as a window function; as a plain column alias it is accepted. If your MariaDB build rejects it, rename the alias to `sort_rank` in both the `CASE` and the `ORDER BY`.
+The alias is `sort_rank`, **not** `rank`: `RANK` is a reserved word in MySQL 8.0 and cannot be used as a bare identifier there. MariaDB (what XAMPP ships) would accept it, so this would pass locally and fail on a MySQL 8 host. Do not "simplify" it back to `rank`.
 
 - [ ] **Step 3: Create the carousel partial**
 
