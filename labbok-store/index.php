@@ -2,8 +2,7 @@
 require __DIR__ . '/app.php';
 
 $schemaOk = true;
-$icons = $shopByCategory = $seasons = $essentials = $concerns = [];
-$offers = $bundles = $exclusives = [];
+$featured = $shopByCategory = $seasons = $essentials = $concerns = [];
 $wish = wishlist_items();
 
 // Seasonal collection metadata (labels/gradients/icons) — products are auto-selected
@@ -22,20 +21,29 @@ $seasonIcons = [
 ];
 
 try {
-    // Collection rows for the storefront. $cond/$order/$lim are code-controlled
-    // (never user input), so they're safe to interpolate.
-    $collQuery = function (string $cond, int $lim, string $order) {
-        return db()->query(
-            'SELECT p.id, p.name, p.price, p.old_price, p.is_on_offer, p.is_new, p.is_exclusive, p.is_bundle, p.stock_qty,
-                    (SELECT url FROM ' . tbl('product_images') . ' i WHERE i.product_id = p.id ORDER BY is_primary DESC LIMIT 1) AS img
-             FROM ' . tbl('products') . " p WHERE p.is_published = 1 AND $cond ORDER BY $order LIMIT $lim"
-        )->fetchAll();
-    };
-    $icons = $collQuery('p.is_new = 1', 8, 'p.created_at DESC');
-    if (!$icons) { $icons = $collQuery('1 = 1', 8, 'p.created_at DESC'); }
-    $offers     = $collQuery('p.is_on_offer = 1 AND p.old_price IS NOT NULL', 8, 'p.name');
-    $bundles    = $collQuery('p.is_bundle = 1', 8, 'p.name');
-    $exclusives = $collQuery('p.is_exclusive = 1', 4, 'p.name');
+    // ── Featured carousel ────────────────────────────────────────────────
+    // One ranked query replaces the old New/Offers/Bundles/Exclusive grids.
+    // rank 0 pins an Online Exclusive *bundle* to the first slot; if none
+    // exists a plain exclusive leads instead. stock_qty > 0 hides sold-out
+    // products from the homepage only — shop.php still lists them.
+    $featured = db()->query(
+        'SELECT p.id, p.name, p.price, p.old_price, p.is_on_offer, p.is_new,
+                p.is_exclusive, p.is_bundle, p.stock_qty,
+                c.name AS category_name,
+                (SELECT url FROM ' . tbl('product_images') . ' i
+                  WHERE i.product_id = p.id ORDER BY is_primary DESC LIMIT 1) AS img,
+                CASE WHEN p.is_exclusive = 1 AND p.is_bundle = 1 THEN 0
+                     WHEN p.is_exclusive = 1 THEN 1
+                     WHEN p.is_bundle = 1    THEN 2
+                     WHEN p.is_on_offer = 1 AND p.old_price IS NOT NULL THEN 3
+                     WHEN p.is_new = 1       THEN 4
+                     ELSE 5 END AS sort_rank
+           FROM ' . tbl('products') . ' p
+           LEFT JOIN ' . tbl('categories') . ' c ON c.id = p.category_id
+          WHERE p.is_published = 1 AND p.stock_qty > 0
+          ORDER BY sort_rank, p.created_at DESC
+          LIMIT 12'
+    )->fetchAll();
 
     // ── Shop by category — curated six tiles (Pastrues/Locionist/Serum/Krem/Buzë/Sy) ──
     $catDefs = [
@@ -231,35 +239,8 @@ require __DIR__ . '/partials/header.php';
   </div>
 </section>
 
-<!-- ══ 2) NEW ARRIVALS ══ -->
-<?php if ($icons): ?>
-<section class="max-w-[1400px] mx-auto px-6 py-20">
-  <p class="text-center text-[11px] uppercase tracking-[0.3em] text-ink/40 mb-3">Sapo mbërritën</p>
-  <h2 class="text-center font-serif font-light text-[clamp(1.8rem,3.5vw,2.6rem)] text-ink mb-14">Të rejat tona</h2>
-  <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
-    <?php foreach ($icons as $p) require __DIR__ . '/partials/product_card.php'; ?>
-  </div>
-  <div class="text-center mt-14">
-    <a href="<?= url('/shop.php?new=1') ?>" class="inline-block px-9 py-3 border border-ink/70 text-[11px] uppercase tracking-[0.18em] font-medium text-ink hover:bg-ink hover:text-white transition-colors rounded-full">Shiko të rejat</a>
-  </div>
-</section>
-<?php endif; ?>
-
-<!-- ══ OFFERS ══ -->
-<?php if ($offers): ?>
-<section class="bg-sand py-20">
-  <div class="max-w-[1400px] mx-auto px-6">
-    <p class="text-center text-[11px] uppercase tracking-[0.3em] text-ink/40 mb-3">Çmime të veçanta</p>
-    <h2 class="text-center font-serif font-light text-[clamp(1.8rem,3.5vw,2.6rem)] text-ink mb-14">Oferta</h2>
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
-      <?php foreach ($offers as $p) require __DIR__ . '/partials/product_card.php'; ?>
-    </div>
-    <div class="text-center mt-14">
-      <a href="<?= url('/shop.php?offer=1') ?>" class="inline-block px-9 py-3 border border-ink/70 text-[11px] uppercase tracking-[0.18em] font-medium text-ink hover:bg-ink hover:text-white transition-colors rounded-full">Të gjitha ofertat</a>
-    </div>
-  </div>
-</section>
-<?php endif; ?>
+<!-- ══ 2) FEATURED — infinite carousel, Online Exclusive bundle first ══ -->
+<?php $items = $featured; require __DIR__ . '/partials/product_carousel.php'; ?>
 
 <!-- ══ 3) SEASONAL COLLECTIONS ══ -->
 <section class="bg-sand py-20">
@@ -302,47 +283,6 @@ require __DIR__ . '/partials/header.php';
     </div>
   </div>
 </section>
-
-<!-- ══ BUNDLES / SETS ══ -->
-<?php if ($bundles): ?>
-<section class="max-w-[1400px] mx-auto px-6 py-20">
-  <p class="text-center text-[11px] uppercase tracking-[0.3em] text-ink/40 mb-3">Kurse të plota</p>
-  <h2 class="text-center font-serif font-light text-[clamp(1.8rem,3.5vw,2.6rem)] text-ink mb-14">Set &amp; Bundle</h2>
-  <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
-    <?php foreach ($bundles as $p) require __DIR__ . '/partials/product_card.php'; ?>
-  </div>
-  <div class="text-center mt-14">
-    <a href="<?= url('/shop.php?bundle=1') ?>" class="inline-block px-9 py-3 border border-ink/70 text-[11px] uppercase tracking-[0.18em] font-medium text-ink hover:bg-ink hover:text-white transition-colors rounded-full">Të gjitha setet</a>
-  </div>
-</section>
-<?php endif; ?>
-
-<!-- ══ ONLINE EXCLUSIVE ══ -->
-<?php if ($exclusives): ?>
-<section class="bg-clay text-white py-20">
-  <div class="max-w-[1400px] mx-auto px-6">
-    <p class="text-center text-[11px] uppercase tracking-[0.3em] text-gold mb-3">Vetëm online</p>
-    <h2 class="text-center font-serif font-light text-[clamp(1.8rem,3.5vw,2.6rem)] mb-14">Online Exclusive</h2>
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
-      <?php foreach ($exclusives as $p): ?>
-        <a href="<?= url('/product.php?id=' . urlencode($p['id'])) ?>" class="group block">
-          <div class="relative overflow-hidden bg-white/5" style="aspect-ratio:4/5;">
-            <?php if (!empty($p['img'])): ?>
-              <img src="<?= h(img_url($p['img'])) ?>" alt="<?= h($p['name']) ?>" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
-            <?php endif; ?>
-            <span class="absolute top-3 right-3 text-gold text-[9px] uppercase tracking-[0.14em] font-semibold">★ Exclusive</span>
-          </div>
-          <h3 class="mt-4 text-[13px] font-medium leading-snug"><?= h($p['name']) ?></h3>
-          <p class="text-[13px] text-white/60 mt-1"><?= money($p['price']) ?></p>
-        </a>
-      <?php endforeach; ?>
-    </div>
-    <div class="text-center mt-14">
-      <a href="<?= url('/shop.php?exclusive=1') ?>" class="inline-block px-9 py-3 border border-white/50 text-[11px] uppercase tracking-[0.18em] font-medium text-white hover:bg-white hover:text-ink transition-colors rounded-full">Shiko të gjitha</a>
-    </div>
-  </div>
-</section>
-<?php endif; ?>
 
 <!-- ══ 3) DARK "APP" PROMO BAND — seasonal offer, exclusive shipping, essentials set ══ -->
 <section class="bg-clay py-20 overflow-hidden">

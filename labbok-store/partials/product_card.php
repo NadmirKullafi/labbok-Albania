@@ -25,6 +25,9 @@ $badge = !empty($p['is_bundle']) ? 'Set' : (!empty($p['is_new']) ? 'I ri' : '');
     <?php endif; ?>
   </a>
   <div class="pt-4">
+    <?php if (!empty($p['category_name'])): ?>
+      <p class="text-[10px] uppercase tracking-[0.16em] text-ink/40 mb-1"><?= h($p['category_name']) ?></p>
+    <?php endif; ?>
     <div class="flex items-start justify-between gap-2">
       <h3 class="text-[14px] font-medium text-ink leading-snug">
         <a href="<?= url('/product.php?id=' . urlencode($p['id'])) ?>" class="hover:opacity-60 transition-opacity"><?= h($p['name']) ?></a>
