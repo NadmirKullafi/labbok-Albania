@@ -4,23 +4,28 @@ require_role(['admin', 'superadmin']);
 require_csrf();
 
 $CURRENCIES = ['ALL' => 'Albanian Lek (L)', 'EUR' => 'Euro (€)'];
+$SEASONS = season_meta();
 
 $error = null;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $currency = in_array($_POST['currency'] ?? '', array_keys($CURRENCIES), true) ? $_POST['currency'] : store_currency();
     $flat     = max(0, (float) ($_POST['shipping_flat'] ?? 0));
     $free     = max(0, (float) ($_POST['free_shipping_threshold'] ?? 0));
+    $seasonRaw = (string) ($_POST['season_override'] ?? '');
+    $season    = array_key_exists($seasonRaw, $SEASONS) ? $seasonRaw : '';
 
     $before = [
         'currency'                => store_currency(),
         'shipping_flat'           => setting('shipping_flat'),
         'free_shipping_threshold' => setting('free_shipping_threshold'),
+        'season_override'         => setting('season_override', ''),
     ];
     set_setting('currency', $currency);
     set_setting('shipping_flat', $flat);
     set_setting('free_shipping_threshold', $free);
+    set_setting('season_override', $season);
 
-    $after = ['currency' => $currency, 'shipping_flat' => (string) $flat, 'free_shipping_threshold' => (string) $free];
+    $after = ['currency' => $currency, 'shipping_flat' => (string) $flat, 'free_shipping_threshold' => (string) $free, 'season_override' => $season];
     $changes = [];
     foreach ($after as $k => $v) {
         if ((string) $before[$k] !== (string) $v) $changes[$k] = ['old' => $before[$k], 'new' => $v];
@@ -33,6 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $currency = store_currency();
 $flat     = (float) setting('shipping_flat', 300);
 $free     = (float) setting('free_shipping_threshold', 5000);
+$seasonOverride = (string) setting('season_override', '');
 
 $pageTitle = 'Settings';
 require __DIR__ . '/../partials/header.php';
@@ -53,6 +59,22 @@ require __DIR__ . '/_nav.php';
         <?php endforeach; ?>
       </select>
       <p class="text-xs text-ink/40 mt-1">Prices are stored as plain numbers; this only changes how they are formatted.</p>
+    </div>
+
+    <div>
+      <label class="block text-sm mb-1">Homepage season</label>
+      <select name="season_override" class="w-full px-3 py-2.5 rounded-lg border border-line focus:border-gold focus:outline-none">
+        <option value="" <?= $seasonOverride === '' ? 'selected' : '' ?>>
+          Automatic (currently <?= h($SEASONS[season_for_month((int) date('n'))]['label']) ?>)
+        </option>
+        <?php foreach ($SEASONS as $key => $meta): ?>
+          <option value="<?= h($key) ?>" <?= $seasonOverride === $key ? 'selected' : '' ?>><?= h($meta['label']) ?></option>
+        <?php endforeach; ?>
+      </select>
+      <p class="text-xs text-ink/40 mt-1">
+        Controls the homepage hero image and headline. Leave on Automatic to follow the calendar;
+        pin a season to launch a campaign early or preview one.
+      </p>
     </div>
 
     <hr class="border-line">
