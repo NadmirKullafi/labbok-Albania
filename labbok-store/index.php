@@ -249,7 +249,52 @@ require __DIR__ . '/partials/header.php';
 <!-- ══ 2) FEATURED — infinite carousel, Online Exclusive bundle first ══ -->
 <?php $items = $featured; require __DIR__ . '/partials/product_carousel.php'; ?>
 
-<!-- ══ 3) SEASONAL COLLECTIONS ══ -->
+<!-- ══ 3) SHOP BY SKIN CONCERN ══ -->
+<section class="bg-sand py-20">
+  <div class="max-w-[1400px] mx-auto px-6">
+    <div class="flex items-end justify-between mb-12">
+      <h2 class="text-[15px] md:text-[16px] uppercase tracking-[0.28em] font-medium text-ink">Bli sipas shqetësimit</h2>
+      <a href="<?= url('/shop.php') ?>" class="text-[11px] uppercase tracking-[0.14em] text-ink/50 hover:text-ink border-b border-ink/30 pb-0.5 transition-colors">Shiko të gjitha</a>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-1.5">
+      <?php foreach ($concerns as $concern): ?>
+        <a href="<?= url('/shop.php?concern=' . urlencode($concern['slug'])) ?>" class="group relative block overflow-hidden" style="aspect-ratio:1;">
+          <img src="<?= url('/' . ltrim($concern['image'], '/')) ?>" alt="<?= h($concern['name']) ?>" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+          <div class="absolute inset-0 bg-ink/35 group-hover:bg-ink/50 transition-colors flex items-center justify-center text-center px-3">
+            <span class="text-white text-[12px] md:text-[13px] font-semibold uppercase tracking-[0.12em]"><?= h($concern['name']) ?></span>
+          </div>
+        </a>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 4) SHOP BY CATEGORY — Pastrues / Locionist / Face Serum / Face Cream / Lips / Eye ══ -->
+<?php if ($shopByCategory): ?>
+<section class="max-w-[1400px] mx-auto px-6 py-20">
+  <div class="border-t border-line pt-14 flex items-end justify-between mb-14">
+    <h2 class="text-[15px] md:text-[16px] uppercase tracking-[0.28em] font-medium text-ink">Bli sipas kategorisë</h2>
+    <a href="<?= url('/shop.php') ?>" class="text-[11px] uppercase tracking-[0.14em] text-ink/50 hover:text-ink border-b border-ink/30 pb-0.5 transition-colors">Shiko të gjitha</a>
+  </div>
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+    <?php foreach ($shopByCategory as $c):
+      $href = $c['slug'] ? url('/shop.php?cat=' . urlencode($c['slug'])) : url('/shop.php?q=lip');
+    ?>
+      <a href="<?= $href ?>" class="group block">
+        <div class="relative aspect-square bg-sand overflow-hidden mb-3">
+          <?php if ($c['img']): ?>
+            <img src="<?= h(img_url($c['img'])) ?>" alt="<?= h($c['label']) ?>" class="w-full h-full object-contain p-6 transition-transform duration-500 group-hover:scale-105">
+          <?php endif; ?>
+        </div>
+        <p class="text-[12px] uppercase tracking-[0.14em] font-semibold text-ink text-center"><?= h($c['label']) ?></p>
+        <p class="text-[10px] uppercase tracking-[0.1em] text-ink/40 text-center mt-0.5"><?= h($c['tag']) ?></p>
+      </a>
+    <?php endforeach; ?>
+  </div>
+</section>
+<?php endif; ?>
+
+<!-- ══ 5) SEASONAL COLLECTIONS ══ -->
 <section class="bg-sand py-20">
   <div class="max-w-[1400px] mx-auto px-6">
     <p class="text-center text-[11px] uppercase tracking-[0.3em] text-ink/40 mb-3">Koleksionet</p>
@@ -291,7 +336,7 @@ require __DIR__ . '/partials/header.php';
   </div>
 </section>
 
-<!-- ══ 3) DARK "APP" PROMO BAND — seasonal offer, exclusive shipping, essentials set ══ -->
+<!-- ══ 6) DARK "APP" PROMO BAND — seasonal offer, exclusive shipping, essentials set ══ -->
 <section class="bg-clay py-20 overflow-hidden">
   <div class="max-w-[1400px] mx-auto px-6 grid md:grid-cols-2 gap-16 items-center">
 
@@ -340,52 +385,7 @@ require __DIR__ . '/partials/header.php';
   </div>
 </section>
 
-<!-- ══ SHOP BY SKIN CONCERN ══ -->
-<section class="bg-sand py-20">
-  <div class="max-w-[1400px] mx-auto px-6">
-    <div class="flex items-end justify-between mb-12">
-      <h2 class="text-[15px] md:text-[16px] uppercase tracking-[0.28em] font-medium text-ink">Bli sipas shqetësimit</h2>
-      <a href="<?= url('/shop.php') ?>" class="text-[11px] uppercase tracking-[0.14em] text-ink/50 hover:text-ink border-b border-ink/30 pb-0.5 transition-colors">Shiko të gjitha</a>
-    </div>
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-1.5">
-      <?php foreach ($concerns as $concern): ?>
-        <a href="<?= url('/shop.php?concern=' . urlencode($concern['slug'])) ?>" class="group relative block overflow-hidden" style="aspect-ratio:1;">
-          <img src="<?= url('/' . ltrim($concern['image'], '/')) ?>" alt="<?= h($concern['name']) ?>" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
-          <div class="absolute inset-0 bg-ink/35 group-hover:bg-ink/50 transition-colors flex items-center justify-center text-center px-3">
-            <span class="text-white text-[12px] md:text-[13px] font-semibold uppercase tracking-[0.12em]"><?= h($concern['name']) ?></span>
-          </div>
-        </a>
-      <?php endforeach; ?>
-    </div>
-  </div>
-</section>
-
-<!-- ══ 4) SHOP BY CATEGORY — Pastrues / Locionist / Face Serum / Face Cream / Lips / Eye ══ -->
-<?php if ($shopByCategory): ?>
-<section class="max-w-[1400px] mx-auto px-6 py-20">
-  <div class="border-t border-line pt-14 flex items-end justify-between mb-14">
-    <h2 class="text-[15px] md:text-[16px] uppercase tracking-[0.28em] font-medium text-ink">Bli sipas kategorisë</h2>
-    <a href="<?= url('/shop.php') ?>" class="text-[11px] uppercase tracking-[0.14em] text-ink/50 hover:text-ink border-b border-ink/30 pb-0.5 transition-colors">Shiko të gjitha</a>
-  </div>
-  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
-    <?php foreach ($shopByCategory as $c):
-      $href = $c['slug'] ? url('/shop.php?cat=' . urlencode($c['slug'])) : url('/shop.php?q=lip');
-    ?>
-      <a href="<?= $href ?>" class="group block">
-        <div class="relative aspect-square bg-sand overflow-hidden mb-3">
-          <?php if ($c['img']): ?>
-            <img src="<?= h(img_url($c['img'])) ?>" alt="<?= h($c['label']) ?>" class="w-full h-full object-contain p-6 transition-transform duration-500 group-hover:scale-105">
-          <?php endif; ?>
-        </div>
-        <p class="text-[12px] uppercase tracking-[0.14em] font-semibold text-ink text-center"><?= h($c['label']) ?></p>
-        <p class="text-[10px] uppercase tracking-[0.1em] text-ink/40 text-center mt-0.5"><?= h($c['tag']) ?></p>
-      </a>
-    <?php endforeach; ?>
-  </div>
-</section>
-<?php endif; ?>
-
-<!-- ══ 5) WHERE TO FIND US — real photos, admin-managed ══ -->
+<!-- ══ 7) WHERE TO FIND US — real photos, admin-managed ══ -->
 <?php if ($locations): $single = count($locations) === 1; ?>
 <section id="na-gjeni" class="bg-white py-20">
   <div class="max-w-[1400px] mx-auto px-6">
