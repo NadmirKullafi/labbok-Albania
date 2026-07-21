@@ -32,8 +32,11 @@ accounts + order tracking, a role-based admin back-office with audit logging, op
   Hero art is resolved by `season_hero()` from `assets/stock/hero-<season>.jpg`,
   falling back to `season-<season>.jpg` and finally `assets/videos/hero.mp4`.
 - **`partials/header.php` renders a fixed 98px top stack.** Pages that open with a
-  full-bleed hero set `$heroHeader = true;` *before* requiring it to get the
+  full-bleed hero set a truthy `$heroHeader` *before* requiring it to get the
   transparent treatment; every other page gets a solid bar plus a 98px spacer.
+  Set it to whether a hero is *actually* being rendered, not a bare `true` —
+  `index.php` uses `$heroHeader = $schemaOk;` so the degraded "database not ready"
+  page (no hero, white background) still gets a legible solid bar.
   If you change either bar's height, change the spacer to match.
 - **Location photo cleanup is scoped to `assets/stock/locations/`.** Replacing or
   deleting a location's photo unlinks the old file only when it resolves (via
@@ -65,7 +68,8 @@ accounts + order tracking, a role-based admin back-office with audit logging, op
 - `partials/product_carousel.php` — the homepage featured carousel (infinite loop,
   in-stock only, Online Exclusive bundle pinned first).
 - `admin/locations.php` — physical store locations shown in the homepage footer section.
-- `tests/` — plain-PHP assertion scripts (no phpunit). Run: `php tests/season_test.php`.
+- `tests/` — plain-PHP assertion scripts (no phpunit). Run: `php tests/season_test.php`
+  (on the XAMPP dev box `php` is not on PATH — use `C:/xampp/php/php.exe`).
 
 ## Brand / data notes
 - The real brand is **Labbok Cyprus** (labbokcy.com, a Shopify store by Apus Pharm Ltd,
