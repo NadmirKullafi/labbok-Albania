@@ -44,6 +44,20 @@ $loop = count($items) >= 5;
                 class="hidden md:flex absolute right-0 top-[38%] translate-x-1/2 items-center justify-center w-11 h-11 rounded-full bg-white/90 text-ink shadow-md hover:bg-white transition-colors">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
         </button>
+
+      <?php /* WCAG 2.2.2 (Level A): motion that starts automatically and runs beyond five
+               seconds needs a persistent, discoverable way to stop it. Hover/focus pausing is
+               transient and does not satisfy that, so this toggle is visible at every
+               breakpoint — unlike the arrows, which are md-and-up only. */ ?>
+      <div class="flex justify-center mt-8">
+        <button type="button" data-carousel="toggle" aria-pressed="false"
+                aria-controls="featuredTrack"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-ink/25 text-[10px] uppercase tracking-[0.14em] text-ink/60 hover:text-ink hover:border-ink/60 transition-colors">
+          <svg data-carousel="icon-pause" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-3 h-3"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          <svg data-carousel="icon-play" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-3 h-3 hidden"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z"/></svg>
+          <span data-carousel="toggle-label">Ndalo rrëshqitjen</span>
+        </button>
+      </div>
       </div>
     <?php endif; ?>
 
@@ -97,8 +111,32 @@ $loop = count($items) >= 5;
     // Scroll-snapping and autoplay cannot both own scrollLeft: snapping drags the loop's
     // sub-pixel steps back to the current snap point. So snapping is enabled only while
     // autoplay is paused — i.e. exactly when a person is driving the scroll.
+    // `paused` is transient (hover/focus/touch). `userPaused` is sticky: once someone presses
+    // the stop button, no hover-out may restart the motion for them.
+    var userPaused = false;
     function pause(){ paused = true;  track.classList.add('is-snapping'); }
-    function resume(){ paused = false; track.classList.remove('is-snapping'); }
+    function resume(){
+      if (userPaused) return;
+      paused = false;
+      track.classList.remove('is-snapping');
+    }
+
+    var toggleBtn = wrap.querySelector('[data-carousel="toggle"]');
+    if (toggleBtn) {
+      var iconPause = toggleBtn.querySelector('[data-carousel="icon-pause"]');
+      var iconPlay  = toggleBtn.querySelector('[data-carousel="icon-play"]');
+      var lbl       = toggleBtn.querySelector('[data-carousel="toggle-label"]');
+      toggleBtn.addEventListener('click', function(){
+        userPaused = !userPaused;
+        toggleBtn.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
+        if (lbl) lbl.textContent = userPaused ? 'Vazhdo rrëshqitjen' : 'Ndalo rrëshqitjen';
+        if (iconPause) iconPause.classList.toggle('hidden', userPaused);
+        if (iconPlay)  iconPlay.classList.toggle('hidden', !userPaused);
+        if (userPaused) { pause(); } else { resume(); }
+      });
+      // With reduced motion there is no autoplay to stop, so the control is meaningless.
+      if (reduce) toggleBtn.remove();
+    }
 
     ['mouseenter','focusin','touchstart'].forEach(function(ev){
       wrap.addEventListener(ev, pause, { passive: true });

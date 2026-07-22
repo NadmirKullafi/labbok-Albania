@@ -204,7 +204,13 @@ require __DIR__ . '/partials/header.php';
   <?php endif; ?>
 
   <!-- Directional scrim: dark under the type, clear over the photography -->
-  <div class="absolute inset-0" style="background:linear-gradient(90deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.25) 45%,rgba(0,0,0,0) 75%);"></div>
+  <?php /* The scrim is breakpoint-aware. A single horizontal gradient keyed to viewport width
+           fails badly on phones: the copy spans almost the full width, well past the 75% stop
+           where the gradient is already transparent, so white type landed at 1.30:1 over the
+           light Verë and Dimër photography. Below md we use a full-width vertical scrim; from
+           md up the directional treatment returns, with its stops pushed right and darkened. */ ?>
+  <div class="absolute inset-0 md:hidden" style="background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.48) 55%,rgba(0,0,0,.62) 100%);"></div>
+  <div class="absolute inset-0 hidden md:block" style="background:linear-gradient(90deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.46) 50%,rgba(0,0,0,0) 82%);"></div>
   <div class="absolute inset-0" style="background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,.35) 100%);"></div>
 
   <div class="relative h-full max-w-[1400px] mx-auto px-6 flex items-center" style="padding-top:98px;">
@@ -247,6 +253,9 @@ require __DIR__ . '/partials/header.php';
       </svg>
       <input type="text" name="q" placeholder="Kërko produkte…" class="flex-1 sm:w-64 text-[13px] border-0 focus:outline-none bg-transparent placeholder:text-ink/40">
     </form>
+    <?php /* Only offer the jump when there is something to jump to — the #na-gjeni section
+             renders inside `if ($locations)`, so with no active locations this was a dead anchor. */ ?>
+    <?php if ($locations): ?>
     <a href="#na-gjeni" class="flex items-center gap-2 text-[12px] uppercase tracking-[0.12em] hover:text-ink transition-colors whitespace-nowrap">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
         <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
@@ -254,6 +263,7 @@ require __DIR__ . '/partials/header.php';
       </svg>
       Gjej dyqanin më të afërt
     </a>
+    <?php endif; ?>
   </div>
 </section>
 
@@ -270,7 +280,7 @@ require __DIR__ . '/partials/header.php';
     <div class="grid grid-cols-2 md:grid-cols-4 gap-1.5">
       <?php foreach ($concerns as $concern): ?>
         <a href="<?= url('/shop.php?concern=' . urlencode($concern['slug'])) ?>" class="group relative block overflow-hidden" style="aspect-ratio:1;">
-          <img src="<?= url('/' . ltrim($concern['image'], '/')) ?>" alt="<?= h($concern['name']) ?>" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+          <img src="<?= h(url('/' . ltrim($concern['image'], '/'))) ?>" alt="<?= h($concern['name']) ?>" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
           <div class="absolute inset-0 bg-ink/35 group-hover:bg-ink/50 transition-colors flex items-center justify-center text-center px-3">
             <span class="text-white text-[12px] md:text-[13px] font-semibold uppercase tracking-[0.12em]"><?= h($concern['name']) ?></span>
           </div>

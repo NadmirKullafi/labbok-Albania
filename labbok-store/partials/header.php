@@ -61,6 +61,14 @@ $flash = flash();
     #siteTop:hover,
     #siteTop:focus-within { --top-fg: #2a2118; }
 
+    /* The transparent-state scrim is the inverse of .top-bg: visible while transparent,
+       gone once the solid plate arrives. */
+    #siteTop .top-scrim { opacity: 1; transition: opacity .3s ease; }
+    #siteTop.is-solid .top-scrim,
+    #siteTop.search-open .top-scrim,
+    #siteTop:hover .top-scrim,
+    #siteTop:focus-within .top-scrim { opacity: 0; }
+
     #siteTop .top-bg { opacity: 0; transition: opacity .3s ease; }
     #siteTop.is-solid .top-bg,
     #siteTop.search-open .top-bg,
@@ -102,6 +110,14 @@ $flash = flash();
 
 <?php $heroHeader = $heroHeader ?? false; ?>
 <header id="siteTop" class="fixed top-0 inset-x-0 z-40<?= $heroHeader ? '' : ' is-solid' ?>">
+
+  <?php /* The hero's directional scrim is fully transparent past ~82% of the width, which is
+           exactly where the cart/wishlist icons sit — they measured 2.59:1 over the light
+           Verë photo, below the 3:1 WCAG needs for graphical controls. The top stack therefore
+           carries its own full-width scrim while transparent, faded out the moment the solid
+           plate takes over. First child so the positioned rows below still paint on top. */ ?>
+  <div class="top-scrim absolute inset-x-0 top-0 h-[98px] pointer-events-none"
+       style="background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,.22) 60%,rgba(0,0,0,0) 100%);"></div>
 
   <!-- Announcement bar — text stays white in both states; only the clay plate fades in -->
   <div class="relative h-[38px] flex items-center justify-center px-4">
@@ -305,7 +321,11 @@ $flash = flash();
   ?>
   <!-- Off-canvas side drawer + overlay -->
   <div id="navOverlay" class="fixed inset-0 bg-ink/40 opacity-0 pointer-events-none transition-opacity duration-300 z-40"></div>
-  <aside id="navDrawer" aria-hidden="true"
+  <?php /* `inert` must track aria-hidden. -translate-x-full only moves the drawer off-screen;
+           without inert its ~21 links stay in the tab order, so a keyboard user tabs through
+           21 invisible stops on every page, while aria-hidden hides those same nodes from
+           screen readers — focus landing where AT cannot follow. */ ?>
+  <aside id="navDrawer" aria-hidden="true" inert
          class="fixed top-0 left-0 h-full w-[86%] max-w-[380px] bg-white z-50 shadow-2xl -translate-x-full transition-transform duration-300 ease-out flex flex-col">
     <div class="flex items-center justify-between px-6 h-[60px] border-b border-line shrink-0">
       <span class="text-[11px] uppercase tracking-[0.2em] text-ink/50">Menu</span>
@@ -356,14 +376,21 @@ $flash = flash();
       function open(){
         drawer.classList.remove('-translate-x-full');
         overlay.classList.remove('opacity-0','pointer-events-none');
+        // Drop inert BEFORE moving focus in — an inert subtree cannot hold focus.
+        drawer.removeAttribute('inert');
         drawer.setAttribute('aria-hidden','false'); btn.setAttribute('aria-expanded','true');
         document.body.style.overflow='hidden';
+        if(closeBtn) closeBtn.focus();
       }
       function close(){
         drawer.classList.add('-translate-x-full');
         overlay.classList.add('opacity-0','pointer-events-none');
+        // Order matters: setting inert while focus is inside blurs to <body>, so return
+        // focus to the toggle afterwards rather than stranding the keyboard user.
+        drawer.setAttribute('inert','');
         drawer.setAttribute('aria-hidden','true'); btn.setAttribute('aria-expanded','false');
         document.body.style.overflow='';
+        btn.focus();
       }
       btn.addEventListener('click', open);
       overlay.addEventListener('click', close);

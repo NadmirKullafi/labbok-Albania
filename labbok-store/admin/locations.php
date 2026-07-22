@@ -45,7 +45,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'hours'      => trim((string) ($_POST['hours'] ?? '')),
         'phone'      => trim((string) ($_POST['phone'] ?? '')) ?: null,
         'maps_url'   => trim((string) ($_POST['maps_url'] ?? '')) ?: null,
-        'type'       => array_key_exists($_POST['type'] ?? '', $TYPES) ? $_POST['type'] : 'store',
+        // Cast before the lookup: array_key_exists() throws TypeError on an array offset,
+        // so a crafted `type[]=x` would otherwise be an uncaught fatal.
+        'type'       => array_key_exists((string) ($_POST['type'] ?? ''), $TYPES) ? (string) $_POST['type'] : 'store',
         'sort_order' => (int) ($_POST['sort_order'] ?? 0),
         'is_active'  => isset($_POST['is_active']) ? 1 : 0,
     ];
