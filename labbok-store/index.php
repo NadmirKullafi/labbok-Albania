@@ -190,17 +190,28 @@ require __DIR__ . '/partials/header.php';
 </section>
 <?php else: ?>
 
-<!-- ══ 1) HERO — season-aware background, side-aligned type ══ -->
+<!-- ══ 1) HERO — video background, side-aligned type ══ -->
+<?php
+// The hero background is the brand video at every width and in every season. The
+// seasonal photography still drives the "Bli sipas stinës" tiles further down via
+// season_hero(); only the hero stopped using it. The season still sets the eyebrow
+// copy and the primary CTA's target below.
+$heroVideo  = is_file(__DIR__ . '/assets/videos/hero.mp4') ? 'assets/videos/hero.mp4' : null;
+$heroPoster = is_file(__DIR__ . '/assets/videos/hero-poster.jpg') ? 'assets/videos/hero-poster.jpg' : null;
+?>
 <section class="relative bg-ink overflow-hidden" style="height:92vh;min-height:620px;">
-  <?php if ($heroMedia['photo']): ?>
-    <img src="<?= h(img_url($heroMedia['photo'])) ?>" alt=""
-         class="hero-media absolute inset-0 w-full h-full object-cover">
-  <?php elseif ($heroMedia['video']): ?>
-    <video class="hero-media absolute inset-0 w-full h-full object-cover"
-           autoplay muted loop playsinline preload="auto"
-           poster="<?= url('/assets/videos/hero-poster.jpg') ?>">
-      <source src="<?= h(img_url($heroMedia['video'])) ?>" type="video/mp4">
-    </video>
+  <?php if ($heroVideo): ?>
+    <?php /* preload="none" plus a data-src swap on window.load: the poster paints
+             immediately and the 8.4MB video never competes with first paint. No
+             `hero-media` class here — that carries the Ken Burns drift, which would
+             fight the video's own motion. */ ?>
+    <video id="heroVideo" class="absolute inset-0 w-full h-full object-cover"
+           muted loop playsinline preload="none"
+           <?= $heroPoster ? 'poster="' . h(img_url($heroPoster)) . '"' : '' ?>
+           data-src="<?= h(img_url($heroVideo)) ?>" aria-hidden="true"></video>
+  <?php elseif ($heroPoster): ?>
+    <img src="<?= h(img_url($heroPoster)) ?>" alt=""
+         class="absolute inset-0 w-full h-full object-cover">
   <?php endif; ?>
 
   <!-- Directional scrim: dark under the type, clear over the photography -->
@@ -245,6 +256,24 @@ require __DIR__ . '/partials/header.php';
     </svg>
   </div>
 </section>
+
+<script>
+  (function(){
+    var v = document.getElementById('heroVideo');
+    if (!v || !v.dataset.src) return;
+    // Reduced motion: keep the poster, never fetch 8.4MB of video the visitor
+    // has explicitly said they do not want moving.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    function start(){
+      v.src = v.dataset.src;
+      var p = v.play();
+      if (p && p.catch) p.catch(function(){ /* autoplay refused — poster stays */ });
+    }
+    // Wait for load so the video competes with nothing during first paint.
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start);
+  })();
+</script>
 
 <!-- ══ White utility strip — bounded by two rules: search (left) / store locator (right) ══ -->
 <section class="bg-white border-t border-b border-line">

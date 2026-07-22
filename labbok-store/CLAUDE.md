@@ -27,10 +27,23 @@ accounts + order tracking, a role-based admin back-office with audit logging, op
   `password_hash()` (bcrypt).
 - Config + secrets live in `config/config.php`. Integrations are **feature-flagged and
   off by default** — the site runs fine with blank keys.
-- **The homepage hero is season-aware.** `current_season()` follows the calendar
-  unless the `season_override` setting pins it (Admin → Settings → Homepage season).
-  Hero art is resolved by `season_hero()` from `assets/stock/hero-<season>.jpg`,
-  falling back to `season-<season>.jpg` and finally `assets/videos/hero.mp4`.
+- **The homepage hero background is `assets/videos/hero.mp4`** — one clip, every season,
+  every width. It is 606x1080 **portrait**, so it is sharp on phones and upscaled ~2x
+  (visibly soft) on desktop; replacing it with a landscape master is the single biggest
+  win available on that section. Loading is deliberate: `preload="none"` plus a
+  `data-src` swap on `window.load`, with `assets/videos/hero-poster.jpg` as the poster,
+  so 8.4MB never competes with first paint. Under `prefers-reduced-motion` the video is
+  never fetched at all and the poster is the hero.
+- **The season still drives the hero *copy*** — eyebrow text and the primary CTA target —
+  via `current_season()`, which follows the calendar unless the `season_override` setting
+  pins it (Admin → Settings → Homepage season). `season_hero()` now serves only the
+  "Bli sipas stinës" tiles, resolving `assets/stock/hero-<season>.{jpg,png,webp}` and
+  falling back to `season-<season>.jpg`.
+- **Hero type contrast is measured, not eyeballed.** White copy over the scrim was
+  verified against sampled video frames at 390px and 1280px (worst case 5.28:1 and
+  6.88:1 against a 4.5:1 floor). The scrim is breakpoint-aware — full-width vertical
+  below `md`, directional above. If you change the video, the scrim, or the text
+  opacities, re-measure; a lighter clip broke this before.
 - **`partials/header.php` renders a fixed 98px top stack.** Pages that open with a
   full-bleed hero set a truthy `$heroHeader` *before* requiring it to get the
   transparent treatment; every other page gets a solid bar plus a 98px spacer.
