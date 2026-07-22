@@ -64,18 +64,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Optional photo upload, validated by real MIME type rather than extension.
     $photo = null;
     $photoError = null;
-    if (!empty($_FILES['photo']['name']) && ($_FILES['photo']['error'] ?? 1) === UPLOAD_ERR_OK) {
-        $allowed = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
-        $finfo = new finfo(FILEINFO_MIME_TYPE);
-        $mime  = $finfo->file($_FILES['photo']['tmp_name']);
-        if (!isset($allowed[$mime])) {
-            $photoError = 'Photo skipped — only JPG, PNG or WebP are accepted.';
-        } elseif (($_FILES['photo']['size'] ?? 0) > 8 * 1024 * 1024) {
-            $photoError = 'Photo skipped — 8MB maximum.';
+    // Every path that drops the file must set $photoError, or the admin gets a plain
+    // success message and never learns their photo did not attach.
+    if (!empty($_FILES['photo']['name'])) {
+        $upErr = $_FILES['photo']['error'] ?? UPLOAD_ERR_NO_FILE;
+        if ($upErr !== UPLOAD_ERR_OK) {
+            $photoError = ($upErr === UPLOAD_ERR_INI_SIZE || $upErr === UPLOAD_ERR_FORM_SIZE)
+                ? 'Photo skipped — the file exceeds the server upload limit.'
+                : 'Photo skipped — the upload did not complete.';
         } else {
-            $fname = 'loc-' . bin2hex(random_bytes(5)) . '.' . $allowed[$mime];
-            if (move_uploaded_file($_FILES['photo']['tmp_name'], $dir . $fname)) {
-                $photo = 'assets/stock/locations/' . $fname;
+            $allowed = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+            $finfo = new finfo(FILEINFO_MIME_TYPE);
+            $mime  = $finfo->file($_FILES['photo']['tmp_name']);
+            if (!isset($allowed[$mime])) {
+                $photoError = 'Photo skipped — only JPG, PNG or WebP are accepted.';
+            } elseif (($_FILES['photo']['size'] ?? 0) > 8 * 1024 * 1024) {
+                $photoError = 'Photo skipped — 8MB maximum.';
+            } else {
+                $fname = 'loc-' . bin2hex(random_bytes(5)) . '.' . $allowed[$mime];
+                if (move_uploaded_file($_FILES['photo']['tmp_name'], $dir . $fname)) {
+                    $photo = 'assets/stock/locations/' . $fname;
+                } else {
+                    $photoError = 'Photo skipped — the file could not be saved.';
+                }
             }
         }
     }

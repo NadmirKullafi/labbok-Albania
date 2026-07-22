@@ -94,14 +94,26 @@ $loop = count($items) >= 5;
       track.scrollBy({ left: -cardWidth(), behavior: 'smooth' });
     });
 
+    // Scroll-snapping and autoplay cannot both own scrollLeft: snapping drags the loop's
+    // sub-pixel steps back to the current snap point. So snapping is enabled only while
+    // autoplay is paused — i.e. exactly when a person is driving the scroll.
+    function pause(){ paused = true;  track.classList.add('is-snapping'); }
+    function resume(){ paused = false; track.classList.remove('is-snapping'); }
+
     ['mouseenter','focusin','touchstart'].forEach(function(ev){
-      wrap.addEventListener(ev, function(){ paused = true; }, { passive: true });
+      wrap.addEventListener(ev, pause, { passive: true });
     });
-    ['mouseleave','focusout'].forEach(function(ev){
-      wrap.addEventListener(ev, function(){ paused = false; }, { passive: true });
+    // touchend/touchcancel matter: touch devices do not reliably fire mouseleave, so
+    // without them a single tap would pause the carousel permanently.
+    ['mouseleave','focusout','touchend','touchcancel'].forEach(function(ev){
+      wrap.addEventListener(ev, resume, { passive: true });
     });
 
-    if (!reduce) window.requestAnimationFrame(step);
+    if (reduce) {
+      track.classList.add('is-snapping'); // no autoplay to conflict with
+    } else {
+      window.requestAnimationFrame(step);
+    }
   })();
 </script>
 <?php endif; ?>

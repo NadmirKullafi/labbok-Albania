@@ -134,18 +134,29 @@ try {
         'SELECT name, slug, image FROM ' . tbl('concerns') . ' WHERE is_active = 1 ORDER BY sort_order'
     )->fetchAll();
 
-    // Store/pharmacy locations for the "Na gjeni" section — admin-managed (see admin/locations.php)
-    $locations = db()->query(
-        'SELECT name, address, city, hours, phone, maps_url, photo, type
-           FROM ' . tbl('locations') . '
-          WHERE is_active = 1 ORDER BY sort_order, name'
-    )->fetchAll();
 } catch (Throwable $e) {
     // Degrade gracefully for the visitor (likely cause: schema not imported yet),
     // but don't let a real production error (e.g. a lock timeout) go unlogged —
     // that would otherwise be indistinguishable from "database not ready".
     error_log('index.php homepage query failed: ' . $e->getMessage());
     $schemaOk = false;
+}
+
+// Store/pharmacy locations for the "Na gjeni" section — admin-managed (see admin/locations.php).
+// Deliberately OUTSIDE the block above: labbok_locations arrives in a later migration
+// (labbok_migration_2026_07b_locations.sql) than the rest of the schema, so a deployment
+// that pulls this code before running it must lose only this section — not the whole
+// homepage. Sharing the outer catch would swap the entire page for the "schema not ready"
+// notice, which tells the operator to import files that would not fix it.
+try {
+    $locations = db()->query(
+        'SELECT name, address, city, hours, phone, maps_url, photo, type
+           FROM ' . tbl('locations') . '
+          WHERE is_active = 1 ORDER BY sort_order, name'
+    )->fetchAll();
+} catch (Throwable $e) {
+    error_log('index.php locations query failed (migration 2026_07b not run?): ' . $e->getMessage());
+    $locations = [];
 }
 
 $sMeta = season_meta();

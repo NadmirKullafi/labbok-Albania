@@ -83,7 +83,12 @@ $flash = flash();
     .hero-media { animation: heroDrift 22s ease-in-out infinite alternate; will-change: transform; }
 
     /* ── Featured carousel ── */
-    #featuredTrack { scrollbar-width: none; -ms-overflow-style: none; scroll-snap-type: x mandatory; }
+    /* Snapping is OFF while the autoplay loop owns the scroll: it advances scrollLeft by
+       sub-pixel steps, and `mandatory` snapping drags every step back to the current snap
+       point, freezing the carousel. The JS adds .is-snapping whenever autoplay is paused
+       (hover/focus/touch) or never starts (reduced motion), so user gestures still snap. */
+    #featuredTrack { scrollbar-width: none; -ms-overflow-style: none; scroll-snap-type: none; }
+    #featuredTrack.is-snapping { scroll-snap-type: x proximity; }
     #featuredTrack::-webkit-scrollbar { display: none; }
 
     @media (prefers-reduced-motion: reduce) {
@@ -391,7 +396,9 @@ $flash = flash();
 
 <main class="flex-1 w-full">
 <?php if ($flash): ?>
-  <div class="max-w-[1400px] mx-auto px-6 mt-4">
+  <?php /* Hero pages have no 98px spacer, so without an explicit offset this block —
+           the first thing in <main> — renders underneath the fixed header, invisible. */ ?>
+  <div class="max-w-[1400px] mx-auto px-6 <?= $heroHeader ? 'pt-[110px]' : 'mt-4' ?>">
     <div class="px-4 py-3 text-sm <?= $flash['type'] === 'err' ? 'bg-red-50 text-red-800 border border-red-200' : 'bg-green-50 text-green-800 border border-green-200' ?>">
       <?= h($flash['msg']) ?>
     </div>
