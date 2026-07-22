@@ -215,13 +215,15 @@ require __DIR__ . '/partials/header.php';
 
   <div class="relative h-full max-w-[1400px] mx-auto px-6 flex items-center" style="padding-top:98px;">
     <div class="max-w-xl text-white">
-      <p class="text-[11px] uppercase tracking-[0.3em] text-white/75 mb-5">
+      <?php /* Full-opacity white, not white/75: at 11px over the scrim the translucent
+               version measured 3.33:1, under the 4.5:1 AA floor for small text. */ ?>
+      <p class="text-[11px] uppercase tracking-[0.3em] text-white mb-5">
         <?= h($seasonInfo['label']) ?> · <?= h($seasonInfo['tag']) ?>
       </p>
       <h1 class="font-serif font-light text-[clamp(2.6rem,6vw,5rem)] leading-[1.05] tracking-[-0.01em] mb-6">
         Lëkurë e pastër.<br><em class="italic">Natyrshëm e bukur.</em>
       </h1>
-      <p class="text-white/80 text-[16px] md:text-[18px] max-w-md mb-10 font-light">
+      <p class="text-white/95 text-[16px] md:text-[18px] max-w-md mb-10 font-light">
         Formula organike, punuar me dorë — rezultate që i sheh dhe i ndjen.
       </p>
       <div class="flex flex-wrap gap-3">
@@ -280,7 +282,7 @@ require __DIR__ . '/partials/header.php';
     <div class="grid grid-cols-2 md:grid-cols-4 gap-1.5">
       <?php foreach ($concerns as $concern): ?>
         <a href="<?= url('/shop.php?concern=' . urlencode($concern['slug'])) ?>" class="group relative block overflow-hidden" style="aspect-ratio:1;">
-          <img src="<?= h(url('/' . ltrim($concern['image'], '/'))) ?>" alt="<?= h($concern['name']) ?>" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+          <img loading="lazy" decoding="async" src="<?= h(url('/' . ltrim($concern['image'], '/'))) ?>" alt="<?= h($concern['name']) ?>" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
           <div class="absolute inset-0 bg-ink/35 group-hover:bg-ink/50 transition-colors flex items-center justify-center text-center px-3">
             <span class="text-white text-[12px] md:text-[13px] font-semibold uppercase tracking-[0.12em]"><?= h($concern['name']) ?></span>
           </div>
@@ -304,7 +306,7 @@ require __DIR__ . '/partials/header.php';
       <a href="<?= $href ?>" class="group block">
         <div class="relative aspect-square bg-sand overflow-hidden mb-3">
           <?php if ($c['img']): ?>
-            <img src="<?= h(img_url($c['img'])) ?>" alt="<?= h($c['label']) ?>" class="w-full h-full object-contain p-6 transition-transform duration-500 group-hover:scale-105">
+            <img loading="lazy" decoding="async" src="<?= h(img_url($c['img'])) ?>" alt="<?= h($c['label']) ?>" class="w-full h-full object-contain p-6 transition-transform duration-500 group-hover:scale-105">
           <?php endif; ?>
         </div>
         <p class="text-[12px] uppercase tracking-[0.14em] font-semibold text-ink text-center"><?= h($c['label']) ?></p>
@@ -324,7 +326,7 @@ require __DIR__ . '/partials/header.php';
       <?php foreach ($sMeta as $key => $meta): $s = $seasons[$key] ?? ['thumbs' => [], 'count' => 0]; $photo = $seasonPhotos[$key] ?? null; ?>
         <a href="<?= url('/shop.php?season=' . urlencode($key)) ?>" class="group relative block overflow-hidden" style="aspect-ratio:3/4;<?= $photo ? 'background:#000;' : 'background:' . h($seasonGradients[$key]) . ';' ?>">
           <?php if ($photo): ?>
-            <img src="<?= h(img_url($photo)) ?>" alt="<?= h($meta['label']) ?>" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+            <img loading="lazy" decoding="async" src="<?= h(img_url($photo)) ?>" alt="<?= h($meta['label']) ?>" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
             <div class="absolute inset-0" style="background:linear-gradient(180deg,rgba(0,0,0,.12) 0%,rgba(0,0,0,.15) 40%,rgba(0,0,0,.6) 100%);"></div>
           <?php else: ?>
             <div class="absolute inset-0 flex items-center justify-center opacity-[0.16] group-hover:opacity-25 transition-opacity duration-500 scale-125">
@@ -341,7 +343,7 @@ require __DIR__ . '/partials/header.php';
                 <div class="flex -space-x-3 mb-4">
                   <?php foreach ($s['thumbs'] as $t): ?>
                     <div class="w-10 h-10 rounded-full bg-white border-2 border-white overflow-hidden shadow">
-                      <?php if ($t['img']): ?><img src="<?= h(img_url($t['img'])) ?>" alt="<?= h($t['name']) ?>" class="w-full h-full object-contain p-1"><?php endif; ?>
+                      <?php if ($t['img']): ?><img loading="lazy" decoding="async" src="<?= h(img_url($t['img'])) ?>" alt="<?= h($t['name']) ?>" class="w-full h-full object-contain p-1"><?php endif; ?>
                     </div>
                   <?php endforeach; ?>
                 </div>
@@ -366,7 +368,7 @@ require __DIR__ . '/partials/header.php';
       <div class="relative w-[250px] h-[520px] rounded-[2.4rem] border-[6px] border-white/15 bg-ink shadow-2xl overflow-hidden">
         <div class="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-5 bg-black/70 rounded-b-2xl z-10"></div>
         <?php if (!empty($essentials['img'])): ?>
-          <img src="<?= h(img_url($essentials['img'])) ?>" alt="<?= h($essentials['name'] ?? 'Essentials Set') ?>" class="w-full h-full object-cover opacity-95">
+          <img loading="lazy" decoding="async" src="<?= h(img_url($essentials['img'])) ?>" alt="<?= h($essentials['name'] ?? 'Essentials Set') ?>" class="w-full h-full object-cover opacity-95">
         <?php endif; ?>
         <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent"></div>
         <div class="absolute bottom-6 left-5 right-5 text-white">
@@ -420,7 +422,7 @@ require __DIR__ . '/partials/header.php';
       <div class="grid md:grid-cols-[1.15fr,1fr] gap-10 lg:gap-16 items-center">
         <div class="relative overflow-hidden bg-mist" style="aspect-ratio:4/3;">
           <?php if ($loc['photo']): ?>
-            <img src="<?= h(img_url($loc['photo'])) ?>" alt="<?= h($loc['name']) ?>"
+            <img loading="lazy" decoding="async" src="<?= h(img_url($loc['photo'])) ?>" alt="<?= h($loc['name']) ?>"
                  class="w-full h-full object-cover">
           <?php else: ?>
             <div class="absolute inset-0 flex items-center justify-center text-ink/25 font-serif text-2xl">LABBOK</div>
@@ -464,7 +466,7 @@ require __DIR__ . '/partials/header.php';
           <div class="group">
             <div class="relative overflow-hidden bg-mist mb-5" style="aspect-ratio:4/3;">
               <?php if ($loc['photo']): ?>
-                <img src="<?= h(img_url($loc['photo'])) ?>" alt="<?= h($loc['name']) ?>"
+                <img loading="lazy" decoding="async" src="<?= h(img_url($loc['photo'])) ?>" alt="<?= h($loc['name']) ?>"
                      class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
               <?php else: ?>
                 <div class="absolute inset-0 flex items-center justify-center text-ink/25 font-serif text-2xl">LABBOK</div>

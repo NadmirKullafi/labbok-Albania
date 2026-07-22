@@ -9,6 +9,10 @@ $flash = flash();
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= isset($pageTitle) ? h($pageTitle) . ' · ' : '' ?><?= h(SITE_NAME) ?></title>
+  <?php /* Pages may set $pageDescription before requiring this partial; otherwise the
+           brand default is used. Without any description search engines invent their own
+           snippet from whatever text they find first. */ ?>
+  <meta name="description" content="<?= h($pageDescription ?? 'LABBOK — formula organike për kujdesin e lëkurës: serume, kremra, pastrues dhe maska. Rezultate që i sheh dhe i ndjen.') ?>">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -171,7 +175,7 @@ $flash = flash();
             <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-gold text-white text-[9px] font-semibold"><?= $wc ?></span>
           <?php endif; ?>
         </a>
-        <a href="<?= url('/cart.php') ?>" class="nav-link flex items-center gap-1">
+        <a href="<?= url('/cart.php') ?>" aria-label="Shporta" class="nav-link flex items-center gap-1">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z"/>
           </svg>

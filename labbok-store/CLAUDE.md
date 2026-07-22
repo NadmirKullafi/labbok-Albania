@@ -65,6 +65,14 @@ accounts + order tracking, a role-based admin back-office with audit logging, op
   `labbok_gr_seed.sql`, `labbok_concerns_seed.sql`, `labbok_migration_2026_07.sql`,
   then **`labbok_migration_2026_07b_locations.sql`** (store locations for the
   homepage "Na gjeni" section).
+  **Always pass `--default-character-set=utf8mb4` when importing from the CLI:**
+  ```
+  C:/xampp/mysql/bin/mysql.exe -u root --default-character-set=utf8mb4 labbok < database/<file>.sql
+  ```
+  Without it the Windows client reads these UTF-8 files through the console codepage
+  (CP437), so `ë` lands in the database as `├½` and `–` as `ÔÇô`. This silently corrupted
+  the seeded Tiranë location once already, and 10 rows in `labbok_products` still carry
+  the same damage from an earlier import.
 - `partials/product_carousel.php` — the homepage featured carousel (infinite loop,
   in-stock only, Online Exclusive bundle pinned first).
 - `admin/locations.php` — physical store locations shown in the homepage footer section.

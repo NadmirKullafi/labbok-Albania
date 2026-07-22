@@ -21,7 +21,7 @@ $badge = !empty($p['is_bundle']) ? 'Set' : (!empty($p['is_new']) ? 'I ri' : '');
       <span class="absolute top-3 right-3 z-10 text-gold text-[9px] uppercase tracking-[0.12em] font-semibold">Exclusive</span>
     <?php endif; ?>
     <?php if (!empty($p['img'])): ?>
-      <img src="<?= h(img_url($p['img'])) ?>" alt="<?= h($p['name']) ?>" class="w-full h-full object-cover">
+      <img loading="lazy" decoding="async" src="<?= h(img_url($p['img'])) ?>" alt="<?= h($p['name']) ?>" class="w-full h-full object-cover">
     <?php endif; ?>
   </a>
   <div class="pt-4">
