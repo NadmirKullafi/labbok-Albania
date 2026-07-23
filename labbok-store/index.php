@@ -181,7 +181,7 @@ $heroPoster = is_file(__DIR__ . '/assets/videos/hero-poster.jpg') ? 'assets/vide
         <?= h($seasonInfo['label']) ?> · <?= h($seasonInfo['tag']) ?>
       </p>
       <h1 class="font-serif font-light text-[clamp(2.6rem,6vw,5rem)] leading-[1.05] tracking-[-0.01em] mb-6">
-        Lëkurë e pastër.<br><em class="italic">Natyrshëm e bukur.</em>
+        Vera është këtu,<br>i keni marrë masat?
       </h1>
       <p class="text-white/95 text-[16px] md:text-[18px] max-w-md mb-10 font-light">
         Formula organike, punuar me dorë — rezultate që i sheh dhe i ndjen.
