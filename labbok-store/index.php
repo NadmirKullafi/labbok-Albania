@@ -2,23 +2,8 @@
 require __DIR__ . '/app.php';
 
 $schemaOk = true;
-$featured = $shopByCategory = $seasons = $essentials = $concerns = $locations = [];
+$featured = $shopByCategory = $concerns = $locations = [];
 $wish = wishlist_items();
-
-// Seasonal collection metadata (labels/gradients/icons) — products are auto-selected
-// from the matching categories via season_category_map() in includes/helpers.php.
-$seasonGradients = [
-    'pranvere' => 'linear-gradient(160deg,#7c8f6b,#3f4f38)',
-    'vere'     => 'linear-gradient(160deg,#cf9a5c,#8a4f2a)',
-    'vjeshte'  => 'linear-gradient(160deg,#9a6a3f,#5a3a20)',
-    'dimer'    => 'linear-gradient(160deg,#7a8b9c,#33424f)',
-];
-$seasonIcons = [
-    'flower' => '<svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="2"><circle cx="50" cy="50" r="9"/><circle cx="50" cy="24" r="14"/><circle cx="50" cy="76" r="14"/><circle cx="24" cy="50" r="14"/><circle cx="76" cy="50" r="14"/></svg>',
-    'sun'     => '<svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="2"><circle cx="50" cy="50" r="18"/><g stroke-linecap="round"><path d="M50 8v14M50 78v14M8 50h14M78 50h14M20 20l10 10M70 70l10 10M80 20 70 30M30 70l-10 10"/></g></svg>',
-    'leaf'    => '<svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="2"><path d="M20 80C20 40 45 15 85 15 85 55 60 80 20 80Z"/><path d="M22 78 70 30"/></svg>',
-    'snow'    => '<svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M50 8v84M15 27l70 46M85 27 15 73"/><path d="M50 22 40 15M50 22l10-7M50 78l-10 7M50 78l10 7M25 39l3-11M25 39l-11-3M75 39l-3-11M75 39l11-3M25 61l3 11M25 61l-11 3M75 61l-3 11M75 61l11 3"/></svg>',
-];
 
 try {
     // ── Featured carousel ────────────────────────────────────────────────
@@ -90,45 +75,6 @@ try {
         $shopByCategory[] = $def + ['n' => (int) $row['n'], 'img' => $row['img']];
     }
 
-    // ── Seasonal collections — auto-selected from mapped categories ──
-    // One query per season (was two: thumbnails + count) — a window function gets both.
-    // Categories overlap between seasons (e.g. "mists-tonics" is in both Pranverë and
-    // Verë), so this can't be batched further into a single cross-season query.
-    foreach (season_category_map() as $key => $slugs) {
-        $in = implode(',', array_fill(0, count($slugs), '?'));
-        $stmt = db()->prepare(
-            "SELECT id, name, img, total FROM (
-                SELECT p.id, p.name,
-                       (SELECT i.url FROM " . tbl('product_images') . ' i WHERE i.product_id = p.id ORDER BY i.is_primary DESC LIMIT 1) AS img,
-                       ROW_NUMBER() OVER (ORDER BY p.is_on_offer DESC, p.created_at DESC) AS rn,
-                       COUNT(*) OVER () AS total
-                FROM ' . tbl('products') . ' p
-                LEFT JOIN ' . tbl('categories') . " c ON c.id = p.category_id
-                WHERE p.is_published = 1 AND c.slug IN ($in)
-             ) ranked WHERE rn <= 3"
-        );
-        $stmt->execute($slugs);
-        $rows = $stmt->fetchAll();
-        $count = $rows ? (int) $rows[0]['total'] : 0;
-        $seasons[$key] = ['thumbs' => $rows, 'count' => $count];
-    }
-
-    // ── Essentials / seasonal offer bundle for the dark promo band ──
-    $essentials = db()->query(
-        "SELECT p.id, p.name, p.price, p.old_price, p.is_on_offer,
-                (SELECT i.url FROM " . tbl('product_images') . ' i WHERE i.product_id = p.id ORDER BY i.is_primary DESC LIMIT 1) AS img
-         FROM ' . tbl('products') . " p
-         WHERE p.is_published = 1 AND (p.slug LIKE '%essentials-set%' OR p.slug LIKE '%glow-set%')
-         ORDER BY p.is_on_offer DESC LIMIT 1"
-    )->fetch();
-    if (!$essentials) {
-        $essentials = db()->query(
-            'SELECT p.id, p.name, p.price, p.old_price, p.is_on_offer,
-                    (SELECT i.url FROM ' . tbl('product_images') . ' i WHERE i.product_id = p.id ORDER BY i.is_primary DESC LIMIT 1) AS img
-             FROM ' . tbl('products') . ' p WHERE p.is_published = 1 ORDER BY p.is_on_offer DESC, p.created_at DESC LIMIT 1'
-        )->fetch();
-    }
-
     // Skin-concern tiles — real data from labbok_concerns (see database/labbok_concerns_seed.sql)
     $concerns = db()->query(
         'SELECT name, slug, image FROM ' . tbl('concerns') . ' WHERE is_active = 1 ORDER BY sort_order'
@@ -159,17 +105,11 @@ try {
     $locations = [];
 }
 
-$sMeta = season_meta();
-
+// The season still sets the hero eyebrow copy and the primary CTA target, even though
+// the hero background is now the brand video rather than seasonal photography.
+$sMeta      = season_meta();
 $seasonKey  = current_season();
 $seasonInfo = $sMeta[$seasonKey];
-$heroMedia  = season_hero($seasonKey);
-
-// Season tiles further down still want a photo per season; reuse the same resolver.
-$seasonPhotos = [];
-foreach (array_keys($sMeta) as $k) {
-    $seasonPhotos[$k] = season_hero($k)['photo'];
-}
 
 // Tell partials/header.php to render transparent over the hero — but only when
 // there IS a hero. The !$schemaOk branch below renders a plain notice on a white
@@ -363,98 +303,7 @@ $heroPoster = is_file(__DIR__ . '/assets/videos/hero-poster.jpg') ? 'assets/vide
 </section>
 <?php endif; ?>
 
-<!-- ══ 5) SEASONAL COLLECTIONS ══ -->
-<section class="bg-sand py-20">
-  <div class="max-w-[1400px] mx-auto px-6">
-    <p class="text-center text-[11px] uppercase tracking-[0.3em] text-ink/40 mb-3">Koleksionet</p>
-    <h2 class="text-center font-serif font-light text-[clamp(1.8rem,3.5vw,2.6rem)] text-ink mb-14">Bli sipas stinës</h2>
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
-      <?php foreach ($sMeta as $key => $meta): $s = $seasons[$key] ?? ['thumbs' => [], 'count' => 0]; $photo = $seasonPhotos[$key] ?? null; ?>
-        <a href="<?= url('/shop.php?season=' . urlencode($key)) ?>" class="group relative block overflow-hidden" style="aspect-ratio:3/4;<?= $photo ? 'background:#000;' : 'background:' . h($seasonGradients[$key]) . ';' ?>">
-          <?php if ($photo): ?>
-            <img loading="lazy" decoding="async" src="<?= h(img_url($photo)) ?>" alt="<?= h($meta['label']) ?>" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
-            <div class="absolute inset-0" style="background:linear-gradient(180deg,rgba(0,0,0,.12) 0%,rgba(0,0,0,.15) 40%,rgba(0,0,0,.6) 100%);"></div>
-          <?php else: ?>
-            <div class="absolute inset-0 flex items-center justify-center opacity-[0.16] group-hover:opacity-25 transition-opacity duration-500 scale-125">
-              <div class="w-28 h-28"><?= $seasonIcons[$meta['icon']] ?></div>
-            </div>
-          <?php endif; ?>
-          <div class="absolute inset-0 p-5 flex flex-col justify-between">
-            <div>
-              <p class="text-[10px] uppercase tracking-[0.2em] text-white/70 mb-1"><?= h($meta['tag']) ?></p>
-              <h3 class="font-serif font-light text-[1.5rem] text-white leading-none"><?= h($meta['label']) ?></h3>
-            </div>
-            <div>
-              <?php if ($s['thumbs']): ?>
-                <div class="flex -space-x-3 mb-4">
-                  <?php foreach ($s['thumbs'] as $t): ?>
-                    <div class="w-10 h-10 rounded-full bg-white border-2 border-white overflow-hidden shadow">
-                      <?php if ($t['img']): ?><img loading="lazy" decoding="async" src="<?= h(img_url($t['img'])) ?>" alt="<?= h($t['name']) ?>" class="w-full h-full object-contain p-1"><?php endif; ?>
-                    </div>
-                  <?php endforeach; ?>
-                </div>
-              <?php endif; ?>
-              <span class="inline-flex items-center gap-1 text-white text-[10px] uppercase tracking-[0.14em] font-semibold border-b border-white/60 pb-0.5 group-hover:border-white transition-colors">
-                <?= $s['count'] ?> produkte →
-              </span>
-            </div>
-          </div>
-        </a>
-      <?php endforeach; ?>
-    </div>
-  </div>
-</section>
-
-<!-- ══ 6) DARK "APP" PROMO BAND — seasonal offer, exclusive shipping, essentials set ══ -->
-<section class="bg-clay py-20 overflow-hidden">
-  <div class="max-w-[1400px] mx-auto px-6 grid md:grid-cols-2 gap-16 items-center">
-
-    <!-- Phone-in-hand mockup (CSS-drawn — no stock photo needed) -->
-    <div class="relative flex justify-center order-2 md:order-1">
-      <div class="relative w-[250px] h-[520px] rounded-[2.4rem] border-[6px] border-white/15 bg-ink shadow-2xl overflow-hidden">
-        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-5 bg-black/70 rounded-b-2xl z-10"></div>
-        <?php if (!empty($essentials['img'])): ?>
-          <img loading="lazy" decoding="async" src="<?= h(img_url($essentials['img'])) ?>" alt="<?= h($essentials['name'] ?? 'Essentials Set') ?>" class="w-full h-full object-cover opacity-95">
-        <?php endif; ?>
-        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent"></div>
-        <div class="absolute bottom-6 left-5 right-5 text-white">
-          <p class="text-[9px] uppercase tracking-[0.2em] mb-1" style="color:#d8c39a">Online Exclusive</p>
-          <p class="font-serif text-[1.05rem] leading-snug mb-3"><?= h($essentials['name'] ?? 'Essentials Set') ?></p>
-          <?php if (!empty($essentials['id'])): ?>
-            <a href="<?= url('/product.php?id=' . urlencode($essentials['id'])) ?>" class="inline-block px-4 py-2 rounded-full bg-white text-ink text-[9px] uppercase tracking-[0.14em] font-semibold">Shiko produktin</a>
-          <?php endif; ?>
-        </div>
-      </div>
-    </div>
-
-    <!-- Copy + offer badges -->
-    <div class="text-white order-1 md:order-2">
-      <p class="text-[11px] uppercase tracking-[0.3em] text-white/50 mb-4">Ofertë sezonale</p>
-      <h2 class="font-serif font-light text-[clamp(1.9rem,3.5vw,2.8rem)] leading-snug mb-5">
-        Transport ekskluziv<br>+ ofertë e veçantë
-      </h2>
-      <p class="text-white/70 text-[14px] max-w-md mb-8 leading-relaxed">
-        Kushtet e stinës: transport ekskluziv, pako "Essentials Set" me ulje, dhe oferta që dalin vetëm online — për një kohë të kufizuar.
-      </p>
-      <div class="flex flex-wrap gap-3 mb-10">
-        <span class="px-4 py-2 rounded-full border border-white/30 text-[11px] uppercase tracking-[0.12em]">Transport falas</span>
-        <span class="px-4 py-2 rounded-full border border-white/30 text-[11px] uppercase tracking-[0.12em]">Ulje e veçantë</span>
-        <span class="px-4 py-2 rounded-full border border-white/30 text-[11px] uppercase tracking-[0.12em]">Vetëm online</span>
-      </div>
-      <a href="<?= url('/shop.php') ?>" class="inline-block px-9 py-3.5 rounded-full bg-white text-ink text-[11px] uppercase tracking-[0.16em] font-semibold hover:bg-white/90 transition-colors">
-        Shiko ofertën
-      </a>
-    </div>
-  </div>
-
-  <!-- Divider + "all new products" continuation -->
-  <div class="max-w-[1400px] mx-auto px-6 mt-20 pt-14 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
-    <h3 class="text-white text-[13px] uppercase tracking-[0.2em]">Të gjitha produktet e reja</h3>
-    <a href="<?= url('/shop.php') ?>" class="text-white/70 hover:text-white text-[11px] uppercase tracking-[0.14em] border-b border-white/30 pb-0.5 transition-colors">Shiko të gjitha →</a>
-  </div>
-</section>
-
-<!-- ══ 7) WHERE TO FIND US — real photos, admin-managed ══ -->
+<!-- ══ 5) WHERE TO FIND US — real photos, admin-managed ══ -->
 <?php if ($locations): $single = count($locations) === 1; ?>
 <section id="na-gjeni" class="bg-white py-20">
   <div class="max-w-[1400px] mx-auto px-6">
