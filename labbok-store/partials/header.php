@@ -16,12 +16,16 @@ $flash = flash();
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300;1,9..40,400&display=swap" rel="stylesheet">
+  <?php /* Inter is the site's sans — a free neo-grotesque close in feel to Söhne (Klim),
+           which is a paid licence we don't hold. If a real Söhne webfont licence is bought,
+           self-host its files and repoint the `sans` stack below; this one line and the
+           tailwind config are the only wiring. */ ?>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: { extend: {
         fontFamily: {
-          sans:  ['DM Sans', 'sans-serif'],
+          sans:  ['Inter', 'system-ui', 'sans-serif'],
           serif: ['Cormorant Garamond', 'Georgia', 'serif'],
         },
         colors: {
