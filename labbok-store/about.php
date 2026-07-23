@@ -12,7 +12,7 @@ require __DIR__ . '/partials/header.php';
   <div class="absolute inset-0 bg-ink/60"></div>
   <div class="relative h-full flex flex-col items-center justify-center text-center px-6">
     <p class="text-[11px] tracking-[0.3em] uppercase text-white/60 mb-4">La Maison</p>
-    <h1 class="font-sans font-light text-[clamp(2rem,5vw,3.5rem)] leading-snug">About LABBOK</h1>
+    <h1 class="font-serif font-light text-[clamp(2rem,5vw,3.5rem)] leading-snug">About LABBOK</h1>
   </div>
 </section>
 
@@ -59,7 +59,7 @@ require __DIR__ . '/partials/header.php';
     <div class="grid md:grid-cols-2 gap-10 items-center">
       <div>
         <p class="text-[11px] uppercase tracking-[0.15em] text-ink/40 mb-3">Our commitment</p>
-        <h2 class="font-sans font-light text-[1.8rem] text-ink mb-5">100% Free From</h2>
+        <h2 class="font-serif font-light text-[1.8rem] text-ink mb-5">100% Free From</h2>
         <p class="text-[15px] text-ink/70 leading-relaxed">No parabens, no harsh sulphates, no synthetic dyes — only what your skin needs. LABBOK is committed to clean, transparent formulations you can trust.</p>
       </div>
       <div class="grid grid-cols-2 gap-3 text-[12px] uppercase tracking-[0.08em] text-ink/60">

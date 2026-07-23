@@ -29,7 +29,7 @@ echo recaptcha_script();
 <div class="border-b border-line bg-white">
   <div class="max-w-[1400px] mx-auto px-6 py-12 text-center">
     <p class="text-[11px] uppercase tracking-[0.15em] text-ink/40 mb-3">Get in touch</p>
-    <h1 class="font-sans font-light text-[2.2rem] text-ink">Contact us</h1>
+    <h1 class="font-serif font-light text-[2.2rem] text-ink">Contact us</h1>
   </div>
 </div>
 
@@ -39,7 +39,7 @@ echo recaptcha_script();
     <!-- Info column -->
     <div>
       <p class="text-[11px] uppercase tracking-[0.15em] text-ink/40 mb-6">La Maison</p>
-      <h2 class="font-sans font-light text-[1.5rem] text-ink mb-6">We'd love to hear from you</h2>
+      <h2 class="font-serif font-light text-[1.5rem] text-ink mb-6">We'd love to hear from you</h2>
       <div class="space-y-5 text-[14px] text-ink/65 leading-relaxed">
         <p>Whether you have a question about our products, your order, or simply want to learn more about our formulations — our team is here to help.</p>
         <p>Prefer live chat? Use the chat widget in the corner during business hours.</p>

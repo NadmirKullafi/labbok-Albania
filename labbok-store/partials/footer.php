@@ -75,13 +75,13 @@
 <!-- AI shopping assistant -->
 <div id="lab-ai">
   <button id="lab-ai-btn" aria-label="Pyet asistentin LABBOK"
-    style="position:fixed;left:20px;bottom:20px;z-index:60;width:52px;height:52px;border-radius:50%;background:#0e2243;color:#fff;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;letter-spacing:.05em;box-shadow:0 6px 20px rgba(14,34,67,.3);cursor:pointer">AI</button>
-  <div id="lab-ai-panel" style="display:none;position:fixed;left:20px;bottom:84px;z-index:60;width:340px;max-width:calc(100vw - 40px);background:#fff;border:1px solid #c4c8ce;box-shadow:0 12px 40px rgba(14,34,67,.15);overflow:hidden;font-family:'Space Grotesk',sans-serif">
+    style="position:fixed;left:20px;bottom:20px;z-index:60;width:52px;height:52px;border-radius:50%;background:#0e2243;color:#fff;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;letter-spacing:.05em;box-shadow:0 6px 20px rgba(14,34,67,.3);cursor:pointer">AI</button>
+  <div id="lab-ai-panel" style="display:none;position:fixed;left:20px;bottom:84px;z-index:60;width:340px;max-width:calc(100vw - 40px);background:#fff;border:1px solid #c4c8ce;box-shadow:0 12px 40px rgba(14,34,67,.15);overflow:hidden;font-family:'Inter',sans-serif">
     <div style="background:#0e2243;color:#fff;padding:14px 16px;font-size:14px;font-weight:600;letter-spacing:.05em">Asistenti LABBOK</div>
     <div id="lab-ai-log" style="height:300px;overflow-y:auto;padding:14px;font-size:14px;color:#0e2243"></div>
     <form id="lab-ai-form" style="display:flex;border-top:1px solid #c4c8ce">
-      <input id="lab-ai-input" autocomplete="off" placeholder="Pyet për produktet tona…" style="flex:1;border:0;padding:12px 14px;font-size:13px;outline:none;font-family:'Space Grotesk',sans-serif;color:#0e2243">
-      <button style="border:0;background:#0e2243;color:#fff;padding:0 18px;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase">Dërgo</button>
+      <input id="lab-ai-input" autocomplete="off" placeholder="Pyet për produktet tona…" style="flex:1;border:0;padding:12px 14px;font-size:13px;outline:none;font-family:'Inter',sans-serif;color:#0e2243">
+      <button style="border:0;background:#0e2243;color:#fff;padding:0 18px;cursor:pointer;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase">Dërgo</button>
     </form>
   </div>
 </div>

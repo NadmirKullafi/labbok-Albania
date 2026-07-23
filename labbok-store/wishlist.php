@@ -42,7 +42,7 @@ require __DIR__ . '/partials/header.php';
   <div class="max-w-[1400px] mx-auto px-6 py-8 flex items-end justify-between">
     <div>
       <p class="text-[11px] uppercase tracking-[0.15em] text-ink/40 mb-1">Ruajtura</p>
-      <h1 class="font-sans font-light text-[2rem] text-ink leading-none">Të preferuarat</h1>
+      <h1 class="font-serif font-light text-[2rem] text-ink leading-none">Të preferuarat</h1>
     </div>
     <span class="text-[12px] text-ink/40"><?= count($rows) ?> produkt<?= count($rows) === 1 ? '' : 'e' ?></span>
   </div>

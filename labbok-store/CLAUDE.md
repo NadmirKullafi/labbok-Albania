@@ -39,6 +39,18 @@ accounts + order tracking, a role-based admin back-office with audit logging, op
   pins it (Admin → Settings → Homepage season). `season_hero()` now serves only the
   "Bli sipas stinës" tiles, resolving `assets/stock/hero-<season>.{jpg,png,webp}` and
   falling back to `season-<season>.jpg`.
+- **Typography is one light grotesque, no serif (premium-minimal / Aesop-BR look).** The
+  storefront uses **Inter** for everything — both the Tailwind `sans` AND `serif` stacks point
+  at it, so any legacy `font-serif` class renders the same font. The whole system lives in
+  `partials/header.php`: the font link, the two stacks, and a `<style>` block that sets a
+  light, airy base (`body { font-weight:300; letter-spacing:.015em }`) and turns display
+  headings into **light + UPPERCASE + widely-tracked** via `h1.font-serif, h2.font-serif, …`.
+  Convention: **`font-serif` marks a display/marketing heading** (hero, section titles, page
+  titles) → uppercase. **Dynamic data headings stay readable** (`font-sans`, not uppercase):
+  product names (`product.php`, `product_card.php`) and the shop category/search title
+  (`shop.php`). Admin is intentionally left on its own styling. Real Söhne (paid) can replace
+  Inter by self-hosting it and putting it first in both stacks — that plus the font link is the
+  only wiring.
 - **Hero type contrast is measured, not eyeballed.** White copy over the scrim was
   verified against sampled video frames at 390px and 1280px (worst case 5.28:1 and
   6.88:1 against a 4.5:1 floor). The scrim is breakpoint-aware — full-width vertical

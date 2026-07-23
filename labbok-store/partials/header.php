@@ -16,18 +16,19 @@ $flash = flash();
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <?php /* Space Grotesk is the site's sans — a free grotesque with more character than
-           DM Sans/Inter, a visibly distinct stand-in for Söhne (Klim), which is a paid
-           licence we don't hold. It has no italic, so the italic hero line uses the serif
-           (Cormorant) instead. To adopt real Söhne later, self-host its files and repoint
-           the `sans` stack below; this line and the tailwind config are the only wiring. */ ?>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <?php /* One neutral, light grotesque site-wide — the airy, uppercase, widely-tracked
+           premium-minimal look (Aesop / Biologique Recherche). Inter is the free stand-in
+           for the paid Söhne. There is deliberately NO serif in this design: the `serif`
+           stack points at Inter too, so every existing `font-serif` display heading renders
+           in the same sans and is restyled to light-uppercase-tracked in the <style> below.
+           To adopt real Söhne later, self-host it and set it first in both stacks. */ ?>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: { extend: {
         fontFamily: {
-          sans:  ['Space Grotesk', 'system-ui', 'sans-serif'],
-          serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+          sans:  ['Inter', 'system-ui', 'sans-serif'],
+          serif: ['Inter', 'system-ui', 'sans-serif'],
         },
         colors: {
           // BR-inspired palette — keep old names so existing code compiles
@@ -48,12 +49,29 @@ $flash = flash();
     }
   </script>
   <style>
-    /* BR micro-typography */
-    body { letter-spacing: 0.01em; }
+    /* ── Premium-minimal typography (Aesop / BR): one light grotesque, airy tracking,
+       uppercase display headings. Applied centrally so every storefront page inherits it. ── */
+    body {
+      font-weight: 300;
+      letter-spacing: 0.015em;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Every display heading already carries `font-serif`; repurpose that hook as the
+       light-uppercase-tracked treatment. Element+class specificity (0,1,1) beats the inline
+       Tailwind utilities (0,1,0) like tracking-[…]/font-light, so no per-page edits needed. */
+    h1.font-serif, h2.font-serif, h3.font-serif, h4.font-serif {
+      font-weight: 300;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      line-height: 1.15;
+    }
+    /* No italics in this look — neutralise the emphasised hero line. */
+    h1.font-serif em, h2.font-serif em, h3.font-serif em { font-style: normal; }
+    /* Section eyebrows and small labels: keep them airy and light. */
     .nav-link {
       font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.08em;
+      font-weight: 400;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       color: #2a2118;
       transition: opacity .15s;

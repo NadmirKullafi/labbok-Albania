@@ -41,7 +41,7 @@ require __DIR__ . '/partials/header.php';
 <!-- Page header -->
 <div class="border-b border-line bg-white">
   <div class="max-w-[1400px] mx-auto px-6 py-8">
-    <h1 class="font-sans font-light text-[2rem] text-ink">Shporta juaj</h1>
+    <h1 class="font-serif font-light text-[2rem] text-ink">Shporta juaj</h1>
   </div>
 </div>
 
