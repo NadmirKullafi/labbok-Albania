@@ -60,9 +60,9 @@ require __DIR__ . '/partials/header.php';
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-12">
       <?php foreach ($rows as $p): ?>
         <article class="product-card group">
-          <a href="<?= url('/product.php?id=' . urlencode($p['id'])) ?>" class="block overflow-hidden bg-mist relative" style="aspect-ratio:4/5;">
+          <a href="<?= url('/product.php?id=' . urlencode($p['id'])) ?>" class="block overflow-hidden relative" style="aspect-ratio:4/5;">
             <?php if ($p['img']): ?>
-              <img src="<?= h(img_url($p['img'])) ?>" alt="<?= h($p['name']) ?>" class="w-full h-full object-cover">
+              <img loading="lazy" decoding="async" src="<?= h(img_url($p['img'])) ?>" alt="<?= h($p['name']) ?>" class="w-full h-full object-contain p-4">
             <?php endif; ?>
           </a>
           <div class="pt-4">
