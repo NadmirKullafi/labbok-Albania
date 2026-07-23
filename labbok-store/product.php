@@ -66,7 +66,12 @@ require __DIR__ . '/partials/header.php';
         <div class="grid grid-cols-5 gap-1 mt-1">
           <?php foreach ($images as $i => $url): ?>
             <button type="button"
-              onclick="var m=document.getElementById('mainImg');m.style.opacity='0';setTimeout(function(){m.src=<?= json_encode(h(img_url($url))) ?>;m.style.opacity='1';},150);document.querySelectorAll('.thumb-btn').forEach(function(b){b.classList.remove('ring-1','ring-ink')});this.classList.add('ring-1','ring-ink');"
+<?php /* Escaping order matters: json_encode FIRST to make a valid JS string literal, then
+         h() to make its quotes attribute-safe (&quot;). The reverse — json_encode(h(...)) —
+         emits json_encode's raw " delimiters inside onclick="...", terminating the attribute
+         and killing the whole handler, which left this gallery dead on every multi-image
+         product. h() before json_encode still prevents injection but breaks the JS. */ ?>
+              onclick="var m=document.getElementById('mainImg');m.style.opacity='0';setTimeout(function(){m.src=<?= h(json_encode(img_url($url))) ?>;m.style.opacity='1';},150);document.querySelectorAll('.thumb-btn').forEach(function(b){b.classList.remove('ring-1','ring-ink')});this.classList.add('ring-1','ring-ink');"
               class="thumb-btn block aspect-square bg-mist overflow-hidden <?= $i === 0 ? 'ring-1 ring-ink' : '' ?>">
               <img src="<?= h(img_url($url)) ?>" alt="" class="w-full h-full object-cover">
             </button>

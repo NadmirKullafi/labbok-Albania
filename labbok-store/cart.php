@@ -19,11 +19,15 @@ if ($items) {
     $stmt = db()->prepare(
         'SELECT p.id, p.name, p.price, p.stock_qty,
                 (SELECT url FROM ' . tbl('product_images') . ' i WHERE i.product_id = p.id ORDER BY is_primary DESC LIMIT 1) AS img
-         FROM ' . tbl('products') . " p WHERE p.id IN ($in)"
+         FROM ' . tbl('products') . " p WHERE p.id IN ($in) AND p.is_published = 1"
     );
     $stmt->execute($ids);
     foreach ($stmt->fetchAll() as $p) {
-        $qty = (int) $items[$p['id']];
+        // Clamp to live stock and skip unpublished rows (the WHERE already excludes them),
+        // so the cart subtotal, total, and free-shipping bar match checkout's authoritative
+        // figures rather than over-counting hidden or out-of-stock items.
+        $qty = min((int) $items[$p['id']], (int) $p['stock_qty']);
+        if ($qty <= 0) { continue; }
         $line = (float) $p['price'] * $qty;
         $subtotal += $line;
         $rows[] = $p + ['qty' => $qty, 'line' => $line];
