@@ -184,11 +184,10 @@ $heroPoster = is_file(__DIR__ . '/assets/videos/hero-poster.jpg') ? 'assets/vide
       <p class="text-[11px] uppercase tracking-[0.3em] text-white mb-5">
         <?= h($seasonInfo['label']) ?> · <?= h($seasonInfo['tag']) ?>
       </p>
-      <?php /* Sized to fit each line of the uppercase headline inside the max-w-xl block at
-               ~44px on desktop — the old clamp(…,6vw,5rem) hit 77px, where "I KENI MARRË
-               MASAT?" needed 912px in a 576px block and wrapped to a 353px-tall wall of text.
-               Floors at 1.7rem on mobile, caps at 2.9rem on wide screens. */ ?>
-      <h1 class="font-serif font-light text-[clamp(1.7rem,3.4vw,2.9rem)] leading-[1.1] tracking-[-0.01em] mb-6">
+      <?php /* Refined hero size matching the reference (~35px desktop): caps at 2.3rem so it
+               stays a moderate headline, not a big one. Floors at 1.55rem on mobile. Each line
+               of the uppercase headline still fits comfortably inside the max-w-xl block. */ ?>
+      <h1 class="font-serif font-light text-[clamp(1.55rem,2.7vw,2.3rem)] leading-[1.15] tracking-[-0.01em] mb-6">
         Vera është këtu,<br>i keni marrë masat?
       </h1>
       <p class="text-white/95 text-[16px] md:text-[18px] max-w-md mb-8 font-light">
