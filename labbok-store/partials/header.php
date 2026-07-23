@@ -16,16 +16,17 @@ $flash = flash();
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <?php /* Inter is the site's sans — a free neo-grotesque close in feel to Söhne (Klim),
-           which is a paid licence we don't hold. If a real Söhne webfont licence is bought,
-           self-host its files and repoint the `sans` stack below; this one line and the
-           tailwind config are the only wiring. */ ?>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
+  <?php /* Space Grotesk is the site's sans — a free grotesque with more character than
+           DM Sans/Inter, a visibly distinct stand-in for Söhne (Klim), which is a paid
+           licence we don't hold. It has no italic, so the italic hero line uses the serif
+           (Cormorant) instead. To adopt real Söhne later, self-host its files and repoint
+           the `sans` stack below; this line and the tailwind config are the only wiring. */ ?>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: { extend: {
         fontFamily: {
-          sans:  ['Inter', 'system-ui', 'sans-serif'],
+          sans:  ['Space Grotesk', 'system-ui', 'sans-serif'],
           serif: ['Cormorant Garamond', 'Georgia', 'serif'],
         },
         colors: {
