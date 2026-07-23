@@ -31,7 +31,9 @@ $clinic = [
     'website_label'=> 'beautybooking.al',
     'plus_code'    => '8R39+R5 Tiranë',
     'women_owned'  => true,
-    'maps_url'     => 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode('Lake Aesthetic Clinic, Liqeni i Thatë, Tiranë'),
+    // Canonical Google Maps place URL (place ID + coordinates); the ?entry/&g_ep
+    // tracking tail from the shared link is dropped — it is session-specific.
+    'maps_url'     => 'https://www.google.com/maps/place/Lake+Aesthetic+Clinic/@41.3045777,19.8153758,623m/data=!3m1!1e3!4m6!3m5!1s0x1350310011cdd799:0xbd3d2eece9c31308!8m2!3d41.3045737!4d19.8179507!16s%2Fg%2F11w9sw3d0m',
 ];
 
 // The clinic's Google reviews, rendered in Albanian to match the site.
