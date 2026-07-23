@@ -201,19 +201,23 @@ $heroPoster = is_file(__DIR__ . '/assets/videos/hero-poster.jpg') ? 'assets/vide
 ?>
 <section class="relative bg-ink overflow-hidden" style="height:92vh;min-height:620px;">
   <?php if ($heroVideo): ?>
-    <?php /* preload="none" plus a data-src swap on window.load: the poster paints
-             immediately and the 8.4MB video never competes with first paint. No
-             `hero-media` class here — that carries the Ken Burns drift, which would
-             fight the video's own motion. */ ?>
-    <?php /* `autoplay` is present so that once the JS sets src, the browser's native autoplay
-             starts and loops the clip reliably — more robust than a manual .play() promise,
-             which can reject on slow buffering. It stays inert until the JS assigns src
-             (there is no src/<source> yet), so preload="none" still holds and nothing loads
-             during first paint. Native autoplay requires `muted`, which is set. */ ?>
+    <?php /* Eager, native autoplay with a real <source> — the pattern that worked before the
+             rebuild. No JS is required to START playback (the earlier data-src/.play() lazy
+             swap was the fragile part), so the clip plays in any browser that allows muted
+             autoplay, which is all of them. The poster paints instantly and is replaced by
+             the first frame once it buffers. The pause button below is the accessibility
+             accommodation (WCAG 2.2.2) in place of suppressing the video under reduce-motion. */ ?>
     <video id="heroVideo" class="absolute inset-0 w-full h-full object-cover"
-           autoplay muted loop playsinline preload="none"
+           autoplay muted loop playsinline preload="auto"
            <?= $heroPoster ? 'poster="' . h(img_url($heroPoster)) . '"' : '' ?>
-           data-src="<?= h(img_url($heroVideo)) ?>" aria-hidden="true"></video>
+           aria-hidden="true">
+      <source src="<?= h(img_url($heroVideo)) ?>" type="video/mp4">
+    </video>
+    <button type="button" id="heroMotionToggle" aria-pressed="false" aria-label="Ndalo videon"
+            class="absolute bottom-6 right-6 z-20 inline-flex items-center justify-center w-10 h-10 rounded-full bg-black/35 text-white backdrop-blur-sm hover:bg-black/60 transition-colors">
+      <svg data-icon="pause" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+      <svg data-icon="play" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 hidden"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z"/></svg>
+    </button>
   <?php elseif ($heroPoster): ?>
     <img src="<?= h(img_url($heroPoster)) ?>" alt=""
          class="absolute inset-0 w-full h-full object-cover">
@@ -265,18 +269,26 @@ $heroPoster = is_file(__DIR__ . '/assets/videos/hero-poster.jpg') ? 'assets/vide
 <script>
   (function(){
     var v = document.getElementById('heroVideo');
-    if (!v || !v.dataset.src) return;
-    // Reduced motion: keep the poster, never fetch 8.4MB of video the visitor
-    // has explicitly said they do not want moving.
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    function start(){
-      v.src = v.dataset.src;
-      var p = v.play();
-      if (p && p.catch) p.catch(function(){ /* autoplay refused — poster stays */ });
+    var btn = document.getElementById('heroMotionToggle');
+    if (!v || !btn) return;
+    var iconPause = btn.querySelector('[data-icon="pause"]');
+    var iconPlay  = btn.querySelector('[data-icon="play"]');
+    function reflect(paused){
+      btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      btn.setAttribute('aria-label', paused ? 'Luaj videon' : 'Ndalo videon');
+      if (iconPause) iconPause.classList.toggle('hidden', paused);
+      if (iconPlay)  iconPlay.classList.toggle('hidden', !paused);
     }
-    // Wait for load so the video competes with nothing during first paint.
-    if (document.readyState === 'complete') start();
-    else window.addEventListener('load', start);
+    // The video autoplays for every visitor (native `autoplay` attribute) so it always moves;
+    // the button is the pause/stop mechanism WCAG 2.2.2 requires for auto-starting motion.
+    btn.addEventListener('click', function(){
+      if (v.paused) { v.play(); } else { v.pause(); }
+    });
+    v.addEventListener('play',  function(){ reflect(false); });
+    v.addEventListener('pause', function(){ reflect(true); });
+    // A refused autoplay (rare for muted video) leaves the poster and the play icon showing.
+    var p = v.play && v.play();
+    if (p && p.catch) p.catch(function(){ reflect(true); });
   })();
 </script>
 
