@@ -315,11 +315,9 @@ $heroPoster = is_file(__DIR__ . '/assets/videos/hero-poster.jpg') ? 'assets/vide
 <?php if ($locations): $loc = $locations[0]; ?>
 <?php
   // Full-bleed store image with the name + a single clickable link centred over it
-  // (BR-residences style). The clickable "option" prefers the map; it falls back to
-  // the contact page when a location has no maps link.
-  $naAddr  = trim($loc['address'] . ', ' . $loc['city'], ' ,');
-  $naHref  = $loc['maps_url'] ?: url('/contact.php');
-  $naBlank = (bool) $loc['maps_url'];
+  // (BR-residences style). "Shiko të gjitha" opens the dedicated store page
+  // (location.php — Lake Aesthetic Clinic).
+  $naAddr = trim($loc['address'] . ', ' . $loc['city'], ' ,');
 ?>
 <section id="na-gjeni" class="relative overflow-hidden bg-clay" style="height:74vh;min-height:520px;">
   <?php if ($loc['photo']): ?>
@@ -337,7 +335,7 @@ $heroPoster = is_file(__DIR__ . '/assets/videos/hero-poster.jpg') ? 'assets/vide
     <?php if ($naAddr): ?>
       <p class="text-white/80 text-[14px] mb-6"><?= h($naAddr) ?></p>
     <?php endif; ?>
-    <a href="<?= h($naHref) ?>" <?= $naBlank ? 'target="_blank" rel="noopener noreferrer"' : '' ?>
+    <a href="<?= url('/location.php') ?>"
        class="inline-block text-[13px] tracking-[0.06em] text-white border-b border-white/60 pb-1 hover:border-white transition-colors">
       Shiko të gjitha
     </a>
