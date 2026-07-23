@@ -26,8 +26,17 @@ if ($schemaReady && !$haveSuperadmin && $_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($ok) {
             $id = $res;
             db()->prepare('UPDATE ' . tbl('users') . " SET role='superadmin' WHERE id = ?")->execute([$id]);
-            $_SESSION['user_id'] = $id; // so audit_log attributes the action
+            // Sign in through complete_login() like every other login path, NOT via a bare
+            // $_SESSION['user_id'] assignment: this is the highest-privilege transition in
+            // the app, and complete_login() rotates the session id (session_regenerate_id)
+            // so a fixed/planted session id cannot ride into a superadmin session, and it
+            // records the sign-in in login activity so the audit trail has no opening gap.
+            $newUser = db()->prepare('SELECT id, email FROM ' . tbl('users') . ' WHERE id = ? LIMIT 1');
+            $newUser->execute([$id]);
+            $u = $newUser->fetch();
+            $_SESSION['user_id'] = $id; // set first so audit_log attributes the role change
             audit_log('create', 'user', $id, ['role' => ['old' => 'customer', 'new' => 'superadmin']]);
+            complete_login($u ?: ['id' => $id, 'email' => $_POST['email'] ?? '']);
             flash('Superadmin created. You are signed in.');
             redirect('/admin/index.php');
         }
