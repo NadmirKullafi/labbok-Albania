@@ -173,7 +173,11 @@ $heroPoster = is_file(__DIR__ . '/assets/videos/hero-poster.jpg') ? 'assets/vide
   <div class="absolute inset-0 hidden md:block" style="background:linear-gradient(90deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.46) 50%,rgba(0,0,0,0) 82%);"></div>
   <div class="absolute inset-0" style="background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,.35) 100%);"></div>
 
-  <div class="relative h-full max-w-[1400px] mx-auto px-6 flex items-center" style="padding-top:98px;">
+  <?php /* padding-top clears the fixed 98px header but is kept small so the block stays close
+           to the vertical centre — at the old 98px the tall copy block was pushed bottom-heavy
+           and the CTAs collided with the scroll arrow. 32px balances "clear the header" against
+           "stay centred". */ ?>
+  <div class="relative h-full max-w-[1400px] mx-auto px-6 flex items-center" style="padding-top:32px;">
     <div class="max-w-xl text-white">
       <?php /* Full-opacity white, not white/75: at 11px over the scrim the translucent
                version measured 3.33:1, under the 4.5:1 AA floor for small text. */ ?>
@@ -183,7 +187,7 @@ $heroPoster = is_file(__DIR__ . '/assets/videos/hero-poster.jpg') ? 'assets/vide
       <h1 class="font-serif font-light text-[clamp(2.6rem,6vw,5rem)] leading-[1.05] tracking-[-0.01em] mb-6">
         Vera është këtu,<br>i keni marrë masat?
       </h1>
-      <p class="text-white/95 text-[16px] md:text-[18px] max-w-md mb-10 font-light">
+      <p class="text-white/95 text-[16px] md:text-[18px] max-w-md mb-8 font-light">
         Formula organike, punuar me dorë — rezultate që i sheh dhe i ndjen.
       </p>
       <div class="flex flex-wrap gap-3">
