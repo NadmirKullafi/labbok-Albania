@@ -13,7 +13,7 @@ if (BASE_URL !== '' && str_starts_with($back, BASE_URL)) { $back = substr($back,
 $badge = !empty($p['is_bundle']) ? 'Set' : (!empty($p['is_new']) ? 'I ri' : '');
 ?>
 <article class="product-card group">
-  <a href="<?= url('/product.php?id=' . urlencode($p['id'])) ?>" class="relative block overflow-hidden" style="aspect-ratio:4/5;">
+  <a href="<?= url('/product.php?id=' . urlencode($p['id'])) ?>" class="relative block overflow-hidden bg-mist" style="aspect-ratio:4/5;">
     <?php if ($badge): ?>
       <span class="absolute top-3 left-3 z-10 bg-white/90 px-2 py-1 text-ink text-[9px] uppercase tracking-[0.14em] font-semibold"><?= h($badge) ?></span>
     <?php endif; ?>
@@ -21,7 +21,7 @@ $badge = !empty($p['is_bundle']) ? 'Set' : (!empty($p['is_new']) ? 'I ri' : '');
       <span class="absolute top-3 right-3 z-10 text-gold text-[9px] uppercase tracking-[0.12em] font-semibold">Exclusive</span>
     <?php endif; ?>
     <?php if (!empty($p['img'])): ?>
-      <img loading="lazy" decoding="async" src="<?= h(img_url($p['img'])) ?>" alt="<?= h($p['name']) ?>" class="w-full h-full object-contain p-4">
+      <img loading="lazy" decoding="async" src="<?= h(img_url($p['img'])) ?>" alt="<?= h($p['name']) ?>" class="w-full h-full object-cover">
     <?php endif; ?>
   </a>
   <div class="pt-4">

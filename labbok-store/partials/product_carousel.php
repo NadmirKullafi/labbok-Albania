@@ -14,7 +14,7 @@ $items = array_values($items ?? []);
 if (!$items) return;
 $loop = count($items) >= 5;
 ?>
-<section class="bg-white py-20">
+<section class="bg-nude py-20">
   <div class="max-w-[1400px] mx-auto px-6">
     <p class="text-center text-[11px] uppercase tracking-[0.3em] text-ink/40 mb-3">Të përzgjedhura</p>
     <h2 class="text-center font-serif font-light text-[clamp(1.8rem,3.5vw,2.6rem)] text-ink mb-12">Produktet tona</h2>
