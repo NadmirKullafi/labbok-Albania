@@ -205,8 +205,13 @@ $heroPoster = is_file(__DIR__ . '/assets/videos/hero-poster.jpg') ? 'assets/vide
              immediately and the 8.4MB video never competes with first paint. No
              `hero-media` class here — that carries the Ken Burns drift, which would
              fight the video's own motion. */ ?>
+    <?php /* `autoplay` is present so that once the JS sets src, the browser's native autoplay
+             starts and loops the clip reliably — more robust than a manual .play() promise,
+             which can reject on slow buffering. It stays inert until the JS assigns src
+             (there is no src/<source> yet), so preload="none" still holds and nothing loads
+             during first paint. Native autoplay requires `muted`, which is set. */ ?>
     <video id="heroVideo" class="absolute inset-0 w-full h-full object-cover"
-           muted loop playsinline preload="none"
+           autoplay muted loop playsinline preload="none"
            <?= $heroPoster ? 'poster="' . h(img_url($heroPoster)) . '"' : '' ?>
            data-src="<?= h(img_url($heroVideo)) ?>" aria-hidden="true"></video>
   <?php elseif ($heroPoster): ?>
