@@ -77,16 +77,22 @@ accounts + order tracking, a role-based admin back-office with audit logging, op
 - **Out-of-stock products are hidden on the homepage only.** `index.php` filters to
   `stock_qty > 0`; `shop.php` still lists sold-out products, with a disabled
   "Shitur" button in place of "Shto në shportë".
-- **Only the 58 PRIMARY product photos (`<slug>-1.<ext>`) are AI-cleaned; all 270 gallery
-  images are the brand's original photography.** The cutout works beautifully on plain
+- **NO product photo is AI-cleaned any more — every image is the brand's original
+  photography.** An AI background-removal pass (cut out -> flat white -> synthetic ellipse
+  shadow) was applied to the 58 primaries and then reverted at the brand's request: it read
+  as flat and pasted-on, clipped product edges, and normalised every product to the same
+  size with no shared baseline. The originals are professional studio shots that already
+  carry real lighting, reflections and grounded shadows — 27 of the 58 were already on a
+  near-white background, so the cutout was buying uniformity the photography mostly had.
+  **Do not re-run a cutout over the catalogue.** `scripts/clean_product_photos.py` is kept
+  only for one-off use on a genuinely unusable shot. The trade-off accepted here is that
+  ~31 primaries have styled or coloured backgrounds, so the grid is less uniform than a
+  pure white cutout grid — that was a deliberate choice in favour of depth and realism. The cutout works beautifully on plain
   product shots (a bottle/jar on a backdrop) but destroys art-directed ones — removing the
   skin an oil is dripping down, the tulle a bottle is wrapped in, or the models holding the
   product leaves floating fragments. All the commercial value is in the primaries (shop grid
-  + product-page main image) and all the risk was in the galleries: of 49 flagged broken
-  cutouts, 43 were gallery images and only 6 were primaries. Galleries also merchandise
-  better as lifestyle/texture shots than as ten near-identical white cutouts. **When
-  re-running the cleanup, process primaries only and restore galleries from
-  `assets/products-source/`.**
+  `assets/products-source/` holds the pristine originals (plus the 47 re-imported hi-res
+  files) and is the source of truth for restoring any image.
 - **The 108 product PNGs are stored as LOSSLESS WebP.** They were photographs saved as PNG
   (inherited from the Shopify mirror) and made up ~78% of all image weight at ~671 KB each.
   `scripts/png_to_webp_lossless.py` re-encodes them, decoding and comparing every result
