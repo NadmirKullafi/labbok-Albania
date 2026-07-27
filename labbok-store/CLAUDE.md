@@ -77,6 +77,16 @@ accounts + order tracking, a role-based admin back-office with audit logging, op
 - **Out-of-stock products are hidden on the homepage only.** `index.php` filters to
   `stock_qty > 0`; `shop.php` still lists sold-out products, with a disabled
   "Shitur" button in place of "Shto në shportë".
+- **Only the 58 PRIMARY product photos (`<slug>-1.<ext>`) are AI-cleaned; all 270 gallery
+  images are the brand's original photography.** The cutout works beautifully on plain
+  product shots (a bottle/jar on a backdrop) but destroys art-directed ones — removing the
+  skin an oil is dripping down, the tulle a bottle is wrapped in, or the models holding the
+  product leaves floating fragments. All the commercial value is in the primaries (shop grid
+  + product-page main image) and all the risk was in the galleries: of 49 flagged broken
+  cutouts, 43 were gallery images and only 6 were primaries. Galleries also merchandise
+  better as lifestyle/texture shots than as ten near-identical white cutouts. **When
+  re-running the cleanup, process primaries only and restore galleries from
+  `assets/products-source/`.**
 - **Product photos in `assets/products/` are AI-cleaned** (background removed → white
   background, auto-cropped to a centred square, soft contact shadow, gentle sharpen) via
   `scripts/clean_product_photos.py` (rembg / U2-Net). Products are cut out and recomposited
