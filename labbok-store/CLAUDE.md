@@ -77,6 +77,18 @@ accounts + order tracking, a role-based admin back-office with audit logging, op
 - **Out-of-stock products are hidden on the homepage only.** `index.php` filters to
   `stock_qty > 0`; `shop.php` still lists sold-out products, with a disabled
   "Shitur" button in place of "Shto në shportë".
+- **Product photos in `assets/products/` are AI-cleaned** (background removed → white
+  background, auto-cropped to a centred square, soft contact shadow, gentle sharpen) via
+  `scripts/clean_product_photos.py` (rembg / U2-Net). Products are cut out and recomposited
+  only — never regenerated — so labels stay pixel-accurate. Filenames are unchanged, so the
+  `labbok_product_images.url` rows still resolve with no DB edits. **9 prop/bundle/splash
+  products keep their original marketing shots** (promo-flag bundles, splash serum shots,
+  scattered oil vials, the gua-sha gift box) — those don't reduce cleanly to "product on
+  white". Pre-cleanup originals are backed up in `assets/products-original/` (gitignored,
+  also in git history); to roll a product back, copy its files from there over `products/`.
+  To reprocess: `python scripts/clean_product_photos.py` (writes to `assets/products-clean/`,
+  then swap in). Note: installing `rembg` pulls numpy 2.x — isolate it if the box also runs
+  paddleocr/albumentations.
 
 ## Role model
 `customer → sales → admin → superadmin`
