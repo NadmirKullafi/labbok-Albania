@@ -22,7 +22,7 @@ require __DIR__ . '/partials/header.php';
   <!-- Intro -->
   <div class="text-center mb-16">
     <p class="text-[11px] uppercase tracking-[0.15em] text-ink/40 mb-4">Our philosophy</p>
-    <p class="font-sans font-light text-[1.5rem] text-ink leading-relaxed">
+    <p class="font-sans text-[1.5rem] text-ink leading-relaxed">
       Pure organic formulas, 100% visible results.
     </p>
   </div>

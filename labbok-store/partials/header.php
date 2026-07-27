@@ -52,15 +52,23 @@ $flash = flash();
     /* ── Premium-minimal typography (Aesop / BR): one light grotesque, airy tracking,
        uppercase display headings. Applied centrally so every storefront page inherits it. ── */
     body {
-      font-weight: 300;
+      /* Base body/text sits at 400, not 300. Light Inter (300) renders soft and grey
+         under Windows' greyscale anti-aliasing, so both the readable copy here and the
+         serif DISPLAY headings below sit at regular (400) for a crisper on-screen result;
+         the airy premium look now comes from the wide tracking + uppercase, not thin weight. */
+      font-weight: 400;
       letter-spacing: 0.015em;
       -webkit-font-smoothing: antialiased;
     }
     /* Every display heading already carries `font-serif`; repurpose that hook as the
-       light-uppercase-tracked treatment. Element+class specificity (0,1,1) beats the inline
-       Tailwind utilities (0,1,0) like tracking-[…]/font-light, so no per-page edits needed. */
+       uppercase-tracked treatment. Element+class specificity (0,1,1) beats the inline
+       Tailwind utilities (0,1,0) like tracking-[…]/font-light, so this centrally sets the
+       weight for every display heading (hero, page + section titles) — no per-page edits,
+       and it overrides the inline `font-light` on the hero <h1>. Weight is 400, not 300:
+       light Inter reads soft/grey on Windows, so crispness comes first; the airy feel is
+       carried by the wide 0.06em tracking + uppercase. */
     h1.font-serif, h2.font-serif, h3.font-serif, h4.font-serif {
-      font-weight: 300;
+      font-weight: 400;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       line-height: 1.15;

@@ -95,7 +95,7 @@ require __DIR__ . '/partials/header.php';
       <p class="text-[11px] uppercase tracking-[0.15em] text-ink/40 mb-1">
         <?= $seasonSlugs ? 'Koleksion sezonal' : ($catSlug ? 'Koleksion' : 'Dyqani') ?>
       </p>
-      <h1 class="font-sans font-light text-[2rem] text-ink leading-none"><?= h($activeName) ?></h1>
+      <h1 class="font-sans font-normal text-[2rem] text-ink leading-none"><?= h($activeName) ?></h1>
     </div>
     <form method="get" class="relative w-full sm:w-72">
       <input type="text" name="q" value="<?= h($q) ?>" placeholder="Kërko produkte…"

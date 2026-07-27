@@ -86,7 +86,7 @@ require __DIR__ . '/partials/header.php';
         <p class="text-[11px] uppercase tracking-[0.15em] text-ink/40 mb-3"><?= h($p['category']) ?></p>
       <?php endif; ?>
 
-      <h1 class="font-sans font-light text-[1.9rem] text-ink leading-snug mb-4"><?= h($p['name']) ?></h1>
+      <h1 class="font-sans font-normal text-[1.9rem] text-ink leading-snug mb-4"><?= h($p['name']) ?></h1>
 
       <!-- Price -->
       <div class="flex items-baseline gap-3 mb-4">

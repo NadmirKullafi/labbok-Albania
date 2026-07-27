@@ -190,7 +190,7 @@ $heroPoster = is_file(__DIR__ . '/assets/videos/hero-poster.jpg') ? 'assets/vide
       <h1 class="font-serif font-light text-[clamp(1.55rem,2.7vw,2.3rem)] leading-[1.15] tracking-[-0.01em] mb-6">
         Vera është këtu,<br>i keni marrë masat?
       </h1>
-      <p class="text-white/95 text-[16px] md:text-[18px] max-w-md mb-8 font-light">
+      <p class="text-white/95 text-[16px] md:text-[18px] max-w-md mb-8">
         Formula organike, punuar me dorë — rezultate që i sheh dhe i ndjen.
       </p>
       <div class="flex flex-wrap gap-3">

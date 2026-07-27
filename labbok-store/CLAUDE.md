@@ -42,9 +42,16 @@ accounts + order tracking, a role-based admin back-office with audit logging, op
 - **Typography is one light grotesque, no serif (premium-minimal / Aesop-BR look).** The
   storefront uses **Inter** for everything — both the Tailwind `sans` AND `serif` stacks point
   at it, so any legacy `font-serif` class renders the same font. The whole system lives in
-  `partials/header.php`: the font link, the two stacks, and a `<style>` block that sets a
-  light, airy base (`body { font-weight:300; letter-spacing:.015em }`) and turns display
-  headings into **light + UPPERCASE + widely-tracked** via `h1.font-serif, h2.font-serif, …`.
+  `partials/header.php`: the font link, the two stacks, and a `<style>` block that sets the
+  base (`body { font-weight:400; letter-spacing:.015em }`) and turns display headings into
+  **UPPERCASE + widely-tracked** via `h1.font-serif, h2.font-serif, …`. **Everything is weight
+  400 (regular), not 300** — both body copy and the serif display headings. Light Inter (300)
+  renders soft/grey under Windows greyscale AA, so crispness comes first; the airy premium feel
+  is now carried by the wide `0.06em` tracking + uppercase, not thin weight. The `h1.font-serif`
+  rule (specificity 0,1,1) also overrides the inline `font-light` still on the hero `<h1>`, so
+  the whole system is set from these two places. A handful of non-heading body/data spots that
+  carried an explicit `font-light` (hero subcopy, About intro, product-name + shop-title
+  `font-sans` headings) were dropped to the 400 base too.
   Convention: **`font-serif` marks a display/marketing heading** (hero, section titles, page
   titles) → uppercase. **Dynamic data headings stay readable** (`font-sans`, not uppercase):
   product names (`product.php`, `product_card.php`) and the shop category/search title
