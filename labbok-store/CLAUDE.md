@@ -84,7 +84,17 @@ accounts + order tracking, a role-based admin back-office with audit logging, op
   `labbok_product_images.url` rows still resolve with no DB edits. **9 prop/bundle/splash
   products keep their original marketing shots** (promo-flag bundles, splash serum shots,
   scattered oil vials, the gua-sha gift box) — those don't reduce cleanly to "product on
-  white". Pre-cleanup originals are backed up in `assets/products-original/` (gitignored,
+  white". **`--size` is a CAP, never a target — the pipeline must never upscale to a fixed
+  size.** The first pass forced all 328 files to 1200px, which blew 240px gallery thumbs up
+  5x into mush (250 of 328 were upscaled) while squashing genuinely large sources down and
+  losing zoom detail. Frames are now built at the product's native resolution, downscaled
+  only past `--size` (2000), with `--min-size` (700) as a floor for pathologically small
+  sources — product.php swaps gallery images into the LARGE main viewer, so sub-100px output
+  is not acceptable. Sharpening is scale-aware: a real unsharp pass when downscaling, a light
+  one at native, and **none when upscaling** (it only carves halos into interpolated pixels).
+  The contact shadow is an ellipse pooled at the product's base — offsetting the whole
+  silhouette reads as a grey ghost of the bottle, not a shadow.
+  Pre-cleanup originals are backed up in `assets/products-original/` (gitignored,
   also in git history); to roll a product back, copy its files from there over `products/`.
   To reprocess: `python scripts/clean_product_photos.py` (writes to `assets/products-clean/`,
   then swap in). Note: installing `rembg` pulls numpy 2.x — isolate it if the box also runs

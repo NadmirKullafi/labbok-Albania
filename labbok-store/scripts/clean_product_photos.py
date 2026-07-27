@@ -18,7 +18,8 @@ Usage (from labbok-store/):
 Options:
   --in DIR         input folder   (default assets/products)
   --out DIR        output folder  (default assets/products-clean)
-  --size N         output square size in px (default 1200)
+  --size N         MAX output square size in px (default 2000); never upscales
+  --min-size N     floor for very small sources (default 700); 0 disables
   --fill F         fraction of the frame the product fills (default 0.82)
   --transparent    keep alpha (PNG) instead of compositing on white
   --no-shadow      skip the contact shadow
@@ -28,7 +29,7 @@ Options:
 import argparse, io, os, sys, time
 from pathlib import Path
 
-from PIL import Image, ImageFilter, ImageEnhance, ImageOps
+from PIL import Image, ImageFilter, ImageEnhance, ImageOps, ImageDraw
 Image.MAX_IMAGE_PIXELS = None  # trust our own product files
 
 IMG_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
@@ -54,9 +55,53 @@ def cut_out(im: Image.Image, session, alpha_matting: bool) -> Image.Image:
     return out.convert("RGBA")
 
 
-def frame_square(cut: Image.Image, size: int, fill: float,
-                 transparent: bool, shadow: bool) -> Image.Image:
-    """Auto-crop to the product, centre it in a square, add shadow, flatten."""
+def contact_shadow(canvas: int, prod: Image.Image, ox: int, oy: int) -> Image.Image:
+    """A soft elliptical shadow pooled under the product's base.
+
+    Offsetting the whole silhouette downwards (the obvious approach) reads as a
+    grey ghost of the bottle rather than a shadow, which is very visible on tall
+    products. Real studio shots pool the shadow where the product MEETS the
+    surface, so we measure the product's width across its bottom rows and lay a
+    blurred ellipse there instead.
+    """
+    a = prod.getchannel("A")
+    w, h = prod.size
+    foot = a.crop((0, int(h * 0.92), w, h))          # bottom 8% == the contact edge
+    fb = foot.getbbox()
+    if fb is None:                                    # fully transparent base -> no shadow
+        return Image.new("RGBA", (canvas, canvas), (0, 0, 0, 0))
+    base_w = max(fb[2] - fb[0], int(w * 0.25))
+    cx = ox + (fb[0] + fb[2]) // 2
+    cy = oy + h
+
+    sh = Image.new("L", (canvas, canvas), 0)
+    rx = int(base_w * 0.62)
+    ry = max(3, int(base_w * 0.10))                   # squashed: it lies on the ground
+    ImageDraw.Draw(sh).ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=105)
+    sh = sh.filter(ImageFilter.GaussianBlur(max(3, int(base_w * 0.055))))
+
+    layer = Image.new("RGBA", (canvas, canvas), (35, 28, 22, 0))   # warm brand ink
+    layer.putalpha(sh)
+    return layer
+
+
+def frame_square(cut: Image.Image, cap: int, floor: int, fill: float,
+                 transparent: bool, shadow: bool):
+    """Auto-crop to the product, centre it in a square, add shadow, flatten.
+
+    Returns (image, mode) where mode is "down" | "native" | "up" — that decides
+    how much sharpening is safe later.
+
+    `floor` keeps pathological cases usable: a few sources are so small that the
+    product crop lands under 100px, and product.php swaps gallery images into the
+    LARGE main viewer, so those need a modest upscale. It is capped well below the
+    old blanket 1200px so nothing gets a 5x blow-up.
+
+    The frame is built at the product's NATIVE pixel size and only ever shrunk:
+    `cap` is a maximum, never a target. Forcing every photo up to a fixed size
+    turned 240px gallery thumbnails into 1200px mush — enlarging cannot add
+    detail it can only soften, so small sources now stay small and sharp.
+    """
     alpha = cut.getchannel("A")
     bbox = alpha.getbbox()
     if bbox is None:                      # nothing detected -> just return padded original
@@ -71,32 +116,37 @@ def frame_square(cut: Image.Image, size: int, fill: float,
     base = Image.new("RGBA", (canvas, canvas), (0, 0, 0, 0) if transparent else (255, 255, 255, 255))
 
     if shadow and not transparent:
-        # Silhouette from the product alpha, softened and dropped slightly below.
-        sil = Image.new("RGBA", (canvas, canvas), (0, 0, 0, 0))
-        black = Image.new("RGBA", prod.size, (35, 28, 22, 255))       # warm near-black (brand ink)
-        drop = max(2, int(canvas * 0.012))
-        sil.paste(black, (ox, oy + drop), prod.getchannel("A"))
-        sil = sil.filter(ImageFilter.GaussianBlur(max(3, int(canvas * 0.018))))
-        sil.putalpha(sil.getchannel("A").point(lambda a: int(a * 0.30)))  # 30% opacity
-        base = Image.alpha_composite(base, sil)
+        base = Image.alpha_composite(base, contact_shadow(canvas, prod, ox, oy))
 
     layer = Image.new("RGBA", (canvas, canvas), (0, 0, 0, 0))
     layer.paste(prod, (ox, oy), prod)
     base = Image.alpha_composite(base, layer)
 
-    base = base.resize((size, size), Image.LANCZOS)
-    return base
+    if canvas > cap:                                  # too big -> downscale (safe, adds crispness)
+        return base.resize((cap, cap), Image.LANCZOS), "down"
+    if floor and canvas < floor:                      # very small source -> modest, unsharpened upscale
+        return base.resize((floor, floor), Image.LANCZOS), "up"
+    return base, "native"
 
 
-def enhance(im: Image.Image, transparent: bool) -> Image.Image:
-    """Conservative polish — preserve brand colours, just crisp it up a touch."""
+def enhance(im: Image.Image, transparent: bool, mode: str) -> Image.Image:
+    """Conservative polish — preserve brand colours, just crisp it up a touch.
+
+    Sharpening is scale-aware: a downscaled image can take a real unsharp pass,
+    but native/small images must not be stacked with two sharpeners or the
+    labels pick up crunchy halos.
+    """
     if transparent:
         rgb, a = im.convert("RGB"), im.getchannel("A")
     else:
         rgb, a = im.convert("RGB"), None
-    rgb = ImageEnhance.Contrast(rgb).enhance(1.04)
-    rgb = ImageEnhance.Sharpness(rgb).enhance(1.15)
-    rgb = rgb.filter(ImageFilter.UnsharpMask(radius=2, percent=70, threshold=3))
+    rgb = ImageEnhance.Contrast(rgb).enhance(1.03)
+    if mode == "down":        # resampling down already adds bite; a real pass is safe
+        rgb = rgb.filter(ImageFilter.UnsharpMask(radius=1.6, percent=65, threshold=3))
+    elif mode == "native":
+        rgb = rgb.filter(ImageFilter.UnsharpMask(radius=1.0, percent=30, threshold=4))
+    # mode == "up": deliberately NO sharpening — it only carves halos into
+    # interpolated pixels, which is exactly what made the old output look mushy.
     if a is not None:
         rgb = rgb.convert("RGBA"); rgb.putalpha(a)
     return rgb
@@ -109,9 +159,9 @@ def save(im: Image.Image, dst: Path, transparent: bool):
         dst = dst.with_suffix(".png")
         im.save(dst, "PNG", optimize=True)
     elif ext in (".jpg", ".jpeg"):
-        im.convert("RGB").save(dst, "JPEG", quality=90, optimize=True, progressive=True)
+        im.convert("RGB").save(dst, "JPEG", quality=94, optimize=True, progressive=True)
     elif ext == ".webp":
-        im.convert("RGB").save(dst, "WEBP", quality=90, method=6)
+        im.convert("RGB").save(dst, "WEBP", quality=94, method=6)
     else:  # .png -> keep filename, flat RGB (no alpha) on white
         im.convert("RGB").save(dst, "PNG", optimize=True)
     return dst
@@ -121,7 +171,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--in", dest="indir", default="assets/products")
     ap.add_argument("--out", dest="outdir", default="assets/products-clean")
-    ap.add_argument("--size", type=int, default=1200)
+    ap.add_argument("--size", type=int, default=2000)   # CAP, not a target: never upscales
+    ap.add_argument("--min-size", dest="min_size", type=int, default=700)  # floor for tiny sources
     ap.add_argument("--fill", type=float, default=0.82)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--files", nargs="*", default=None)
@@ -153,11 +204,12 @@ def main():
             im = Image.open(src)
             im = ImageOps.exif_transpose(im)
             cut = cut_out(im, session, args.alpha_matting)
-            framed = frame_square(cut, args.size, args.fill, args.transparent, args.shadow)
-            final = enhance(framed, args.transparent)
+            framed, mode = frame_square(cut, args.size, args.min_size, args.fill,
+                                        args.transparent, args.shadow)
+            final = enhance(framed, args.transparent, mode)
             dst = save(final, outdir / src.name, args.transparent)
             ok += 1
-            print(f"[{i}/{len(files)}] {src.name} -> {dst.name}")
+            print(f"[{i}/{len(files)}] {src.name} -> {dst.name} {final.size[0]}px [{mode}]")
         except Exception as e:
             fail += 1
             print(f"[{i}/{len(files)}] FAILED {src.name}: {e}")
