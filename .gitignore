@@ -41,3 +41,4 @@ labbokcy.com/
 # assets/products/). products-original = pre-cleanup backup, products-clean = staging copy.
 labbok-store/assets/products-original/
 labbok-store/assets/products-clean/
+labbok-store/assets/products-source/

@@ -94,6 +94,15 @@ accounts + order tracking, a role-based admin back-office with audit logging, op
   one at native, and **none when upscaling** (it only carves halos into interpolated pixels).
   The contact shadow is an ellipse pooled at the product's base — offsetting the whole
   silhouette reads as a grey ghost of the bottle, not a shadow.
+  **Gallery images were re-imported at full resolution.** `import-from-mirror.mjs` picks the
+  gallery URL from the Shopify `srcset`, preferring an unsuffixed full-size URL but falling
+  back to the FIRST candidate — the smallest variant — which left ~217 images under 700px
+  (many at 240px). `scripts/find_hires_gallery_sources.py` re-establishes the lost mapping by
+  perceptual hash (the importer renamed files to `<slug>-N.ext`) and finds the biggest copy in
+  the local `labbokcy.com` / `labbok.gr` mirrors; 47 images were recovered, up to 16x (240px ->
+  3840px). Always eyeball the matched pairs before applying, and keep OUR filename+extension —
+  `labbok_product_images.url` references it. The remaining ~178 low-res images have no larger
+  copy in the mirrors, so they cannot be sharpened without re-scraping the live site.
   Pre-cleanup originals are backed up in `assets/products-original/` (gitignored,
   also in git history); to roll a product back, copy its files from there over `products/`.
   To reprocess: `python scripts/clean_product_photos.py` (writes to `assets/products-clean/`,
