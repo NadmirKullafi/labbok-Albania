@@ -87,6 +87,14 @@ accounts + order tracking, a role-based admin back-office with audit logging, op
   better as lifestyle/texture shots than as ten near-identical white cutouts. **When
   re-running the cleanup, process primaries only and restore galleries from
   `assets/products-source/`.**
+- **The 108 product PNGs are stored as LOSSLESS WebP.** They were photographs saved as PNG
+  (inherited from the Shopify mirror) and made up ~78% of all image weight at ~671 KB each.
+  `scripts/png_to_webp_lossless.py` re-encodes them, decoding and comparing every result
+  against its source before deleting the original — 72.2 MB -> 50.1 MB with **zero** quality
+  loss (identical pixels, not a re-compression). It also emits the DB migration, because
+  `labbok_product_images.url` stores the filename. Lossy WebP q92 would have saved 89%
+  instead of 31%, but the brand chose the no-loss option; if that is ever revisited, the
+  measured cost was RMS 0.94 (worst 1.94) against a ~6.0 visible threshold.
 - **Product photos in `assets/products/` are AI-cleaned** (background removed → white
   background, auto-cropped to a centred square, soft contact shadow, gentle sharpen) via
   `scripts/clean_product_photos.py` (rembg / U2-Net). Products are cut out and recomposited
@@ -136,8 +144,12 @@ accounts + order tracking, a role-based admin back-office with audit logging, op
 - `admin/` — back-office (products, categories, orders+tracking, users, audit, login activity).
 - `database/` — import in order: `labbok_schema.sql`, `labbok_seed_catalog.sql`,
   `labbok_gr_seed.sql`, `labbok_concerns_seed.sql`, `labbok_migration_2026_07.sql`,
-  then **`labbok_migration_2026_07b_locations.sql`** (store locations for the
-  homepage "Na gjeni" section).
+  **`labbok_migration_2026_07b_locations.sql`** (store locations for the homepage
+  "Na gjeni" section), then **`labbok_migration_2026_07c_webp.sql`**.
+  **The webp migration is not optional on a fresh install**: the two catalog seeds still
+  INSERT 108 `assets/products/*.png` rows, and those files no longer exist — they were
+  re-encoded as lossless WebP. The migration rewrites those URLs, so skipping it leaves
+  108 broken images.
   **Always pass `--default-character-set=utf8mb4` when importing from the CLI:**
   ```
   C:/xampp/mysql/bin/mysql.exe -u root --default-character-set=utf8mb4 labbok < database/<file>.sql
