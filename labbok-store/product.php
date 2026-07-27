@@ -73,7 +73,12 @@ require __DIR__ . '/partials/header.php';
          product. h() before json_encode still prevents injection but breaks the JS. */ ?>
               onclick="var m=document.getElementById('mainImg');m.style.opacity='0';setTimeout(function(){m.src=<?= h(json_encode(img_url($url))) ?>;m.style.opacity='1';},150);document.querySelectorAll('.thumb-btn').forEach(function(b){b.classList.remove('ring-1','ring-ink')});this.classList.add('ring-1','ring-ink');"
               class="thumb-btn block aspect-square bg-mist overflow-hidden <?= $i === 0 ? 'ring-1 ring-ink' : '' ?>">
-              <img src="<?= h(img_url($url)) ?>" alt="" class="w-full h-full object-cover">
+<?php /* Products carry up to 21 gallery images and the thumbnails point at the SAME
+         full-size files the main viewer swaps in, so eager loading pulled the whole
+         gallery on first paint — 8.4MB on the worst product. The first thumb is the
+         image already shown above, so only it loads eagerly. */ ?>
+              <img src="<?= h(img_url($url)) ?>" alt="" class="w-full h-full object-cover"
+                   loading="<?= $i === 0 ? 'eager' : 'lazy' ?>" decoding="async">
             </button>
           <?php endforeach; ?>
         </div>
