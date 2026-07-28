@@ -37,10 +37,10 @@ BASELINE = 0.86     # where the product's feet sit, as a fraction of frame heigh
 EXT = {".png", ".jpg", ".jpeg", ".webp"}
 
 
-def cut(path, session):
+def cut(path, session, matting=True):
     from rembg import remove
     im = ImageOps.exif_transpose(Image.open(path)).convert("RGBA")
-    out = remove(im, session=session, alpha_matting=True,
+    out = remove(im, session=session, alpha_matting=matting,
                  alpha_matting_foreground_threshold=252,
                  alpha_matting_background_threshold=6,
                  alpha_matting_erode_size=3,          # small: large erode is what ate edges
@@ -85,8 +85,8 @@ def base_width(alpha):
     return max(bb[2] - bb[0], int(w * 0.18)), (bb[0] + bb[2]) // 2
 
 
-def render(cut_img):
-    cut_img, dropped = drop_fragments(cut_img)
+def render(cut_img, keep_ratio=0.35):
+    cut_img, dropped = drop_fragments(cut_img, keep_ratio)
     if dropped:
         print(f"      dropped {dropped} stray piece(s)")
     a = cut_img.getchannel("A")
@@ -146,20 +146,29 @@ def render(cut_img):
 
 
 def main():
-    outdir = Path(sys.argv[1])
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("outdir")
+    ap.add_argument("files", nargs="*")
+    ap.add_argument("--model", default=MODEL)
+    ap.add_argument("--no-matting", dest="matting", action="store_false")
+    ap.add_argument("--keep-ratio", type=float, default=0.35)
+    a = ap.parse_args()
+    outdir = Path(a.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
-    args = sys.argv[2:]
+    args = a.files
     files = ([p for p in sorted(SRC.iterdir()) if p.suffix.lower() in EXT]
              if args == ["--all"] else [SRC / a for a in args])
 
     from rembg import new_session
-    session = new_session(MODEL)
-    print(f"model {MODEL} | {len(files)} image(s) -> {outdir}", flush=True)
+    session = new_session(a.model)
+    print(f"model {a.model} | matting={a.matting} keep={a.keep_ratio} | "
+          f"{len(files)} image(s) -> {outdir}", flush=True)
     for i, f in enumerate(files, 1):
         if not f.exists():
             print(f"  missing {f.name}")
             continue
-        img = render(cut(f, session))
+        img = render(cut(f, session, a.matting), a.keep_ratio)
         if img is None:
             print(f"  no subject found: {f.name}")
             continue
