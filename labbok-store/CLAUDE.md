@@ -120,12 +120,18 @@ accounts + order tracking, a role-based admin back-office with audit logging, op
   both catalogues the median ratio is exactly 100.0.
   The mirror stores Shopify's `_2048x2048` variant rather than the bare filename its markup
   references, so images are resolved by stem.
-- **The homepage carousel deliberately does NOT use the primary image.** Primaries are
-  transparent cutouts, which suit the product grid but leave the `nude` carousel band looking
-  bare, so `index.php` picks the first NON-primary image — the brand's original styled
-  photography — and falls back to the primary via `COALESCE` for the two products that only
-  have one image. Grid and carousel therefore show the same product two different ways on
-  purpose: clean cutout in the grid, styled shot in the carousel.
+- **The homepage carousel prefers styled photography, but never at the cost of sharpness.**
+  Primaries are transparent cutouts, which suit the product grid but leave the `nude` carousel
+  band bare, so `index.php` reaches for a NON-primary image — the brand's original styled
+  photography. Part of that gallery was imported at 240px though, so choosing one blindly
+  upscaled five of the twelve featured products to card size. The query therefore takes the
+  LARGEST styled shot and only if it clears 700px, otherwise the primary (900-1600px).
+  Grid and carousel show the same product two ways on purpose: clean cutout in the grid,
+  styled shot in the carousel wherever a sharp one exists.
+- **`labbok_product_images` carries `width`/`height`** (migration `2026_07h`, populated by
+  `scripts/backfill_image_dimensions.py`). That is what makes the sharpness rule above
+  possible; re-run the script after adding or replacing images. It is also what you would use
+  to put `width`/`height` attributes on `<img>` to stop layout shift.
 - **Primary photos are TRANSPARENT (alpha WebP), never composited on white.** The same image
   is shown on two different backdrops — the product card is `mist #f3efe8` and the carousel
   band is `nude #e8ddd0` — so any baked-in colour is wrong in one of them, and white read as

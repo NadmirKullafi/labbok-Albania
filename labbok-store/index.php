@@ -15,16 +15,19 @@ try {
         'SELECT p.id, p.name, p.price, p.old_price, p.is_on_offer, p.is_new,
                 p.is_exclusive, p.is_bundle, p.stock_qty,
                 c.name AS category_name,
-                /* The carousel deliberately does NOT use the primary image. Primaries are
-                   transparent cutouts, which suit the shop grid but leave this band looking
-                   bare; the gallery images are the brand\'s original styled photography, so
-                   the carousel shows the first of those and falls back to the primary for
-                   the two products that only have one image. */
+                /* The carousel deliberately does NOT default to the primary image. Primaries
+                   are transparent cutouts, which suit the shop grid but leave this band
+                   looking bare; the gallery holds the brand\'s original styled photography.
+                   BUT part of that gallery was imported at 240px, so picking a styled shot
+                   blindly upscaled five of twelve featured products to card size. Take the
+                   LARGEST styled shot, and only if it clears 700px — otherwise the primary,
+                   which is 900-1600px. Styling never costs sharpness. */
                 COALESCE(
-                  (SELECT url FROM ' . tbl('product_images') . ' i
+                  (SELECT i.url FROM ' . tbl('product_images') . ' i
                     WHERE i.product_id = p.id AND i.is_primary = 0
-                    ORDER BY i.sort_order LIMIT 1),
-                  (SELECT url FROM ' . tbl('product_images') . ' i
+                      AND GREATEST(COALESCE(i.width, 0), COALESCE(i.height, 0)) >= 700
+                    ORDER BY GREATEST(i.width, i.height) DESC, i.sort_order LIMIT 1),
+                  (SELECT i.url FROM ' . tbl('product_images') . ' i
                     WHERE i.product_id = p.id ORDER BY i.is_primary DESC LIMIT 1)
                 ) AS img,
                 CASE WHEN p.is_exclusive = 1 AND p.is_bundle = 1 THEN 0
