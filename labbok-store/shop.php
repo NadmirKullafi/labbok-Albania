@@ -32,10 +32,16 @@ $seasonSlugs = $seasonMap[$seasonKey] ?? [];
 
 $concernSlug = $_GET['concern'] ?? '';
 $activeConcern = null;
+$concernMissing = false;
 if ($concernSlug !== '') {
     $cs = db()->prepare('SELECT id, name, slug FROM ' . tbl('concerns') . ' WHERE slug = ? AND is_active = 1 LIMIT 1');
     $cs->execute([$concernSlug]);
     $activeConcern = $cs->fetch() ?: null;
+    /* A concern that is unknown OR deactivated must not fall through to the unfiltered
+       catalogue. It used to: the JOIN was simply skipped, so ?concern=mbushje returned all
+       58 products and read as "the filter does nothing" — which is exactly what a stale
+       homepage does after a concern is hidden, because its tile is still in the cached page. */
+    $concernMissing = ($activeConcern === null);
 }
 
 // Collection filters (mutually exclusive; first matching wins).
@@ -72,9 +78,14 @@ if ($q !== '') {
 if ($activeFlag) { $sql .= ' AND ' . $flags[$activeFlag]['col'] . ' = 1'; }
 // "New" reads best newest-first; everything else stays alphabetical.
 $sql .= $activeFlag === 'new' ? ' ORDER BY p.created_at DESC, p.name' : ' ORDER BY p.name';
-$stmt = db()->prepare($sql);
-$stmt->execute($params);
-$products = $stmt->fetchAll();
+if ($concernMissing) {
+    // Nothing matches a concern that does not exist; showing the whole shop would lie.
+    $products = [];
+} else {
+    $stmt = db()->prepare($sql);
+    $stmt->execute($params);
+    $products = $stmt->fetchAll();
+}
 $wish = wishlist_items();
 
 $activeName = 'Të gjitha produktet';
@@ -82,6 +93,7 @@ foreach ($cats as $c) { if ($c['slug'] === $catSlug) { $activeName = $c['name'];
 if ($seasonSlugs && isset($seasonMeta[$seasonKey])) { $activeName = 'Koleksioni i ' . $seasonMeta[$seasonKey]['label']; }
 if ($activeFlag) { $activeName = $flags[$activeFlag]['label']; }
 if ($activeConcern) { $activeName = $activeConcern['name']; }
+if ($concernMissing) { $activeName = 'Shqetësim i panjohur'; }
 if ($q !== '') { $activeName = 'Rezultate për “' . $q . '”'; }
 
 /* Every category/collection link must carry the active concern. They used to be plain
@@ -106,6 +118,12 @@ require __DIR__ . '/partials/header.php';
         <?= $seasonSlugs ? 'Koleksion sezonal' : ($catSlug ? 'Koleksion' : 'Dyqani') ?>
       </p>
       <h1 class="font-sans font-normal text-[2rem] text-ink leading-none"><?= h($activeName) ?></h1>
+      <?php if ($concernMissing): ?>
+        <p class="mt-3 text-[13px] text-ink/60">
+          Ky shqetësim nuk është i disponueshëm.
+          <a href="<?= url('/shop.php') ?>" class="underline hover:text-ink">Shiko të gjitha produktet</a>
+        </p>
+      <?php endif; ?>
       <?php if ($activeConcern): ?>
         <?php /* The concern survives every sidebar link, so it needs its own way out. */ ?>
         <a href="<?= url('/shop.php') ?>"
