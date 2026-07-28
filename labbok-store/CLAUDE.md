@@ -120,6 +120,12 @@ accounts + order tracking, a role-based admin back-office with audit logging, op
   both catalogues the median ratio is exactly 100.0.
   The mirror stores Shopify's `_2048x2048` variant rather than the bare filename its markup
   references, so images are resolved by stem.
+- **The homepage carousel deliberately does NOT use the primary image.** Primaries are
+  transparent cutouts, which suit the product grid but leave the `nude` carousel band looking
+  bare, so `index.php` picks the first NON-primary image — the brand's original styled
+  photography — and falls back to the primary via `COALESCE` for the two products that only
+  have one image. Grid and carousel therefore show the same product two different ways on
+  purpose: clean cutout in the grid, styled shot in the carousel.
 - **Primary photos are TRANSPARENT (alpha WebP), never composited on white.** The same image
   is shown on two different backdrops — the product card is `mist #f3efe8` and the carousel
   band is `nude #e8ddd0` — so any baked-in colour is wrong in one of them, and white read as

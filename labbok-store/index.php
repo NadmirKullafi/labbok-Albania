@@ -15,8 +15,18 @@ try {
         'SELECT p.id, p.name, p.price, p.old_price, p.is_on_offer, p.is_new,
                 p.is_exclusive, p.is_bundle, p.stock_qty,
                 c.name AS category_name,
-                (SELECT url FROM ' . tbl('product_images') . ' i
-                  WHERE i.product_id = p.id ORDER BY is_primary DESC LIMIT 1) AS img,
+                /* The carousel deliberately does NOT use the primary image. Primaries are
+                   transparent cutouts, which suit the shop grid but leave this band looking
+                   bare; the gallery images are the brand\'s original styled photography, so
+                   the carousel shows the first of those and falls back to the primary for
+                   the two products that only have one image. */
+                COALESCE(
+                  (SELECT url FROM ' . tbl('product_images') . ' i
+                    WHERE i.product_id = p.id AND i.is_primary = 0
+                    ORDER BY i.sort_order LIMIT 1),
+                  (SELECT url FROM ' . tbl('product_images') . ' i
+                    WHERE i.product_id = p.id ORDER BY i.is_primary DESC LIMIT 1)
+                ) AS img,
                 CASE WHEN p.is_exclusive = 1 AND p.is_bundle = 1 THEN 0
                      WHEN p.is_exclusive = 1 THEN 1
                      WHEN p.is_bundle = 1    THEN 2
