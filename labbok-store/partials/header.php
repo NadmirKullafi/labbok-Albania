@@ -121,6 +121,30 @@ $flash = flash();
     #siteTop:hover .logo,
     #siteTop:focus-within .logo { filter: none; }
 
+    /* ── Drawer: two panes (rubrics | that rubric's links) ──
+       Below md the track is twice the drawer width and slides, so a phone shows one pane at
+       a time. From md up both panes sit side by side and the track never moves. */
+    #navDrawer .nav-track { display: flex; height: 100%; width: 200%; transition: transform .3s ease; }
+    #navDrawer .nav-pane  { flex: 0 0 50%; width: 50%; }
+    #navDrawer.sub-open .nav-track { transform: translateX(-50%); }
+    @media (min-width: 768px) {
+      #navDrawer .nav-track,
+      #navDrawer.sub-open .nav-track { width: 100%; transform: none; }
+    }
+    #navDrawer .nav-rubric {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      width: 100%; text-align: left; padding: .62rem 0;
+      font-size: 15px; letter-spacing: .05em; text-transform: uppercase;
+      color: #8b8279; transition: color .15s;
+    }
+    #navDrawer .nav-rubric:hover { color: #2a2118; }
+    #navDrawer .nav-rubric.is-active {
+      color: #2a2118; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px;
+    }
+    /* Only the selected rubric's list is mounted in the second pane. */
+    #navDrawer .nav-sub { display: none; }
+    #navDrawer .nav-sub.is-open { display: block; }
+
     /* ── Hero ── */
     @keyframes heroDrift { from { transform: scale(1); } to { transform: scale(1.06); } }
     .hero-media { animation: heroDrift 22s ease-in-out infinite alternate; will-change: transform; }
@@ -342,17 +366,63 @@ $flash = flash();
   </script>
 
   <?php
-    // Curated Albanian nav for the side drawer.
-    $navCats = [
-      'Fytyra' => 'face-care', 'Trupi' => 'body-care', 'Serume & trajtime' => 'serums-treatments',
-      'Sy' => 'eye-care', 'Pastrues' => 'cleansers', 'Maska' => 'masks',
-      'Mjegull & tonik' => 'mists-tonics', 'Vajra esencialë' => 'essential-oils',
-      'Buzë' => 'lip-care', 'Mbrojtje nga dielli' => 'sun-care',
+    /* Drawer navigation, grouped into rubrics. Each entry either links straight out (no
+       `items`) or opens its children in the drawer's second pane. */
+    $navConcerns = [];
+    try {
+        /* Same rule as the homepage tiles: only concerns that actually have something to
+           show, so the menu can never offer a rubric that leads to an empty result page. */
+        $navConcerns = db()->query(
+            'SELECT c.name, c.slug FROM ' . tbl('concerns') . ' c
+              WHERE c.is_active = 1
+                AND EXISTS (SELECT 1 FROM ' . tbl('product_concerns') . ' pc
+                              JOIN ' . tbl('products') . ' p ON p.id = pc.product_id
+                             WHERE pc.concern_id = c.id AND p.is_published = 1)
+              ORDER BY c.sort_order'
+        )->fetchAll();
+    } catch (Throwable $e) {
+        /* The header renders on every page, including a deployment that has not run the
+           concerns migration yet. A missing table must cost the menu one rubric, not the
+           whole site. */
+        $navConcerns = [];
+    }
+
+    $mkCat  = fn(array $m) => array_map(
+        fn($slug, $label) => ['label' => $label, 'href' => url('/shop.php?cat=' . $slug)],
+        array_values($m), array_keys($m)
+    );
+
+    $navGroups = [['key' => 'all', 'label' => 'Të gjitha produktet', 'href' => url('/shop.php'), 'items' => []]];
+    if ($navConcerns) {
+        $navGroups[] = ['key' => 'concern', 'label' => 'Sipas shqetësimit', 'items' => array_map(
+            fn($c) => ['label' => $c['name'], 'href' => url('/shop.php?concern=' . urlencode($c['slug']))],
+            $navConcerns
+        )];
+    }
+    $navGroups[] = ['key' => 'face', 'label' => 'Kujdesi i fytyrës', 'items' => $mkCat([
+        'Fytyra' => 'face-care', 'Serume & trajtime' => 'serums-treatments', 'Sy' => 'eye-care',
+        'Pastrues' => 'cleansers', 'Maska' => 'masks', 'Mjegull & tonik' => 'mists-tonics',
+        'Buzë' => 'lip-care',
+    ])];
+    $navGroups[] = ['key' => 'body', 'label' => 'Trupi & mbrojtja', 'items' => $mkCat([
+        'Trupi' => 'body-care', 'Vajra esencialë' => 'essential-oils', 'Mbrojtje nga dielli' => 'sun-care',
+    ])];
+    $navGroups[] = ['key' => 'collections', 'label' => 'Koleksione', 'items' => [
+        ['label' => 'Oferta',           'href' => url('/shop.php?offer=1')],
+        ['label' => 'Set & Bundle',     'href' => url('/shop.php?bundle=1')],
+        ['label' => 'Online Exclusive', 'href' => url('/shop.php?exclusive=1'), 'star' => true],
+        ['label' => 'Të reja',          'href' => url('/shop.php?new=1')],
+    ]];
+    $labbokItems = [
+        ['label' => 'Rreth nesh', 'href' => url('/about.php')],
+        ['label' => 'Kontakt',    'href' => url('/contact.php')],
     ];
-    $navCollections = [
-      'Oferta' => 'offer=1', 'Set & Bundle' => 'bundle=1',
-      'Online Exclusive' => 'exclusive=1', 'Të reja' => 'new=1',
-    ];
+    if (is_staff()) { $labbokItems[] = ['label' => 'Admin', 'href' => url('/admin/index.php'), 'staff' => true]; }
+    $navGroups[] = ['key' => 'labbok', 'label' => 'LABBOK', 'items' => $labbokItems];
+
+    // The rubric shown by default when the drawer opens on a wide screen.
+    $navFirstGroup = '';
+    foreach ($navGroups as $g) { if (!empty($g['items'])) { $navFirstGroup = $g['key']; break; } }
   ?>
   <!-- Off-canvas side drawer + overlay -->
   <div id="navOverlay" class="fixed inset-0 bg-ink/40 opacity-0 pointer-events-none transition-opacity duration-300 z-40"></div>
@@ -361,35 +431,64 @@ $flash = flash();
            21 invisible stops on every page, while aria-hidden hides those same nodes from
            screen readers — focus landing where AT cannot follow. */ ?>
   <aside id="navDrawer" aria-hidden="true" inert
-         class="fixed top-0 left-0 h-full w-[86%] max-w-[380px] bg-white z-50 shadow-2xl -translate-x-full transition-transform duration-300 ease-out flex flex-col">
+         class="fixed top-0 left-0 h-full w-[88%] max-w-[380px] md:w-[720px] md:max-w-[92vw] bg-white z-50 shadow-2xl -translate-x-full transition-transform duration-300 ease-out flex flex-col">
     <div class="flex items-center justify-between px-6 h-[60px] border-b border-line shrink-0">
       <span class="text-[11px] uppercase tracking-[0.2em] text-ink/50">Menu</span>
       <button id="navClose" aria-label="Mbyll" class="text-ink/60 hover:text-ink transition-colors">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
       </button>
     </div>
-    <nav class="flex-1 overflow-y-auto px-6 py-6">
-      <a href="<?= url('/shop.php') ?>" class="block py-2 text-[15px] font-medium text-ink hover:opacity-60 transition-opacity">Të gjitha produktet</a>
 
-      <p class="mt-6 mb-2 text-[10px] uppercase tracking-[0.16em] text-ink/40">Bli sipas kategorisë</p>
-      <?php foreach ($navCats as $label => $slug): ?>
-        <a href="<?= url('/shop.php?cat=' . $slug) ?>" class="block py-1.5 text-[14px] text-ink/80 hover:text-ink hover:translate-x-1 transition-all"><?= h($label) ?></a>
-      <?php endforeach; ?>
+    <?php /* Two panes: rubrics on the left, the selected rubric's links on the right. Above
+             `md` both are visible side by side; below it the track is twice the drawer width
+             and slides across, so a phone shows one pane at a time with a back control. */ ?>
+    <div class="flex-1 min-h-0 overflow-hidden">
+      <div class="nav-track">
+        <nav class="nav-pane overflow-y-auto px-6 py-7 md:border-r md:border-line flex flex-col">
+          <?php foreach ($navGroups as $g): ?>
+            <?php if (empty($g['items'])): ?>
+              <a href="<?= h($g['href']) ?>" class="nav-rubric"><?= h($g['label']) ?></a>
+            <?php else: ?>
+              <button type="button" class="nav-rubric" data-group="<?= h($g['key']) ?>"
+                      aria-expanded="false" aria-controls="navsub-<?= h($g['key']) ?>">
+                <span><?= h($g['label']) ?></span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-4 h-4 shrink-0">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/>
+                </svg>
+              </button>
+            <?php endif; ?>
+          <?php endforeach; ?>
 
-      <p class="mt-6 mb-2 text-[10px] uppercase tracking-[0.16em] text-ink/40">Koleksione</p>
-      <?php foreach ($navCollections as $label => $q): ?>
-        <a href="<?= url('/shop.php?' . $q) ?>" class="block py-1.5 text-[14px] text-ink/80 hover:text-ink hover:translate-x-1 transition-all">
-          <?= h($label) ?><?= $label === 'Online Exclusive' ? ' <span class="text-[9px] uppercase tracking-[0.1em] text-gold align-middle">★</span>' : '' ?>
-        </a>
-      <?php endforeach; ?>
+          <div class="mt-auto pt-10 flex flex-col gap-3 text-[13px]">
+            <a href="<?= url('/contact.php') ?>" class="text-ink/70 hover:text-ink transition-colors">Na kontakto</a>
+            <a href="<?= url('/index.php#na-gjeni') ?>" class="text-ink/70 hover:text-ink transition-colors">Na gjeni</a>
+            <span class="text-ink/45">Shteti/Rajoni: Shqipëri</span>
+          </div>
+        </nav>
 
-      <p class="mt-6 mb-2 text-[10px] uppercase tracking-[0.16em] text-ink/40">Labbok</p>
-      <a href="<?= url('/about.php') ?>" class="block py-1.5 text-[14px] text-ink/80 hover:text-ink hover:translate-x-1 transition-all">Rreth nesh</a>
-      <a href="<?= url('/contact.php') ?>" class="block py-1.5 text-[14px] text-ink/80 hover:text-ink hover:translate-x-1 transition-all">Kontakt</a>
-      <?php if (is_staff()): ?>
-        <a href="<?= url('/admin/index.php') ?>" class="block py-1.5 text-[14px] text-gold hover:opacity-70 transition-opacity">Admin</a>
-      <?php endif; ?>
-    </nav>
+        <div class="nav-pane overflow-y-auto px-6 py-7 bg-white">
+          <button type="button" id="navBack"
+                  class="md:hidden inline-flex items-center gap-2 mb-6 text-[11px] uppercase tracking-[0.16em] text-ink/60 hover:text-ink transition-colors">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-4 h-4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m15 19-7-7 7-7"/>
+            </svg>
+            Mbrapa
+          </button>
+          <?php foreach ($navGroups as $g): if (empty($g['items'])) continue; ?>
+            <ul id="navsub-<?= h($g['key']) ?>" data-sub="<?= h($g['key']) ?>" class="nav-sub">
+              <?php foreach ($g['items'] as $it): ?>
+                <li>
+                  <a href="<?= h($it['href']) ?>"
+                     class="block py-2 text-[14px] <?= !empty($it['staff']) ? 'text-gold' : 'text-ink/75 hover:text-ink' ?> transition-colors">
+                    <?= h($it['label']) ?><?= !empty($it['star']) ? ' <span class="text-[9px] text-gold align-middle">★</span>' : '' ?>
+                  </a>
+                </li>
+              <?php endforeach; ?>
+            </ul>
+          <?php endforeach; ?>
+        </div>
+      </div>
+    </div>
     <div class="border-t border-line px-6 py-4 shrink-0 flex items-center gap-5 text-[13px]">
       <?php if ($u): ?>
         <a href="<?= url('/account/index.php') ?>" class="text-ink hover:opacity-60 transition-opacity">Llogaria</a>
@@ -430,7 +529,41 @@ $flash = flash();
       btn.addEventListener('click', open);
       overlay.addEventListener('click', close);
       if(closeBtn) closeBtn.addEventListener('click', close);
-      document.addEventListener('keydown', function(e){ if(e.key==='Escape') close(); });
+      document.addEventListener('keydown', function(e){
+        // On a phone the second pane is open over the first, so Escape should step back to
+        // the rubric list before it closes the whole drawer.
+        if(e.key!=='Escape') return;
+        if(drawer.classList.contains('sub-open') && !wide()) { drawer.classList.remove('sub-open'); return; }
+        close();
+      });
+
+      // ── Rubric panes ────────────────────────────────────────────────
+      var rubrics = drawer.querySelectorAll('[data-group]'),
+          subs    = drawer.querySelectorAll('[data-sub]'),
+          back    = document.getElementById('navBack'),
+          first   = <?= json_encode($navFirstGroup) ?>;
+      function wide(){ return window.matchMedia('(min-width: 768px)').matches; }
+      function activate(key){
+        rubrics.forEach(function(b){
+          var on = b.getAttribute('data-group') === key;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-expanded', on ? 'true' : 'false');
+        });
+        subs.forEach(function(s){ s.classList.toggle('is-open', s.getAttribute('data-sub') === key); });
+      }
+      rubrics.forEach(function(b){
+        b.addEventListener('click', function(){
+          activate(b.getAttribute('data-group'));
+          if(!wide()) drawer.classList.add('sub-open');   // slide to the second pane
+        });
+        // Pointer only, and only where both panes are visible: on a phone this would fire
+        // from the tap itself and skip the click handler's slide.
+        b.addEventListener('mouseenter', function(){ if(wide()) activate(b.getAttribute('data-group')); });
+      });
+      if(back) back.addEventListener('click', function(){ drawer.classList.remove('sub-open'); });
+      if(first) activate(first);                         // the wide layout is never blank
+      // Reopening should not land the user mid-slide on a rubric they picked last time.
+      btn.addEventListener('click', function(){ drawer.classList.remove('sub-open'); });
     })();
   </script>
   <script>

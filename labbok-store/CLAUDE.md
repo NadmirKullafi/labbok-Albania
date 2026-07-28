@@ -75,6 +75,16 @@ accounts + order tracking, a role-based admin back-office with audit logging, op
   key (`Verës`, `Pranverës`, `Vjeshtës`, `Dimrit`). Concatenating the plain `label` rendered
   "Koleksioni i Verë", which is not Albanian; both the hero and `shop.php`'s season title use
   `gen`.
+- **The drawer menu is a two-pane rubric menu** (`partials/header.php`): top-level rubrics on
+  the left, the selected rubric's links on the right, matching the brand reference. Rubrics
+  are built in `$navGroups` — an entry with no `items` is a plain link, otherwise it opens
+  its list in the second pane. Below `md` the track is twice the drawer width and slides, so
+  a phone shows one pane at a time with a "Mbrapa" control and Escape steps back before it
+  closes the drawer; from `md` up both panes are visible and the track never moves. The
+  "Sipas shqetësimit" rubric is built from the SAME query the homepage tiles use (active
+  concerns that have published products), wrapped in try/catch because the header renders on
+  deployments that may predate the concerns migration — a missing table costs one rubric,
+  not the site.
 - **`partials/header.php` renders a fixed 98px top stack.** Pages that open with a
   full-bleed hero set a truthy `$heroHeader` *before* requiring it to get the
   transparent treatment; every other page gets a solid bar plus a 98px spacer.
