@@ -84,6 +84,16 @@ if ($activeFlag) { $activeName = $flags[$activeFlag]['label']; }
 if ($activeConcern) { $activeName = $activeConcern['name']; }
 if ($q !== '') { $activeName = 'Rezultate për “' . $q . '”'; }
 
+/* Every category/collection link must carry the active concern. They used to be plain
+   `shop.php?cat=…`, so arriving from a "Bli sipas shqetësimit" tile and then touching any
+   sidebar filter silently dropped `?concern=` and returned the whole catalogue — the filter
+   looked broken even though the query was right. The concern is cleared via its own chip
+   next to the heading, not by these links. */
+$shopLink = function (array $params = []) use ($activeConcern) {
+    if ($activeConcern) { $params['concern'] = $activeConcern['slug']; }
+    return url('/shop.php' . ($params ? '?' . http_build_query($params) : ''));
+};
+
 $pageTitle = 'Dyqani';
 require __DIR__ . '/partials/header.php';
 ?>
@@ -96,6 +106,15 @@ require __DIR__ . '/partials/header.php';
         <?= $seasonSlugs ? 'Koleksion sezonal' : ($catSlug ? 'Koleksion' : 'Dyqani') ?>
       </p>
       <h1 class="font-sans font-normal text-[2rem] text-ink leading-none"><?= h($activeName) ?></h1>
+      <?php if ($activeConcern): ?>
+        <?php /* The concern survives every sidebar link, so it needs its own way out. */ ?>
+        <a href="<?= url('/shop.php') ?>"
+           class="inline-flex items-center gap-2 mt-3 border border-line px-3 py-1.5 text-[11px] uppercase tracking-[0.1em] text-ink/70 hover:text-ink hover:border-ink transition-colors">
+          Shqetësimi: <?= h($activeConcern['name']) ?>
+          <span aria-hidden="true">&times;</span>
+          <span class="sr-only">Hiq filtrin</span>
+        </a>
+      <?php endif; ?>
     </div>
     <form method="get" class="relative w-full sm:w-72">
       <input type="text" name="q" value="<?= h($q) ?>" placeholder="Kërko produkte…"
@@ -114,11 +133,11 @@ require __DIR__ . '/partials/header.php';
 <div class="md:hidden border-b border-line bg-white">
   <div class="-mx-0 px-6 py-3 overflow-x-auto">
     <div class="flex gap-2 w-max">
-      <a href="<?= url('/shop.php') ?>" class="px-4 py-1.5 text-[11px] uppercase tracking-[0.08em] font-semibold whitespace-nowrap border <?= ($catSlug === '' && !$seasonSlugs) ? 'bg-ink text-white border-ink' : 'border-line text-ink/60' ?>">
+      <a href="<?= $shopLink() ?>" class="px-4 py-1.5 text-[11px] uppercase tracking-[0.08em] font-semibold whitespace-nowrap border <?= ($catSlug === '' && !$seasonSlugs) ? 'bg-ink text-white border-ink' : 'border-line text-ink/60' ?>">
         Të gjitha
       </a>
       <?php foreach ($cats as $c): if (!$c['n']) continue; ?>
-        <a href="<?= url('/shop.php?cat=' . urlencode($c['slug'])) ?>" class="px-4 py-1.5 text-[11px] uppercase tracking-[0.08em] font-semibold whitespace-nowrap border <?= $catSlug === $c['slug'] ? 'bg-ink text-white border-ink' : 'border-line text-ink/60' ?>">
+        <a href="<?= $shopLink(['cat' => $c['slug']]) ?>" class="px-4 py-1.5 text-[11px] uppercase tracking-[0.08em] font-semibold whitespace-nowrap border <?= $catSlug === $c['slug'] ? 'bg-ink text-white border-ink' : 'border-line text-ink/60' ?>">
           <?= h($c['name']) ?>
         </a>
       <?php endforeach; ?>
@@ -134,11 +153,11 @@ require __DIR__ . '/partials/header.php';
       <div class="sticky top-24">
         <h2 class="text-[11px] uppercase tracking-[0.12em] font-semibold text-ink/40 mb-4">Filtro</h2>
         <nav class="flex flex-col">
-          <a href="<?= url('/shop.php') ?>" class="flex items-center justify-between py-3 border-b border-line text-[13px] <?= ($catSlug === '' && !$seasonSlugs) ? 'text-ink font-semibold' : 'text-ink/55 hover:text-ink' ?> transition-colors">
+          <a href="<?= $shopLink() ?>" class="flex items-center justify-between py-3 border-b border-line text-[13px] <?= ($catSlug === '' && !$seasonSlugs) ? 'text-ink font-semibold' : 'text-ink/55 hover:text-ink' ?> transition-colors">
             <span>Të gjitha produktet</span><span class="text-[11px] text-ink/30"><?= $totalCount ?></span>
           </a>
           <?php foreach ($cats as $c): if (!$c['n']) continue; ?>
-            <a href="<?= url('/shop.php?cat=' . urlencode($c['slug'])) ?>" class="flex items-center justify-between py-3 border-b border-line text-[13px] <?= $catSlug === $c['slug'] ? 'text-ink font-semibold' : 'text-ink/55 hover:text-ink' ?> transition-colors">
+            <a href="<?= $shopLink(['cat' => $c['slug']]) ?>" class="flex items-center justify-between py-3 border-b border-line text-[13px] <?= $catSlug === $c['slug'] ? 'text-ink font-semibold' : 'text-ink/55 hover:text-ink' ?> transition-colors">
               <span><?= h($c['name']) ?></span><span class="text-[11px] text-ink/30"><?= (int) $c['n'] ?></span>
             </a>
           <?php endforeach; ?>
@@ -147,7 +166,7 @@ require __DIR__ . '/partials/header.php';
         <h2 class="text-[11px] uppercase tracking-[0.12em] font-semibold text-ink/40 mt-8 mb-4">Koleksione</h2>
         <nav class="flex flex-col">
           <?php foreach ($flags as $fk => $fm): ?>
-            <a href="<?= url('/shop.php?' . $fk . '=1') ?>" class="flex items-center justify-between py-3 border-b border-line text-[13px] <?= $activeFlag === $fk ? 'text-ink font-semibold' : 'text-ink/55 hover:text-ink' ?> transition-colors">
+            <a href="<?= $shopLink([$fk => 1]) ?>" class="flex items-center justify-between py-3 border-b border-line text-[13px] <?= $activeFlag === $fk ? 'text-ink font-semibold' : 'text-ink/55 hover:text-ink' ?> transition-colors">
               <span><?= h($fm['label']) ?></span>
               <?php if ($fk === 'exclusive'): ?><span class="text-[10px] text-gold">★</span><?php endif; ?>
             </a>
