@@ -85,7 +85,7 @@ def base_width(alpha):
     return max(bb[2] - bb[0], int(w * 0.18)), (bb[0] + bb[2]) // 2
 
 
-def render(cut_img, keep_ratio=0.35):
+def render(cut_img, keep_ratio=0.35, transparent=False):
     cut_img, dropped = drop_fragments(cut_img, keep_ratio)
     if dropped:
         print(f"      dropped {dropped} stray piece(s)")
@@ -107,40 +107,47 @@ def render(cut_img, keep_ratio=0.35):
     ox = (size - pw) // 2
     oy = int(size * BASELINE) - ph
 
-    canvas = Image.new("RGB", (size, size), (255, 255, 255))
-
-    # A barely-there floor: the surface reads as a surface instead of a void, without
-    # fighting the white product card it will sit on.
-    floor = Image.new("L", (size, size), 0)
-    fd = ImageDraw.Draw(floor)
-    for i in range(int(size * 0.30)):
-        y = int(size * BASELINE) + i
-        if y >= size:
-            break
-        fd.line([(0, y), (size, y)], fill=int(14 * (i / (size * 0.30))))
-    floor = floor.filter(ImageFilter.GaussianBlur(size * 0.02))
-    canvas = Image.composite(Image.new("RGB", (size, size), (226, 220, 211)), canvas, floor)
+    if transparent:
+        # No painted background at all: the card (#f3efe8) and the carousel band (#e8ddd0)
+        # are different colours, so any baked-in colour is wrong in one of them. The shadow
+        # is drawn straight onto alpha so it tints whatever sits behind it.
+        canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    else:
+        canvas = Image.new("RGB", (size, size), (255, 255, 255))
+        floor = Image.new("L", (size, size), 0)
+        fd = ImageDraw.Draw(floor)
+        for i in range(int(size * 0.30)):
+            y = int(size * BASELINE) + i
+            if y >= size:
+                break
+            fd.line([(0, y), (size, y)], fill=int(14 * (i / (size * 0.30))))
+        floor = floor.filter(ImageFilter.GaussianBlur(size * 0.02))
+        canvas = Image.composite(Image.new("RGB", (size, size), (226, 220, 211)), canvas, floor)
+        canvas = canvas.convert("RGBA")
 
     bw, bcx = base_width(prod.getchannel("A"))
     cx, cy = ox + bcx, oy + ph
 
-    # Wide soft pool — the ambient part of the shadow.
+    def shade(mask, rgb, blur):
+        """Lay a soft shadow that works on any backdrop colour."""
+        m = mask.filter(ImageFilter.GaussianBlur(blur))
+        layer = Image.new("RGBA", (size, size), rgb + (0,))
+        layer.putalpha(m)
+        return layer
+
     pool = Image.new("L", (size, size), 0)
     rx, ry = int(bw * 0.95), max(4, int(size * 0.030))
     ImageDraw.Draw(pool).ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=86)
-    pool = pool.filter(ImageFilter.GaussianBlur(size * 0.030))
-    canvas = Image.composite(Image.new("RGB", (size, size), (58, 50, 42)), canvas, pool)
+    canvas = Image.alpha_composite(canvas, shade(pool, (58, 50, 42), size * 0.030))
 
-    # Tight occlusion core hugging the contact line. This is the part that makes the
-    # product look like it is RESTING on something rather than pasted over it.
     core = Image.new("L", (size, size), 0)
     rx2, ry2 = int(bw * 0.50), max(2, int(size * 0.009))
     ImageDraw.Draw(core).ellipse([cx - rx2, cy - ry2, cx + rx2, cy + ry2], fill=150)
-    core = core.filter(ImageFilter.GaussianBlur(size * 0.007))
-    canvas = Image.composite(Image.new("RGB", (size, size), (34, 28, 23)), canvas, core)
+    canvas = Image.alpha_composite(canvas, shade(core, (34, 28, 23), size * 0.007))
 
-    canvas = canvas.convert("RGBA")
     canvas.alpha_composite(prod, (ox, oy))
+    if transparent:
+        return canvas                      # keep alpha; the page supplies the backdrop
     out = canvas.convert("RGB")
     return ImageEnhance.Contrast(out).enhance(1.02)
 
@@ -153,6 +160,7 @@ def main():
     ap.add_argument("--model", default=MODEL)
     ap.add_argument("--no-matting", dest="matting", action="store_false")
     ap.add_argument("--keep-ratio", type=float, default=0.35)
+    ap.add_argument("--transparent", action="store_true")
     a = ap.parse_args()
     outdir = Path(a.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
@@ -168,7 +176,7 @@ def main():
         if not f.exists():
             print(f"  missing {f.name}")
             continue
-        img = render(cut(f, session, a.matting), a.keep_ratio)
+        img = render(cut(f, session, a.matting), a.keep_ratio, a.transparent)
         if img is None:
             print(f"  no subject found: {f.name}")
             continue

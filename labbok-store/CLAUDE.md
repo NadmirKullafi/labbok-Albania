@@ -120,6 +120,13 @@ accounts + order tracking, a role-based admin back-office with audit logging, op
   both catalogues the median ratio is exactly 100.0.
   The mirror stores Shopify's `_2048x2048` variant rather than the bare filename its markup
   references, so images are resolved by stem.
+- **Primary photos are TRANSPARENT (alpha WebP), never composited on white.** The same image
+  is shown on two different backdrops — the product card is `mist #f3efe8` and the carousel
+  band is `nude #e8ddd0` — so any baked-in colour is wrong in one of them, and white read as
+  a white box floating on the warm palette. `render_product_3d.py --transparent` draws the
+  contact shadow straight onto alpha so it tints whatever is behind it. **JPEG cannot carry
+  alpha**, so 17 primaries changed extension to `.webp` and migration `2026_07g` moves their
+  `labbok_product_images.url` with them. Keep new primaries alpha-capable (`.webp`/`.png`).
 - **The 61 PRIMARY photos are 3D cutouts; the 270 gallery images stay original photography.**
   `scripts/render_product_3d.py` (isnet-general-use + alpha matting) cuts the product out and
   renders it standing on a surface: shared baseline, one scale, and a two-part contact shadow —
