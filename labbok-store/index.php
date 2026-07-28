@@ -178,41 +178,31 @@ $heroPoster = is_file(__DIR__ . '/assets/videos/hero-poster.jpg') ? 'assets/vide
            where the gradient is already transparent, so white type landed at 1.30:1 over the
            light Verë and Dimër photography. Below md we use a full-width vertical scrim; from
            md up the directional treatment returns, with its stops pushed right and darkened. */ ?>
-  <div class="absolute inset-0 md:hidden" style="background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.48) 55%,rgba(0,0,0,.62) 100%);"></div>
-  <div class="absolute inset-0 hidden md:block" style="background:linear-gradient(90deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.46) 50%,rgba(0,0,0,0) 82%);"></div>
-  <div class="absolute inset-0" style="background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,.35) 100%);"></div>
+  <?php /* One bottom-weighted scrim at every width. The previous pair was breakpoint-aware and
+           LEFT-weighted because the copy was left-aligned and vertically centred; now that the
+           headline and link sit centred at the bottom, a left gradient protects empty frame and
+           leaves the text over whatever the video happens to be doing. Measured against sampled
+           video frames — see CLAUDE.md before touching these stops. */ ?>
+  <div class="absolute inset-0"
+       style="background:linear-gradient(180deg,rgba(0,0,0,.30) 0%,rgba(0,0,0,0) 28%,rgba(0,0,0,.28) 50%,rgba(0,0,0,.80) 100%);"></div>
 
   <?php /* padding-top clears the fixed 98px header but is kept small so the block stays close
            to the vertical centre — at the old 98px the tall copy block was pushed bottom-heavy
            and the CTAs collided with the scroll arrow. 32px balances "clear the header" against
            "stay centred". */ ?>
-  <div class="relative h-full max-w-[1400px] mx-auto px-6 flex items-center" style="padding-top:32px;">
-    <div class="max-w-xl text-white">
-      <?php /* Full-opacity white, not white/75: at 11px over the scrim the translucent
-               version measured 3.33:1, under the 4.5:1 AA floor for small text. */ ?>
-      <p class="text-[11px] uppercase tracking-[0.3em] text-white mb-5">
-        <?= h($seasonInfo['label']) ?> · <?= h($seasonInfo['tag']) ?>
-      </p>
-      <?php /* Refined hero size matching the reference (~35px desktop): caps at 2.3rem so it
-               stays a moderate headline, not a big one. Floors at 1.55rem on mobile. Each line
-               of the uppercase headline still fits comfortably inside the max-w-xl block. */ ?>
-      <h1 class="font-serif font-light text-[clamp(1.55rem,2.7vw,2.3rem)] leading-[1.15] tracking-[-0.01em] mb-6">
-        Vera është këtu,<br>i keni marrë masat?
-      </h1>
-      <p class="text-white/95 text-[16px] md:text-[18px] max-w-md mb-8">
-        Formula organike, punuar me dorë — rezultate që i sheh dhe i ndjen.
-      </p>
-      <div class="flex flex-wrap gap-3">
-        <a href="<?= url('/shop.php?season=' . urlencode($seasonKey)) ?>"
-           class="inline-block px-9 py-4 rounded-full bg-white text-ink text-[11px] uppercase tracking-[0.16em] font-semibold hover:bg-white/90 transition-colors">
-          Koleksioni i <?= h($seasonInfo['label']) ?>
-        </a>
-        <a href="<?= url('/shop.php') ?>"
-           class="inline-block px-9 py-4 rounded-full border border-white/70 text-white text-[11px] uppercase tracking-[0.16em] font-semibold hover:bg-white hover:text-ink transition-colors">
-          Të gjitha produktet
-        </a>
-      </div>
-    </div>
+  <?php /* Centred and sitting low in the frame, per the reference layout: a single moderate
+           headline over one plain underlined link — no eyebrow, no sub-copy, no pill buttons.
+           padding-bottom is clamped rather than a bare vh so the block never collides with the
+           scroll cue at the very bottom on short viewports. */ ?>
+  <div class="relative h-full max-w-[1400px] mx-auto px-6 flex flex-col items-center justify-end text-center text-white"
+       style="padding-bottom:clamp(58px,9vh,120px);">
+    <h1 class="font-serif font-light text-[clamp(1.3rem,2vw,1.9rem)] leading-[1.2] mb-5">
+      Vera është këtu
+    </h1>
+    <a href="<?= url('/shop.php?season=' . urlencode($seasonKey)) ?>"
+       class="text-[13px] md:text-[14px] underline underline-offset-[6px] decoration-1 hover:opacity-70 transition-opacity">
+      Koleksioni i <?= h($seasonInfo['gen'] ?? $seasonInfo['label']) ?>
+    </a>
   </div>
 
   <div class="absolute bottom-7 left-1/2 -translate-x-1/2 text-white/70 animate-bounce">

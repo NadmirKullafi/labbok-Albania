@@ -261,10 +261,12 @@ function season_category_map(): array
 function season_meta(): array
 {
     return [
-        'pranvere' => ['label' => 'Pranverë',  'tag' => 'Çelja e natyrës',           'icon' => 'flower'],
-        'vere'     => ['label' => 'Verë',      'tag' => 'Diell i fortë, mbrojtje',   'icon' => 'sun'],
-        'vjeshte'  => ['label' => 'Vjeshtë',   'tag' => 'Rigjenerim & rikuperim',    'icon' => 'leaf'],
-        'dimer'    => ['label' => 'Dimër',     'tag' => 'Ngrohtësi & ushqim i thellë','icon' => 'snow'],
+        /* `gen` is the genitive form used after "Koleksioni i …". Concatenating the plain
+           label produced "Koleksioni i Verë", which is not Albanian — it needs "i Verës". */
+        'pranvere' => ['label' => 'Pranverë',  'gen' => 'Pranverës', 'tag' => 'Çelja e natyrës',           'icon' => 'flower'],
+        'vere'     => ['label' => 'Verë',      'gen' => 'Verës',     'tag' => 'Diell i fortë, mbrojtje',   'icon' => 'sun'],
+        'vjeshte'  => ['label' => 'Vjeshtë',   'gen' => 'Vjeshtës',  'tag' => 'Rigjenerim & rikuperim',    'icon' => 'leaf'],
+        'dimer'    => ['label' => 'Dimër',     'gen' => 'Dimrit',    'tag' => 'Ngrohtësi & ushqim i thellë','icon' => 'snow'],
     ];
 }
 

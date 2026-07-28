@@ -90,7 +90,8 @@ $wish = wishlist_items();
 
 $activeName = 'Të gjitha produktet';
 foreach ($cats as $c) { if ($c['slug'] === $catSlug) { $activeName = $c['name']; break; } }
-if ($seasonSlugs && isset($seasonMeta[$seasonKey])) { $activeName = 'Koleksioni i ' . $seasonMeta[$seasonKey]['label']; }
+// Genitive, not the plain label: "Koleksioni i Verës", never "Koleksioni i Verë".
+if ($seasonSlugs && isset($seasonMeta[$seasonKey])) { $activeName = 'Koleksioni i ' . ($seasonMeta[$seasonKey]['gen'] ?? $seasonMeta[$seasonKey]['label']); }
 if ($activeFlag) { $activeName = $flags[$activeFlag]['label']; }
 if ($activeConcern) { $activeName = $activeConcern['name']; }
 if ($concernMissing) { $activeName = 'Shqetësim i panjohur'; }

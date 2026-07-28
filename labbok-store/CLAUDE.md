@@ -58,11 +58,23 @@ accounts + order tracking, a role-based admin back-office with audit logging, op
   (`shop.php`). Admin is intentionally left on its own styling. Real Söhne (paid) can replace
   Inter by self-hosting it and putting it first in both stacks — that plus the font link is the
   only wiring.
-- **Hero type contrast is measured, not eyeballed.** White copy over the scrim was
-  verified against sampled video frames at 390px and 1280px (worst case 5.28:1 and
-  6.88:1 against a 4.5:1 floor). The scrim is breakpoint-aware — full-width vertical
-  below `md`, directional above. If you change the video, the scrim, or the text
-  opacities, re-measure; a lighter clip broke this before.
+- **The hero is a centred, bottom-anchored lockup: one headline + one underlined link.**
+  "Vera është këtu" over "Koleksioni i Verës", nothing else — no eyebrow, no sub-copy, no
+  pill buttons (matching the brand reference the owner supplied). Sizing is
+  `clamp(1.3rem,2vw,1.9rem)` and the block is pinned with `padding-bottom:clamp(58px,9vh,120px)`,
+  clamped rather than a bare `vh` so it never collides with the scroll cue on short viewports.
+- **Hero type contrast is measured, not eyeballed.** The scrim is now ONE bottom-weighted
+  gradient at every width (`.30 @0 → 0 @28% → .28 @50% → .80 @100%`). The old pair was
+  breakpoint-aware and LEFT-weighted, which was right when the copy was left-aligned and
+  vertically centred; once the lockup moved to bottom-centre that gradient protected empty
+  frame instead of the text. Re-measured against 5 sampled video frames plus the poster,
+  compositing the scrim per-pixel: worst case **6.54:1 at 390px, 8.15:1 at 1280px, 8.16:1 at
+  1920px** against a 4.5:1 floor. A lighter clip broke this before — if you change the video,
+  the scrim stops, the text position or its opacity, re-measure rather than eyeballing.
+- **Season names need the genitive after "Koleksioni i …"** — `season_meta()` carries a `gen`
+  key (`Verës`, `Pranverës`, `Vjeshtës`, `Dimrit`). Concatenating the plain `label` rendered
+  "Koleksioni i Verë", which is not Albanian; both the hero and `shop.php`'s season title use
+  `gen`.
 - **`partials/header.php` renders a fixed 98px top stack.** Pages that open with a
   full-bleed hero set a truthy `$heroHeader` *before* requiring it to get the
   transparent treatment; every other page gets a solid bar plus a 98px spacer.
