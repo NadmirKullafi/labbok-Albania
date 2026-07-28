@@ -99,7 +99,19 @@ accounts + order tracking, a role-based admin back-office with audit logging, op
 - **Out-of-stock products are hidden on the homepage only.** `index.php` filters to
   `stock_qty > 0`; `shop.php` still lists sold-out products, with a disabled
   "Shitur" button in place of "Shto në shportë".
-- **The 58 PRIMARY photos are 3D cutouts; the 270 gallery images stay original photography.**
+- **The catalogue is 61 products, not 58.** `import-from-mirror.mjs` only walked the Cyprus
+  mirror, so three products that existed only on labbok.gr were never seeded: Botanica Immune
+  Support 100ml, Eye Care Combo + Free Beauty Box, and the Oil Free Moisturising Box.
+  `scripts/import-missing-products.py` imports them (migration `2026_07f`). Note most of the
+  apparent 75-vs-58 gap was NOT missing products — it was the same product under different
+  English wording on the Greek site ("Advance" vs "Advanced" day cream, "Arnica Cream 100 ml"
+  vs "Arnica Cream Face and Body, 100 ml"), which is why the importer takes an explicit list
+  rather than everything that fails a name match.
+  **Lek price = mirror EUR x100** — measured, not assumed: across the 57 products present in
+  both catalogues the median ratio is exactly 100.0.
+  The mirror stores Shopify's `_2048x2048` variant rather than the bare filename its markup
+  references, so images are resolved by stem.
+- **The 61 PRIMARY photos are 3D cutouts; the 270 gallery images stay original photography.**
   `scripts/render_product_3d.py` (isnet-general-use + alpha matting) cuts the product out and
   renders it standing on a surface: shared baseline, one scale, and a two-part contact shadow —
   a tight occlusion core where the product meets the surface plus a soft ambient pool. The
