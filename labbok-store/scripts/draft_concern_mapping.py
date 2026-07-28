@@ -132,19 +132,17 @@ for ck, items in proposal.items():
     sql.append(f"WHERE p.slug IN ({slugs});")
     sql.append("")
 
-# A homepage tile leading to an empty result page is worse than no tile, so the migration
-# also syncs is_active: concerns left with no products are hidden, concerns that have
-# products are shown. Re-running restores a concern the moment its products come back.
-empty = [ck for ck in CONCERNS if not proposal.get(ck)]
-filled = [ck for ck in CONCERNS if proposal.get(ck)]
-sql.append("-- Hide concerns that ended up with no products; show the ones that have some.")
+# Deliberately does NOT touch is_active. index.php tiles a concern only when it has at
+# least one published product, so visibility follows the data. Flipping is_active here
+# also removed the concern from the admin picker, which meant an emptied concern could
+# never be given products again.
+empty = [CONCERNS[ck][0] for ck in CONCERNS if not proposal.get(ck)]
 if empty:
-    sql.append("UPDATE `labbok_concerns` SET `is_active` = 0 WHERE `slug` IN ("
-               + ", ".join("'" + c + "'" for c in empty) + ");")
-if filled:
-    sql.append("UPDATE `labbok_concerns` SET `is_active` = 1 WHERE `slug` IN ("
-               + ", ".join("'" + c + "'" for c in filled) + ");")
-sql.append("")
+    sql.append("-- No products matched these concerns, so they will not be tiled on the")
+    sql.append("-- homepage until something is assigned to them in admin:")
+    for label in empty:
+        sql.append(f"--   {label}")
+    sql.append("")
 
 MIGRATION.write_text("\n".join(sql) + "\n", encoding="utf-8")
 

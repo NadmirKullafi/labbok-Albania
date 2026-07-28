@@ -76,8 +76,17 @@ try {
     }
 
     // Skin-concern tiles — real data from labbok_concerns (see database/labbok_concerns_seed.sql)
+    // Only tile a concern that actually has something to show. Visibility is derived from
+    // the data rather than a hand-managed is_active flag: hiding an empty concern by flag
+    // meant it also vanished from the admin concerns picker, so it could never be given
+    // products again — and a stale cached tile still linked to an empty result page.
     $concerns = db()->query(
-        'SELECT name, slug, image FROM ' . tbl('concerns') . ' WHERE is_active = 1 ORDER BY sort_order'
+        'SELECT c.name, c.slug, c.image FROM ' . tbl('concerns') . ' c
+          WHERE c.is_active = 1
+            AND EXISTS (SELECT 1 FROM ' . tbl('product_concerns') . ' pc
+                          JOIN ' . tbl('products') . ' p ON p.id = pc.product_id
+                         WHERE pc.concern_id = c.id AND p.is_published = 1)
+          ORDER BY c.sort_order'
     )->fetchAll();
 
 } catch (Throwable $e) {

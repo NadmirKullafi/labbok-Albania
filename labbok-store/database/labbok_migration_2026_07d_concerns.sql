@@ -38,7 +38,8 @@ INSERT IGNORE INTO `labbok_product_concerns` (`product_id`, `concern_id`)
 SELECT p.id, c.id FROM `labbok_products` p JOIN `labbok_concerns` c ON c.slug = 'fortesim'
 WHERE p.slug IN ('labbok-eye-care-combo', 'labbok-super-eye-lifting-serum-15ml');
 
--- Hide concerns that ended up with no products; show the ones that have some.
-UPDATE `labbok_concerns` SET `is_active` = 0 WHERE `slug` IN ('mbushje', 'ndjeshme');
-UPDATE `labbok_concerns` SET `is_active` = 1 WHERE `slug` IN ('hidratim', 'anti-age', 'shkelqim', 'qetesues', 'fortesim', 'ton');
+-- No products matched these concerns, so they will not be tiled on the
+-- homepage until something is assigned to them in admin:
+--   Mbushje (plumping/volume)
+--   Lëkurë e ndjeshme (sensitive)
 

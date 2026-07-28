@@ -101,11 +101,22 @@ accounts + order tracking, a role-based admin back-office with audit logging, op
   name/description/ingredients (a name hit scores 6, a description mention 1; minimum 3, max
   3 concerns per product, max 12 products per concern) and emits
   `labbok_migration_2026_07d_concerns.sql`, which REPLACES the whole mapping and syncs
-  `is_active` — a concern left with no products is hidden, because a homepage tile leading
-  to an empty page is worse than no tile. **Mbushje and Lëkurë e ndjeshme are currently
-  hidden**: no product copy supports a plumping or sensitive-skin claim. Re-running restores
-  a concern the moment matching products exist. Review `database/concern-mapping-review.txt`
-  (STRONG/ok/WEAK per tag) before applying a regenerated mapping.
+  the whole mapping. Review `database/concern-mapping-review.txt` (STRONG/ok/WEAK per tag)
+  before applying a regenerated mapping.
+- **Concern tiles are shown by DATA, not by a flag.** `index.php` tiles a concern only when
+  it has at least one published product, so an empty concern simply does not appear and one
+  that gains a product appears immediately. Do **not** hide empty concerns with
+  `is_active = 0`: `admin/product-edit.php` lists only ACTIVE concerns in its picker, so a
+  flag-hidden concern can never be given products and can never come back (that dead end
+  shipped once, in migration 2026_07d, and 2026_07e undoes it). `is_active` remains for
+  genuinely retiring a concern.
+- **Assign concerns per product in Admin → Products → edit ("Skin concerns").** The picker
+  already exists, writes through `audit_log()`, and is the intended way to curate this —
+  the generator script is only a bulk first pass.
+- **An unknown or inactive `?concern=` shows an empty result, never the whole catalogue.**
+  `shop.php` used to skip the JOIN when the slug did not resolve, silently returning all 58
+  products, which is indistinguishable from a broken filter (and is what a stale cached
+  homepage tile produced after a concern was hidden).
 - **The 108 product PNGs are stored as LOSSLESS WebP.** They were photographs saved as PNG
   (inherited from the Shopify mirror) and made up ~78% of all image weight at ~671 KB each.
   `scripts/png_to_webp_lossless.py` re-encodes them, decoding and comparing every result
