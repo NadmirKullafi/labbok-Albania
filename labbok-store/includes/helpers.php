@@ -144,13 +144,32 @@ function shipping_for(float $subtotal): float
 /**
  * Resolve an image src. Absolute http(s) URLs pass through; anything else is
  * treated as a path inside the app and prefixed with BASE_URL.
+ *
+ * A `?v=<mtime>` cache-buster is appended for local files. Product photos are
+ * replaced in place — the filename has to stay stable because
+ * labbok_product_images.url stores it — so without this a visitor who already
+ * has the old photo cached keeps seeing it long after it changed. That is not
+ * hypothetical: after the catalogue was re-shot, the homepage carousel kept
+ * serving the previous images from browser cache. The mtime only changes when
+ * the file does, so this stays cache-friendly.
  */
 function img_url(?string $path): string
 {
     $path = (string) $path;
     if ($path === '') return '';
     if (preg_match('#^https?://#i', $path)) return $path;
-    return BASE_URL . '/' . ltrim($path, '/');
+
+    $rel = ltrim($path, '/');
+    $url = BASE_URL . '/' . $rel;
+
+    // stat() is cheap and OS-cached, but a page can carry 30+ images, so remember
+    // each path for the rest of the request.
+    static $stamps = [];
+    if (!array_key_exists($rel, $stamps)) {
+        $file = dirname(__DIR__) . '/' . $rel;
+        $stamps[$rel] = is_file($file) ? filemtime($file) : null;
+    }
+    return $stamps[$rel] === null ? $url : $url . '?v=' . $stamps[$rel];
 }
 
 /**

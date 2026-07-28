@@ -5,3 +5,20 @@
 
 # Block direct access to config + includes (they're included by PHP, not browsed).
 RedirectMatch 403 ^/.*/(config|includes|partials)/.*\.php$
+
+# Cache static media hard. This is only safe because img_url() appends ?v=<mtime>,
+# so replacing a file changes its URL and the browser fetches the new one instead of
+# serving a stale copy for a year. Without that cache-buster, do NOT enable this.
+# Guarded separately: XAMPP ships mod_headers enabled but NOT mod_expires, so nesting
+# the Header directive inside the mod_expires check silently disabled caching entirely.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(jpg|jpeg|png|webp|gif|svg|mp4|woff2?)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>
+<IfModule mod_expires.c>
+  ExpiresActive On
+  <FilesMatch "\.(jpg|jpeg|png|webp|gif|svg|mp4|woff2?)$">
+    ExpiresDefault "access plus 1 year"
+  </FilesMatch>
+</IfModule>

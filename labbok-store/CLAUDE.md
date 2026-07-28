@@ -99,6 +99,15 @@ accounts + order tracking, a role-based admin back-office with audit logging, op
 - **Out-of-stock products are hidden on the homepage only.** `index.php` filters to
   `stock_qty > 0`; `shop.php` still lists sold-out products, with a disabled
   "Shitur" button in place of "Shto në shportë".
+- **`img_url()` appends `?v=<mtime>`, and `.htaccess` caches media for a year.** Product
+  photos are replaced IN PLACE — the filename must stay stable because
+  `labbok_product_images.url` stores it — so without a cache-buster a visitor keeps seeing
+  the previous photo. That is not hypothetical: after the catalogue was re-shot the homepage
+  carousel kept serving the old images from browser cache while the files on disk were
+  already correct. The long `Cache-Control` is only safe BECAUSE the URL changes when the
+  file does; do not add one without the buster. Note XAMPP enables `mod_headers` but not
+  `mod_expires`, so the two directives are guarded separately — nesting the `Header` inside
+  the `mod_expires` check silently disabled caching altogether.
 - **The catalogue is 61 products, not 58.** `import-from-mirror.mjs` only walked the Cyprus
   mirror, so three products that existed only on labbok.gr were never seeded: Botanica Immune
   Support 100ml, Eye Care Combo + Free Beauty Box, and the Oil Free Moisturising Box.
