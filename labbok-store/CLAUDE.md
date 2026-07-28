@@ -93,6 +93,19 @@ accounts + order tracking, a role-based admin back-office with audit logging, op
   product leaves floating fragments. All the commercial value is in the primaries (shop grid
   `assets/products-source/` holds the pristine originals (plus the 47 re-imported hi-res
   files) and is the source of truth for restoring any image.
+- **"Bli sipas shqetësimit" mapping is generated, not hand-written.** The original seed put
+  the same sets/bundles into nearly every concern (Hydration & Radiance Set in 7 of 8),
+  tagged cleansers as "Mbushje" and lip balms as "Fortësim", and left 24 of 58 products
+  untagged — so every concern page looked alike. The filter query in `shop.php` was never
+  the problem. `scripts/draft_concern_mapping.py` now derives tags from each product's own
+  name/description/ingredients (a name hit scores 6, a description mention 1; minimum 3, max
+  3 concerns per product, max 12 products per concern) and emits
+  `labbok_migration_2026_07d_concerns.sql`, which REPLACES the whole mapping and syncs
+  `is_active` — a concern left with no products is hidden, because a homepage tile leading
+  to an empty page is worse than no tile. **Mbushje and Lëkurë e ndjeshme are currently
+  hidden**: no product copy supports a plumping or sensitive-skin claim. Re-running restores
+  a concern the moment matching products exist. Review `database/concern-mapping-review.txt`
+  (STRONG/ok/WEAK per tag) before applying a regenerated mapping.
 - **The 108 product PNGs are stored as LOSSLESS WebP.** They were photographs saved as PNG
   (inherited from the Shopify mirror) and made up ~78% of all image weight at ~671 KB each.
   `scripts/png_to_webp_lossless.py` re-encodes them, decoding and comparing every result
@@ -151,7 +164,8 @@ accounts + order tracking, a role-based admin back-office with audit logging, op
 - `database/` — import in order: `labbok_schema.sql`, `labbok_seed_catalog.sql`,
   `labbok_gr_seed.sql`, `labbok_concerns_seed.sql`, `labbok_migration_2026_07.sql`,
   **`labbok_migration_2026_07b_locations.sql`** (store locations for the homepage
-  "Na gjeni" section), then **`labbok_migration_2026_07c_webp.sql`**.
+  "Na gjeni" section), **`labbok_migration_2026_07c_webp.sql`**, then
+  **`labbok_migration_2026_07d_concerns.sql`**.
   **The webp migration is not optional on a fresh install**: the two catalog seeds still
   INSERT 108 `assets/products/*.png` rows, and those files no longer exist — they were
   re-encoded as lossless WebP. The migration rewrites those URLs, so skipping it leaves

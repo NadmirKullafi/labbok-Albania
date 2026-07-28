@@ -1,0 +1,91 @@
+LABBOK — proposed 'Bli sipas shqetësimit' mapping (DRAFT — review before applying)
+==============================================================================
+Every product below matched a keyword in its own name/description/ingredients.
+STRONG = matched in the product NAME. ok = several description hits. WEAK = one weak
+signal, most likely to be wrong — read these first and delete what does not belong.
+A product is capped at 3 concerns. Name matches outweigh description matches.
+
+### Hidratim (hydration)  —  7 products
+    STRONG [ 10] Labbok Hydration & Radiance Set
+    STRONG [  9] Labbok 24h Oil Free Moisturizing Cream, 50ml
+    STRONG [  8] Labbok Triple Hyaluronic Acid Serum 10%, 15ml
+    STRONG [  7] Labbok Day Cream Hydration and Glow, 50ml
+    STRONG [  6] Labbok “Supreme Hydration” Bundle
+    ok     [  4] Labbok Hydra Booster Combo
+    ok     [  3] Labbok Eye Care Combo
+
+### Anti-Age  —  7 products
+    STRONG [ 20] Labbok Age Defense Mist Prebiotics Anti-aging, 100ml
+    STRONG [ 17] Labbok Premium Anti-Aging Bundle
+    STRONG [ 16] Labbok Advanced Antiaging Combo
+    STRONG [ 14] Labbok Advance Antiaging Day Cream 50ml
+    STRONG [ 14] Labbok Night Cream Enhanced Anti-Aging, 50ml
+    ok     [  3] Labbok Mineral Sunscreen 30 SPF Color, 50ml
+    ok     [  3] Labbok Serum All Vitamins with Prebiotics, 30ml
+
+### Shkëlqim (glow/radiance)  —  6 products
+    STRONG [  7] Labbok Day Cream Hydration and Glow, 50ml
+    STRONG [  7] Labbok Hydration & Radiance Set
+    STRONG [  6] Labbok Summer Glow Set
+    ok     [  3] Labbok "Ultimate Cleansing" Bundle
+    ok     [  3] Labbok Lightening Cream + Tinted Mineral Sunscreen SPF 30
+    ok     [  3] Labbok “Supreme Hydration” Bundle
+
+### Qetësues (soothing)  —  7 products
+    STRONG [ 10] Labbok Restorative Calendula Face and Body Cream, 100ml
+    STRONG [  9] Labbok Arnica Cream Face and Body, 100 ml
+    ok     [  4] Labbok 3 in 1 Milk Cleansing 150 ml
+    ok     [  4] Labbok Hydration & Radiance Set
+    ok     [  3] Labbok Day Cream Hydration and Glow, 50ml
+    ok     [  3] Labbok Eye Care Combo
+    ok     [  3] Labbok Eye Cream dark circles puffiness, 20ml
+
+### Mbushje (plumping/volume)  —  0 products
+
+### Fortësim (firming)  —  2 products
+    STRONG [  8] Labbok Super Eye Lifting Serum 15ml
+    ok     [  3] Labbok Eye Care Combo
+
+### Lëkurë e ndjeshme (sensitive)  —  0 products
+
+### Ton i njëtrajtshëm (even tone)  —  5 products
+    STRONG [ 18] Labbok EvenTone Peptides Lightening Serum
+    STRONG [ 10] Labbok Peptides Skin Lightening Combo Box
+    STRONG [  8] Labbok Lightening Cream + Tinted Mineral Sunscreen SPF 30
+    STRONG [  8] Labbok Skin Lightening Cream, 30ml
+    ok     [  3] Labbok Mineral Sunscreen 30 SPF Color, 50ml
+
+### NOT TAGGED — 33 products (no concern keyword in their copy)
+    Labbok 2 in 1 Face Mask Deep Cleansing and Exfoliation 50 ml
+    Labbok Body Butter Bitter Ginger 200 ml
+    Labbok Body Butter Fresh Apples 200 ml
+    Labbok Body Cream Lavender Ylang Ylang 200 ml
+    Labbok Body Cream Orange Cedarwood 200 ml
+    Labbok Body Cream Wild Rose 200 ml
+    Labbok Body Scrub Fresh Apples 200ml
+    Labbok Body Scrub Lavender Ylang 200ml
+    Labbok Body Scrub Orange Cedarwood 200ml
+    Labbok Body Scrub Wild Rose 200ml
+    Labbok Botanica Beard Care 100ml
+    Labbok Botanica Earth Mama 100ml
+    Labbok Essential Oil Eucalyptus 10ml
+    Labbok Essential Oil Lavender 10ml
+    Labbok Essential Oil Teatree 10ml
+    Labbok Botanica No Stress Mood 100ml
+    Labbok Botanica Nourishing Body 100ml
+    Labbok Botanica Pain Relief 100ml
+    Labbok Cleansing Foam with anti-pollution filters, 150 ml
+    Labbok Energy Booster Mist Prebiotics, 100ml
+    Labbok Exfoliating Gel - Blueberry Seeds, 50ml
+    Labbok Eye Patches 60pcs
+    Labbok Green Face Mask 50ml
+    Labbok Guasha/ Roller Beauty Box
+    LABBOK Mask Brush
+    Labbok Mineral Sunscreen 30 SPF, 50ml
+    Labbok Nourishing Drops 30ml
+    Labbok Prebiotic Micellar Water 250ml
+    Labbok Shea Butter 200ml
+    Labbok Summer Essentials Set
+    Labbokiss Lip Balm Sweet Berries 15ml
+    Labbokiss Lip Balm Vanilla-Caramel 15ml
+    Tinted Mineral Sunscreen SPF 30+ Cleansing Foam with UV filters
