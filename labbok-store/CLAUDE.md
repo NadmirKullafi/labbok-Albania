@@ -99,54 +99,20 @@ accounts + order tracking, a role-based admin back-office with audit logging, op
 - **Out-of-stock products are hidden on the homepage only.** `index.php` filters to
   `stock_qty > 0`; `shop.php` still lists sold-out products, with a disabled
   "Shitur" button in place of "Shto në shportë".
-- **NO product photo is AI-cleaned any more — every image is the brand's original
-  photography.** An AI background-removal pass (cut out -> flat white -> synthetic ellipse
-  shadow) was applied to the 58 primaries and then reverted at the brand's request: it read
-  as flat and pasted-on, clipped product edges, and normalised every product to the same
-  size with no shared baseline. The originals are professional studio shots that already
-  carry real lighting, reflections and grounded shadows — 27 of the 58 were already on a
-  near-white background, so the cutout was buying uniformity the photography mostly had.
-  **Do not re-run a cutout over the catalogue.** `scripts/clean_product_photos.py` is kept
-  only for one-off use on a genuinely unusable shot. The trade-off accepted here is that
-  ~31 primaries have styled or coloured backgrounds, so the grid is less uniform than a
-  pure white cutout grid — that was a deliberate choice in favour of depth and realism. The cutout works beautifully on plain
-  product shots (a bottle/jar on a backdrop) but destroys art-directed ones — removing the
-  skin an oil is dripping down, the tulle a bottle is wrapped in, or the models holding the
-  product leaves floating fragments. All the commercial value is in the primaries (shop grid
-  `assets/products-source/` holds the pristine originals (plus the 47 re-imported hi-res
-  files) and is the source of truth for restoring any image.
-- **"Bli sipas shqetësimit" mapping is generated, not hand-written.** The original seed put
-  the same sets/bundles into nearly every concern (Hydration & Radiance Set in 7 of 8),
-  tagged cleansers as "Mbushje" and lip balms as "Fortësim", and left 24 of 58 products
-  untagged — so every concern page looked alike. The filter query in `shop.php` was never
-  the problem. `scripts/draft_concern_mapping.py` now derives tags from each product's own
-  name/description/ingredients (a name hit scores 6, a description mention 1; minimum 3, max
-  3 concerns per product, max 12 products per concern) and emits
-  `labbok_migration_2026_07d_concerns.sql`, which REPLACES the whole mapping and syncs
-  the whole mapping. Review `database/concern-mapping-review.txt` (STRONG/ok/WEAK per tag)
-  before applying a regenerated mapping.
-- **Concern tiles are shown by DATA, not by a flag.** `index.php` tiles a concern only when
-  it has at least one published product, so an empty concern simply does not appear and one
-  that gains a product appears immediately. Do **not** hide empty concerns with
-  `is_active = 0`: `admin/product-edit.php` lists only ACTIVE concerns in its picker, so a
-  flag-hidden concern can never be given products and can never come back (that dead end
-  shipped once, in migration 2026_07d, and 2026_07e undoes it). `is_active` remains for
-  genuinely retiring a concern.
-- **Assign concerns per product in Admin → Products → edit ("Skin concerns").** The picker
-  already exists, writes through `audit_log()`, and is the intended way to curate this —
-  the generator script is only a bulk first pass.
-- **An unknown or inactive `?concern=` shows an empty result, never the whole catalogue.**
-  `shop.php` used to skip the JOIN when the slug did not resolve, silently returning all 58
-  products, which is indistinguishable from a broken filter (and is what a stale cached
-  homepage tile produced after a concern was hidden).
-- **The 108 product PNGs are stored as LOSSLESS WebP.** They were photographs saved as PNG
-  (inherited from the Shopify mirror) and made up ~78% of all image weight at ~671 KB each.
-  `scripts/png_to_webp_lossless.py` re-encodes them, decoding and comparing every result
-  against its source before deleting the original — 72.2 MB -> 50.1 MB with **zero** quality
-  loss (identical pixels, not a re-compression). It also emits the DB migration, because
-  `labbok_product_images.url` stores the filename. Lossy WebP q92 would have saved 89%
-  instead of 31%, but the brand chose the no-loss option; if that is ever revisited, the
-  measured cost was RMS 0.94 (worst 1.94) against a ~6.0 visible threshold.
+- **The 58 PRIMARY photos are 3D cutouts; the 270 gallery images stay original photography.**
+  `scripts/render_product_3d.py` (isnet-general-use + alpha matting) cuts the product out and
+  renders it standing on a surface: shared baseline, one scale, and a two-part contact shadow —
+  a tight occlusion core where the product meets the surface plus a soft ambient pool. The
+  contact core is the part that makes a product read as PLACED; an earlier attempt offset the
+  whole silhouette (a grey ghost) and added a mirror reflection, which is why it looked flat
+  and pasted-on. `drop_fragments()` deletes cut-out islands under 35% of the largest, which is
+  what removes award badges, podium slices and props while keeping genuine multi-item combos.
+  The product is never regenerated, so labels stay exact.
+  **7 primaries keep their original photo** because the cutout destroyed them — worst case the
+  EvenTone serum lost the bottle itself and kept only its cap. The skip list is in the apply
+  step; check any new render at full size, not in a contact sheet, before shipping it.
+  **Do not run this over the galleries**: it strips exactly the context (models, textures,
+  splashes) that makes a gallery worth having.
 - **Product photos in `assets/products/` are AI-cleaned** (background removed → white
   background, auto-cropped to a centred square, soft contact shadow, gentle sharpen) via
   `scripts/clean_product_photos.py` (rembg / U2-Net). Products are cut out and recomposited
