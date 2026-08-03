@@ -1,0 +1,34 @@
+# WinSCP deploy script — LABBOK store
+#
+# PËRDORIMI
+#   1. Në WinSCP: Session -> Sites -> ruaj sesionin me një emër, p.sh. "labbok-live".
+#      (Fjalëkalimin e vendos VETË ti në WinSCP; ky skedar nuk përmban kredenciale.)
+#   2. Ndrysho SESSION dhe REMOTE më poshtë.
+#   3. Nise:
+#        "C:\Program Files (x86)\WinSCP\WinSCP.com" /script="deploy-winscp.txt" /log=deploy.log
+#
+# Çfarë NUK ngarkohet, dhe pse — shih filemask-un te fundi:
+#   database/                -> dump-i përmban email-e, hash-e fjalëkalimesh dhe porosi.
+#                               Bazën importoje nga phpMyAdmin i hostit, jo nga web root.
+#   assets/products-source/  -> kopjet rezervë të fotove (267 MB), s'i duhen serverit
+#   assets/products-original/
+#   assets/products-clean/
+#   assets/products-canva/
+#   .git/                    -> historiku; nëse del në web, zbulon gjithë kodin
+#   scripts/ tests/ docs/    -> vetëm për zhvillim
+#   *.bat, SETUP-*.md        -> ndihmëse lokale
+#
+# install.php mbetet — duhet një herë për të krijuar adminin, pastaj çaktivizohet vetë.
+
+open labbok-live
+
+option batch abort
+option confirm off
+option transfer binary
+
+# Ndrysho rrugën e serverit sipas hostit (shpesh /public_html ose /htdocs).
+# Pa -delete: skedarët e panjohur në server NUK fshihen. Shto -delete vetëm
+# kur je i sigurt se serveri duhet të pasqyrojë saktësisht dosjen lokale.
+synchronize remote -filemask="| .git/; database/; docs/; tests/; scripts/; assets/products-source/; assets/products-original/; assets/products-clean/; assets/products-canva/; node_modules/; *.bat; SETUP-FOR-FRIEND.md; deploy-winscp.txt; deploy.log" "." "/public_html"
+
+exit
