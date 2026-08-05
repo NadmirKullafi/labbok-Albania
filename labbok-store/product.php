@@ -30,6 +30,43 @@ $imgStmt = db()->prepare('SELECT url FROM ' . tbl('product_images') . ' WHERE pr
 $imgStmt->execute([$id]);
 $images = array_map(fn($r) => $r['url'], $imgStmt->fetchAll());
 
+/* Description-i ekziston si nje bllok teksti me bullets (✔) te ndara nga paragrafi.
+   Ndaje ne 3 pjese te ndara pa kerkuar kolona te reja ne baze:
+     - $benefits: 3 gjerat e para me bullet (perfitimet kryesore)
+     - $descText: paragrafi pa bullets (pershkrimi i produktit)
+     - $skinText: gjithcka pas fjaleve "për lëkurën / for the skin" nese ekziston,
+                  perndryshe bosh. */
+$raw = trim($p['description'] ?? '');
+$bullets = [];
+if ($raw !== '') {
+    // Ndaj bullets: karakteret ✔️ (U+2714) ose ✓ shpesh vijne te prishur ne DB si "??".
+    $normalized = preg_replace('/\s*(?:\x{2714}\x{FE0F}?|\x{2713}|✔|✓|\?\?)\s*/u', "\n", $raw);
+    foreach (preg_split('/\r?\n/', $normalized) as $line) {
+        $line = trim($line);
+        if ($line !== '' && mb_strlen($line) < 200) { $bullets[] = $line; }
+    }
+}
+$topBullets = array_slice($bullets, 0, 3);
+// Paragraf i shkurter: fjalia e pare qe nuk eshte bullet (ose bullet-i i pare nese s'ka paragraf).
+$shortDesc = $bullets[0] ?? '';
+if (mb_strlen($shortDesc) > 140) { $shortDesc = mb_substr($shortDesc, 0, 137) . '…'; }
+// Trupi i pershkrimit: te gjitha bullets bashke, per ta shfaqur brenda accordion-it.
+$fullDesc = implode("\n", $bullets);
+
+// Produkte te ngjashme nga e njejta kategori (deri ne 4), duke perjashtuar kete produkt.
+$relStmt = db()->prepare(
+    'SELECT p.id, p.name, p.price, p.old_price, p.is_on_offer, p.is_new, p.is_exclusive, p.is_bundle, p.stock_qty,
+            c.name AS category_name,
+            (SELECT url FROM ' . tbl('product_images') . ' i WHERE i.product_id = p.id ORDER BY is_primary DESC LIMIT 1) AS img
+     FROM ' . tbl('products') . ' p
+     LEFT JOIN ' . tbl('categories') . ' c ON c.id = p.category_id
+     WHERE p.is_published = 1 AND p.id <> ? AND p.category_id = ?
+     ORDER BY RAND() LIMIT 4'
+);
+$relStmt->execute([$id, $p['category_id']]);
+$related = $relStmt->fetchAll();
+$wish = wishlist_items();
+
 $pageTitle = $p['name'];
 require __DIR__ . '/partials/header.php';
 ?>
@@ -91,10 +128,30 @@ require __DIR__ . '/partials/header.php';
         <p class="text-[11px] uppercase tracking-[0.15em] text-ink/40 mb-3"><?= h($p['category']) ?></p>
       <?php endif; ?>
 
-      <h1 class="font-sans font-normal text-[1.9rem] text-ink leading-snug mb-4"><?= h($p['name']) ?></h1>
+      <?php /* 1) TITULLI */ ?>
+      <h1 class="font-sans font-normal text-[1.9rem] text-ink leading-snug mb-3"><?= h($p['name']) ?></h1>
 
-      <!-- Price -->
-      <div class="flex items-baseline gap-3 mb-4">
+      <?php /* 2) PËRSHKRIMI I SHPEJTË (nën titullin) — merret nga bullet-i i parë. */ ?>
+      <?php if ($shortDesc): ?>
+        <p class="text-[14px] text-ink/60 leading-relaxed mb-5"><?= h($shortDesc) ?></p>
+      <?php endif; ?>
+
+      <?php /* 3) 3 GJËRAT QË BËN PRODUKTI — check-list e shkurtër. */ ?>
+      <?php if ($topBullets): ?>
+        <ul class="mb-6 space-y-2">
+          <?php foreach ($topBullets as $b): ?>
+            <li class="flex items-start gap-2 text-[13px] text-ink/80">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-gold shrink-0 mt-0.5">
+                <path fill-rule="evenodd" d="M19.916 4.626a.75.75 0 0 1 .208 1.04l-9 13.5a.75.75 0 0 1-1.154.114l-6-6a.75.75 0 0 1 1.06-1.06l5.353 5.353 8.493-12.74a.75.75 0 0 1 1.04-.207Z" clip-rule="evenodd"/>
+              </svg>
+              <span><?= h($b) ?></span>
+            </li>
+          <?php endforeach; ?>
+        </ul>
+      <?php endif; ?>
+
+      <!-- Price + size (4) -->
+      <div class="flex items-baseline gap-3 mb-1">
         <?php if ($p['is_on_offer'] && $p['old_price']): ?>
           <span class="text-[1.4rem] font-semibold text-sale"><?= money($p['price']) ?></span>
           <span class="text-[1.1rem] text-ink/40 line-through"><?= money($p['old_price']) ?></span>
@@ -102,7 +159,6 @@ require __DIR__ . '/partials/header.php';
           <span class="text-[1.4rem] font-medium text-ink"><?= money($p['price']) ?></span>
         <?php endif; ?>
       </div>
-
       <?php if ($p['size']): ?>
         <p class="text-[13px] text-ink/50 mb-5"><?= h($p['size']) ?></p>
       <?php endif; ?>
@@ -113,7 +169,7 @@ require __DIR__ . '/partials/header.php';
       </p>
 
       <!-- Add to cart form -->
-      <form method="post" class="flex gap-2 mb-2">
+      <form method="post" class="flex gap-2 mb-8">
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="add">
         <input type="hidden" name="product_id" value="<?= h($p['id']) ?>">
@@ -122,34 +178,35 @@ require __DIR__ . '/partials/header.php';
           <input name="qty" type="number" min="1" value="1" class="w-12 text-center text-[14px] text-ink border-0 focus:outline-none">
           <button type="button" onclick="var i=this.previousElementSibling;i.value=+i.value+1" class="w-10 text-ink/60 hover:text-ink text-lg">+</button>
         </div>
-        <button class="flex-1 py-3.5 text-[12px] uppercase tracking-[0.12em] font-semibold transition-colors <?= $p['stock_qty'] <= 0 ? 'bg-mist text-ink/30 cursor-default border border-line' : 'bg-ink text-white hover:bg-ink/80' ?>"
+        <button class="flex-1 py-3.5 text-[12px] uppercase tracking-[0.12em] font-semibold transition-colors <?= $p['stock_qty'] <= 0 ? 'bg-mist text-ink/30 cursor-default border border-line' : 'bg-clay text-white hover:bg-goldink' ?>"
           <?= $p['stock_qty'] <= 0 ? 'disabled' : '' ?>>
           <?= $p['stock_qty'] <= 0 ? 'Shitur' : 'Shto në shportë' ?>
         </button>
       </form>
 
-      <!-- Description -->
-      <?php if ($p['description']): ?>
-        <div class="border-t border-line mt-8 pt-8">
-          <?php
-            $descFmt = trim(preg_replace('/\s*\x{2714}\x{FE0F}?\s*/u', "\n✔ ", $p['description']));
-          ?>
-          <div class="text-[14px] text-ink/75 leading-relaxed whitespace-pre-line"><?= h($descFmt) ?></div>
-        </div>
-      <?php endif; ?>
-
-      <!-- Ingredients accordion -->
-      <?php if ($p['ingredients']): ?>
-        <details class="border-t border-line mt-6 group">
+      <?php
+        // 5) Pershkrimi (nga description-i)
+        // 6) Cfare i ben lekures (kolone e re, opsionale)
+        // 7) Menyra e aplikimit (kolone e re, opsionale)
+        // 8) Perberesit
+        // Accordion-et opsionale shfaqen VETEM kur kane permbajtje.
+        $sections = [];
+        if ($fullDesc)                     $sections['Përshkrimi']              = $fullDesc;
+        if (!empty($p['benefits_for_skin'])) $sections['Çfarë i bën lëkurës']     = $p['benefits_for_skin'];
+        if (!empty($p['how_to_use']))        $sections['Mënyra e aplikimit']      = $p['how_to_use'];
+        if ($p['ingredients'])             $sections['Përbërësit']              = $p['ingredients'];
+      ?>
+      <?php foreach ($sections as $title => $body): ?>
+        <details class="border-t border-line group" <?= $title === 'Përshkrimi' ? 'open' : '' ?>>
           <summary class="flex items-center justify-between py-4 cursor-pointer select-none text-[12px] uppercase tracking-[0.1em] font-semibold text-ink list-none">
-            <span>Përbërësit</span>
+            <span><?= h($title) ?></span>
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 transition-transform group-open:rotate-180">
               <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
             </svg>
           </summary>
-          <div class="pb-5 text-[13px] text-ink/60 leading-relaxed"><?= h($p['ingredients']) ?></div>
+          <div class="pb-5 text-[13px] text-ink/70 leading-relaxed whitespace-pre-line"><?= h($body) ?></div>
         </details>
-      <?php endif; ?>
+      <?php endforeach; ?>
 
       <!-- Trust badges -->
       <div class="border-t border-line mt-6 pt-6 grid grid-cols-3 gap-4 text-center">
@@ -167,5 +224,20 @@ require __DIR__ . '/partials/header.php';
 
   </div>
 </div>
+
+<?php /* PRODUKTE TË NGJASHME — 4 produkte të tjera nga e njëjta kategori. */ ?>
+<?php if ($related): ?>
+<section class="bg-sand py-16 border-t border-line">
+  <div class="max-w-[1400px] mx-auto px-6">
+    <div class="text-center mb-10">
+      <p class="text-[11px] uppercase tracking-[0.2em] text-ink/40 mb-2">Ju gjithashtu mund të pëlqeni</p>
+      <h2 class="font-sans font-normal text-[1.6rem] text-ink">Produkte të ngjashme</h2>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-10">
+      <?php foreach ($related as $p): require __DIR__ . '/partials/product_card.php'; endforeach; ?>
+    </div>
+  </div>
+</section>
+<?php endif; ?>
 
 <?php require __DIR__ . '/partials/footer.php';

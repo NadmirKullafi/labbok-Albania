@@ -25,6 +25,20 @@ $cats = db()->query(
 $totalCount = (int) db()->query('SELECT COUNT(*) FROM ' . tbl('products') . ' WHERE is_published = 1')->fetchColumn();
 $catSlug = $_GET['cat'] ?? '';
 $q = trim((string) ($_GET['q'] ?? ''));
+
+/* Nese kerkimi eshte pikerisht nje emer kategorie (p.sh. "face", "eye", "sun"),
+   ridrejto direkt tek ajo kategori ne vend te faqes se "Rezultate per X". Krahasimi
+   eshte case-insensitive dhe ben edhe perputhje te pjesshme te fjales se pare
+   (p.sh. "face" -> "Face Care"). */
+if ($q !== '' && !$catSlug) {
+    $ql = mb_strtolower($q);
+    foreach ($cats as $c) {
+        $cn = mb_strtolower($c['name']);
+        if ($cn === $ql || str_starts_with($cn, $ql . ' ') || str_contains($cn, ' ' . $ql)) {
+            redirect('/shop.php?cat=' . urlencode($c['slug']));
+        }
+    }
+}
 $seasonKey = $_GET['season'] ?? '';
 $seasonMap = season_category_map();
 $seasonMeta = season_meta();
@@ -71,9 +85,12 @@ if ($seasonSlugs) {
     array_push($params, ...$seasonSlugs);
 }
 if ($q !== '') {
-    $sql .= ' AND (p.name LIKE ? OR p.description LIKE ?)';
-    $params[] = '%' . $q . '%';
-    $params[] = '%' . $q . '%';
+    /* Kërko në 4 fusha, jo vetëm në emër + përshkrim: përbërësit që përdoruesi
+       shkruan pas komente (p.sh. "vitamin c") gjenden në kolonën `ingredients`, dhe
+       kategoritë (p.sh. "sy", "buzë") lidhen përmes JOIN-it që tashmë ekziston. */
+    $sql .= ' AND (p.name LIKE ? OR p.description LIKE ? OR p.ingredients LIKE ? OR c.name LIKE ?)';
+    $like = '%' . $q . '%';
+    array_push($params, $like, $like, $like, $like);
 }
 if ($activeFlag) { $sql .= ' AND ' . $flags[$activeFlag]['col'] . ' = 1'; }
 // "New" reads best newest-first; everything else stays alphabetical.
@@ -198,23 +215,33 @@ require __DIR__ . '/partials/header.php';
     <div class="grid grid-cols-2 lg:grid-cols-3 gap-x-1 gap-y-10">
       <?php foreach ($products as $p): $saved = in_array($p['id'], $wish, true); ?>
         <article class="product-card group">
-          <a href="<?= url('/product.php?id=' . urlencode($p['id'])) ?>" class="relative block overflow-hidden bg-mist" style="aspect-ratio:4/5;">
-            <?php if ($p['img']): ?>
-              <img src="<?= h(img_url($p['img'])) ?>" alt="<?= h($p['name']) ?>" class="w-full h-full object-cover">
-            <?php endif; ?>
-          </a>
+          <div class="relative bg-mist overflow-hidden" style="aspect-ratio:4/5;">
+            <?php /* Zemra e wishlist lart-DJATHTAS mbi foton, me e vogel. */ ?>
+            <form method="post" action="<?= url('/wishlist.php') ?>" class="absolute top-2 right-2 z-20">
+              <?= csrf_field() ?>
+              <input type="hidden" name="action" value="toggle">
+              <input type="hidden" name="product_id" value="<?= h($p['id']) ?>">
+              <input type="hidden" name="back" value="<?= h($_SERVER['REQUEST_URI'] ?? '/shop.php') ?>">
+              <button aria-label="Të preferuarat" title="<?= $saved ? 'Hiq nga të preferuarat' : 'Shto te të preferuarat' ?>"
+                      class="w-7 h-7 flex items-center justify-center rounded-full bg-white/90 hover:bg-white shadow-sm backdrop-blur transition-colors <?= $saved ? 'text-sale' : 'text-ink/60 hover:text-sale' ?>">
+                <?php if ($saved): ?>
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-3.5 h-3.5"><path fill-rule="evenodd" d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" clip-rule="evenodd"/></svg>
+                <?php else: ?>
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/></svg>
+                <?php endif; ?>
+              </button>
+            </form>
+            <a href="<?= url('/product.php?id=' . urlencode($p['id'])) ?>" class="block h-full">
+              <?php if ($p['img']): ?>
+                <img src="<?= h(img_url($p['img'])) ?>" alt="<?= h($p['name']) ?>" class="w-full h-full object-cover">
+              <?php endif; ?>
+            </a>
+          </div>
           <div class="pt-4">
-            <div class="flex items-start justify-between gap-2">
+            <div class="min-h-[40px]">
               <h3 class="text-[14px] font-medium text-ink leading-snug">
                 <a href="<?= url('/product.php?id=' . urlencode($p['id'])) ?>" class="hover:opacity-60 transition-opacity"><?= h($p['name']) ?></a>
               </h3>
-              <form method="post" action="<?= url('/wishlist.php') ?>" class="shrink-0">
-                <?= csrf_field() ?>
-                <input type="hidden" name="action" value="toggle">
-                <input type="hidden" name="product_id" value="<?= h($p['id']) ?>">
-                <input type="hidden" name="back" value="<?= h($_SERVER['REQUEST_URI'] ?? '/shop.php') ?>">
-                <button aria-label="Të preferuarat" class="text-[15px] leading-none <?= $saved ? 'text-gold' : 'text-ink/25 hover:text-gold' ?> transition-colors">★</button>
-              </form>
             </div>
             <p class="text-[13px] mt-1 text-ink/70">
               <?php if ($p['is_on_offer'] && $p['old_price']): ?>

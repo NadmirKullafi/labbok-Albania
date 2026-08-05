@@ -254,23 +254,26 @@ $heroPoster = is_file(__DIR__ . '/assets/videos/hero-poster.jpg') ? 'assets/vide
 <!-- ══ White utility strip — bounded by two rules: search (left) / store locator (right) ══ -->
 <section class="bg-white border-t border-b border-line">
   <div class="max-w-[1400px] mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-ink/70">
+    <?php /* Lupa është buton submit, jo ikonë dekorative — klikimi mbi të kryen kërkimin
+             njësoj si Enter, pa e detyruar përdoruesin ta gjejë tastin (rëndësishme në telefon). */ ?>
     <form action="<?= url('/shop.php') ?>" method="get" class="flex items-center gap-2 w-full sm:w-auto">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 shrink-0">
-        <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
-      </svg>
+      <button type="submit" aria-label="Kërko" class="text-ink/70 hover:text-ink transition-colors shrink-0">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
+        </svg>
+      </button>
       <input type="text" name="q" placeholder="Kërko produkte…" class="flex-1 sm:w-64 text-[13px] border-0 focus:outline-none bg-transparent placeholder:text-ink/40">
     </form>
-    <?php /* Only offer the jump when there is something to jump to — the #na-gjeni section
-             renders inside `if ($locations)`, so with no active locations this was a dead anchor. */ ?>
-    <?php if ($locations): ?>
-    <a href="#na-gjeni" class="flex items-center gap-2 text-[12px] uppercase tracking-[0.12em] hover:text-ink transition-colors whitespace-nowrap">
+    <?php /* Lidhje direkte me pikën në Google Maps. target=_blank + rel=noopener që të
+             hapet në tab të ri pa i dhënë faqes së jashtme akses te `window.opener`. */ ?>
+    <a href="https://maps.app.goo.gl/fPUVjr5M348gDni49" target="_blank" rel="noopener noreferrer"
+       class="flex items-center gap-2 text-[12px] uppercase tracking-[0.12em] hover:text-ink transition-colors whitespace-nowrap">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
         <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
         <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/>
       </svg>
       Gjej dyqanin më të afërt
     </a>
-    <?php endif; ?>
   </div>
 </section>
 
@@ -284,7 +287,9 @@ $heroPoster = is_file(__DIR__ . '/assets/videos/hero-poster.jpg') ? 'assets/vide
       <h2 class="text-[15px] md:text-[16px] uppercase tracking-[0.28em] font-medium text-ink">Bli sipas shqetësimit</h2>
       <a href="<?= url('/shop.php') ?>" class="text-[11px] uppercase tracking-[0.14em] text-ink/50 hover:text-ink border-b border-ink/30 pb-0.5 transition-colors">Shiko të gjitha</a>
     </div>
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-1.5">
+    <?php /* 3 kolona nga md-ja lart — me 6 shqetësime aktive dalin 3+3, pa vend bosh.
+             max-w kufizon gjerësinë e rrjetit që të mos shtrihet krejt faqja. */ ?>
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-1.5 max-w-[1100px] mx-auto">
       <?php foreach ($concerns as $concern): ?>
         <a href="<?= url('/shop.php?concern=' . urlencode($concern['slug'])) ?>" class="group relative block overflow-hidden" style="aspect-ratio:1;">
           <img loading="lazy" decoding="async" src="<?= h(url('/' . ltrim($concern['image'], '/'))) ?>" alt="<?= h($concern['name']) ?>" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
@@ -304,14 +309,17 @@ $heroPoster = is_file(__DIR__ . '/assets/videos/hero-poster.jpg') ? 'assets/vide
     <h2 class="text-[15px] md:text-[16px] uppercase tracking-[0.28em] font-medium text-ink">Bli sipas kategorisë</h2>
     <a href="<?= url('/shop.php') ?>" class="text-[11px] uppercase tracking-[0.14em] text-ink/50 hover:text-ink border-b border-ink/30 pb-0.5 transition-colors">Shiko të gjitha</a>
   </div>
-  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+  <?php /* Të gjitha 6 kategoritë në një rresht të vetëm nga md-ja lart (6 kolona).
+           Nën md kalojnë në 2 kolona që të mos dalin shumë të vogla në telefon.
+           `object-cover` i mban fotot me të njëjtën madhësi vizuale. */ ?>
+  <div class="grid grid-cols-2 md:grid-cols-6 gap-4">
     <?php foreach ($shopByCategory as $c):
       $href = $c['slug'] ? url('/shop.php?cat=' . urlencode($c['slug'])) : url('/shop.php?q=lip');
     ?>
       <a href="<?= $href ?>" class="group block">
         <div class="relative aspect-square bg-sand overflow-hidden mb-3">
           <?php if ($c['img']): ?>
-            <img loading="lazy" decoding="async" src="<?= h(img_url($c['img'])) ?>" alt="<?= h($c['label']) ?>" class="w-full h-full object-contain p-6 transition-transform duration-500 group-hover:scale-105">
+            <img loading="lazy" decoding="async" src="<?= h(img_url($c['img'])) ?>" alt="<?= h($c['label']) ?>" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
           <?php endif; ?>
         </div>
         <p class="text-[12px] uppercase tracking-[0.14em] font-semibold text-ink text-center"><?= h($c['label']) ?></p>

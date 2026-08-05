@@ -51,7 +51,7 @@ require __DIR__ . '/partials/header.php';
 <div class="max-w-[1400px] mx-auto px-6 py-14">
   <?php if (!$rows): ?>
     <div class="text-center py-16">
-      <p class="text-[15px] text-ink/50 mb-6">S'ke asnjë produkt të ruajtur ende. Kliko ★ te çdo produkt për ta shtuar këtu.</p>
+      <p class="text-[15px] text-ink/50 mb-6">S'ke asnjë produkt të ruajtur ende. Kliko ♥ te çdo produkt për ta shtuar këtu.</p>
       <a href="<?= url('/shop.php') ?>" class="inline-block px-8 py-3.5 border border-ink text-[11px] uppercase tracking-[0.12em] font-semibold hover:bg-ink hover:text-white transition-colors">
         Eksploro dyqanin
       </a>
@@ -89,7 +89,9 @@ require __DIR__ . '/partials/header.php';
                 <input type="hidden" name="action" value="toggle">
                 <input type="hidden" name="product_id" value="<?= h($p['id']) ?>">
                 <input type="hidden" name="back" value="/wishlist.php">
-                <button aria-label="Hiq nga të preferuarat" class="w-10 h-10 border border-line text-ink/50 hover:text-sale hover:border-sale transition-colors">★</button>
+                <button aria-label="Hiq nga të preferuarat" class="w-10 h-10 flex items-center justify-center border border-line text-sale hover:bg-sale hover:text-white transition-colors">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" clip-rule="evenodd"/></svg>
+                </button>
               </form>
             </div>
           </div>

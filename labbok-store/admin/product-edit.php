@@ -144,13 +144,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $slug  = slugify($_POST['slug'] ?? '') ?: slugify($name);
             db()->prepare(
                 'INSERT INTO ' . tbl('products') .
-                ' (id,category_id,name,slug,description,ingredients,size,price,old_price,is_on_offer,offer_label,is_bundle,is_exclusive,is_new,stock_qty,is_published)' .
-                ' VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+                ' (id,category_id,name,slug,description,benefits_for_skin,how_to_use,ingredients,size,price,old_price,is_on_offer,offer_label,is_bundle,is_exclusive,is_new,stock_qty,is_published)' .
+                ' VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
             )->execute([
                 $newId,
                 $_POST['category_id'] ?: null,
                 $name, $slug,
                 trim($_POST['description'] ?? '') ?: null,
+                trim($_POST['benefits_for_skin'] ?? '') ?: null,
+                trim($_POST['how_to_use'] ?? '') ?: null,
                 trim($_POST['ingredients'] ?? '') ?: null,
                 trim($_POST['size'] ?? '') ?: null,
                 $price, $oldPrice, $isOnOffer, $offerLabel, $isBundle, $isExclusive, $isNewFlag, $stockQty,
@@ -181,16 +183,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($canFull) {
             $new += [
-                'name'        => trim($_POST['name'] ?? $product['name']),
-                'slug'        => slugify($_POST['slug'] ?? '') ?: $product['slug'],
-                'description' => trim($_POST['description'] ?? '') ?: null,
-                'ingredients' => trim($_POST['ingredients'] ?? '') ?: null,
-                'size'        => trim($_POST['size'] ?? '') ?: null,
-                'category_id' => $_POST['category_id'] ?: null,
-                'is_published' => isset($_POST['is_published']) ? 1 : 0,
-                'is_bundle' => $isBundle, 'is_exclusive' => $isExclusive, 'is_new' => $isNewFlag,
+                'name'              => trim($_POST['name'] ?? $product['name']),
+                'slug'              => slugify($_POST['slug'] ?? '') ?: $product['slug'],
+                'description'       => trim($_POST['description'] ?? '') ?: null,
+                'benefits_for_skin' => trim($_POST['benefits_for_skin'] ?? '') ?: null,
+                'how_to_use'        => trim($_POST['how_to_use'] ?? '') ?: null,
+                'ingredients'       => trim($_POST['ingredients'] ?? '') ?: null,
+                'size'              => trim($_POST['size'] ?? '') ?: null,
+                'category_id'       => $_POST['category_id'] ?: null,
+                'is_published'      => isset($_POST['is_published']) ? 1 : 0,
+                'is_bundle'         => $isBundle, 'is_exclusive' => $isExclusive, 'is_new' => $isNewFlag,
             ];
-            $cols = array_merge($cols, ['name', 'slug', 'description', 'ingredients', 'size', 'category_id', 'is_published', 'is_bundle', 'is_exclusive', 'is_new']);
+            $cols = array_merge($cols, ['name', 'slug', 'description', 'benefits_for_skin', 'how_to_use', 'ingredients', 'size', 'category_id', 'is_published', 'is_bundle', 'is_exclusive', 'is_new']);
         }
 
         $set = implode(', ', array_map(fn($c) => "$c = ?", $cols));
@@ -290,8 +294,16 @@ require __DIR__ . '/_nav.php';
     </div>
     <?php endif; ?>
     <div>
-      <label class="block text-sm mb-1">Description</label>
-      <textarea name="description" rows="3" <?= $disabled ?> class="w-full px-3 py-2.5 rounded-lg border border-line focus:border-gold focus:outline-none disabled:bg-paper disabled:text-ink/50"><?= $v('description') ?></textarea>
+      <label class="block text-sm mb-1">Description <span class="text-ink/40 text-xs">— përshkrimi kryesor + 3 bullets me ✔ ose ✓ për "3 gjërat që bën produkti"</span></label>
+      <textarea name="description" rows="4" <?= $disabled ?> class="w-full px-3 py-2.5 rounded-lg border border-line focus:border-gold focus:outline-none disabled:bg-paper disabled:text-ink/50"><?= $v('description') ?></textarea>
+    </div>
+    <div>
+      <label class="block text-sm mb-1">Çfarë i bën lëkurës <span class="text-ink/40 text-xs">— accordion opsional</span></label>
+      <textarea name="benefits_for_skin" rows="3" <?= $disabled ?> class="w-full px-3 py-2.5 rounded-lg border border-line focus:border-gold focus:outline-none disabled:bg-paper disabled:text-ink/50"><?= $v('benefits_for_skin') ?></textarea>
+    </div>
+    <div>
+      <label class="block text-sm mb-1">Mënyra e aplikimit <span class="text-ink/40 text-xs">— accordion opsional</span></label>
+      <textarea name="how_to_use" rows="3" <?= $disabled ?> class="w-full px-3 py-2.5 rounded-lg border border-line focus:border-gold focus:outline-none disabled:bg-paper disabled:text-ink/50"><?= $v('how_to_use') ?></textarea>
     </div>
     <div>
       <label class="block text-sm mb-1">Ingredients</label>

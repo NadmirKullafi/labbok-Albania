@@ -58,7 +58,7 @@ echo recaptcha_script();
       <input name="password" type="password" required minlength="8"
              class="w-full px-3 py-2.5 rounded-lg border border-line focus:border-gold focus:outline-none">
     </div>
-    <button class="w-full py-2.5 rounded-full bg-ink text-paper hover:bg-goldink transition">Create account</button>
+    <button class="w-full py-2.5 rounded-full bg-clay text-paper hover:bg-goldink transition">Create account</button>
   </form>
 
   <p class="text-sm text-ink/60 mt-5">

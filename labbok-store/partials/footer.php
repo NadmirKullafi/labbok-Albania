@@ -71,6 +71,62 @@
   (function(){var t=document.getElementById('toTop');if(t)t.addEventListener('click',function(e){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});});})();
 </script>
 
+<script>
+/* Wishlist AJAX toggle: pa rifreskim faqe.
+   Klikimi mbi butonin e zemres dergon POST me X-Requested-With, dhe wishlist.php
+   kthen JSON {ok, saved, count}. Kete metode e mbeshtet tashme serveri; kete skript
+   e ben pjese te fillimit qe formulari te mos kryeje submit normal. */
+(function(){
+  var HEART_OUTLINE = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/></svg>';
+  var HEART_FILLED  = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-3.5 h-3.5"><path fill-rule="evenodd" d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" clip-rule="evenodd"/></svg>';
+
+  /* Kujdes: forma ka nje <input name="action">, i cili mbivendos veti-në form.action ne
+     JS (dhe kthen element-in, jo URL-në). Ndaj marrim URL-në me getAttribute("action"). */
+  function wishlistUrl(f) {
+    if (!f || f.tagName !== 'FORM') return null;
+    var url = f.getAttribute('action') || '';
+    if (url.indexOf('/wishlist.php') === -1) return null;
+    if (!f.querySelector('input[name="action"][value="toggle"]')) return null;
+    return url;
+  }
+
+  document.addEventListener('submit', function(e){
+    var form = e.target;
+    var url = wishlistUrl(form);
+    if (!url) return;
+    e.preventDefault();
+
+    var btn = form.querySelector('button');
+    if (btn) btn.disabled = true;
+
+    fetch(url, {
+      method: 'POST',
+      headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+      body: new FormData(form),
+      credentials: 'same-origin'
+    })
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if (!d || !d.ok) return;
+        // Kaloje pamjen: konturi <-> e mbushur, e ndrysho ngjyren te butoni.
+        if (btn) {
+          btn.innerHTML = d.saved ? HEART_FILLED : HEART_OUTLINE;
+          btn.classList.toggle('text-sale', !!d.saved);
+          btn.classList.toggle('text-ink/60', !d.saved);
+          btn.title = d.saved ? 'Hiq nga të preferuarat' : 'Shto te të preferuarat';
+        }
+        // Perditeso numerin e "Të preferuarat" te header (nese ekziston).
+        var counters = document.querySelectorAll('[data-wishlist-count]');
+        counters.forEach(function(el){
+          el.textContent = d.count ? ' (' + d.count + ')' : '';
+        });
+      })
+      .catch(function(){ /* nese deshton, formulari s'u dergua — perdoruesi mund te provoje serish */ })
+      .finally(function(){ if (btn) btn.disabled = false; });
+  });
+})();
+</script>
+
 <?php if (ANTHROPIC_API_KEY !== ''): ?>
 <!-- AI shopping assistant -->
 <div id="lab-ai">

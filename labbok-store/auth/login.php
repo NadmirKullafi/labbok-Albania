@@ -60,7 +60,7 @@ echo recaptcha_script();
       <input type="hidden" name="action" value="2fa">
       <input name="code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autofocus required
              class="w-full px-3 py-2.5 rounded-lg border border-line text-center text-2xl tracking-[0.4em] focus:border-gold focus:outline-none">
-      <button class="w-full py-2.5 rounded-full bg-ink text-paper hover:bg-goldink transition">Verify</button>
+      <button class="w-full py-2.5 rounded-full bg-clay text-paper hover:bg-goldink transition">Verify</button>
     </form>
     <p class="text-sm text-ink/60 mt-5"><a href="<?= url('/auth/logout.php') ?>" class="text-goldink underline">Cancel</a></p>
   <?php else: ?>
@@ -76,7 +76,7 @@ echo recaptcha_script();
         <label class="block text-sm mb-1">Password</label>
         <input name="password" type="password" required class="w-full px-3 py-2.5 rounded-lg border border-line focus:border-gold focus:outline-none">
       </div>
-      <button class="w-full py-2.5 rounded-full bg-ink text-paper hover:bg-goldink transition">Sign in</button>
+      <button class="w-full py-2.5 rounded-full bg-clay text-paper hover:bg-goldink transition">Sign in</button>
     </form>
     <p class="text-sm text-ink/60 mt-5">No account? <a href="<?= url('/auth/register.php') ?>" class="text-goldink underline">Create one</a></p>
     <?= recaptcha_form_js('loginForm', 'login') ?>
